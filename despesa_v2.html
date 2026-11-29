@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lançar despesa</title>
+  <!-- title: Lançar despesa · {{ estaleiro.nome }} -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: "#24476b", dark: "#1b3654", mid: "#2f5a85", pale: "#e8eef5" },
+            accent: "#f2b134"
+          },
+          fontFamily: {
+            sans: ["Segoe UI", "system-ui", "Tahoma", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .btn { border: 1px solid #94a3b8; background: linear-gradient(#fff,#e6ecf2); padding: 6px 12px; border-radius: 3px; font-size: 13px; line-height: 1.2; }
+    .btn:hover { background: linear-gradient(#fff,#d9e1ea); }
+    .btn-primario { background: #24476b; color: #fff; border-color: #1b3654; font-weight: 600; }
+    .btn-primario:hover { background: #1b3654; }
+    .btn-perigo { background: #fff; color: #b91c1c; border-color: #fca5a5; }
+    .btn-perigo:hover { background: #fef2f2; }
+    .btn:disabled, .btn-primario:disabled { opacity: .4; cursor: not-allowed; }
+    .inp { border: 1px solid #9fb1c5; padding: 5px 8px; background: #fff; border-radius: 2px; font-size: 13px; }
+    .lbl { font-size: 11px; color: #475569; display: block; margin-bottom: 2px; }
+    .tag { padding: 1px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; white-space: nowrap; }
+    table.dados { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.dados th { background: #e8eef5; text-align: left; font-weight: 600; padding: 6px 8px; border: 1px solid #c7d2df; }
+    table.dados td { padding: 6px 8px; border: 1px solid #dde3ea; background: #fff; }
+    table.dados tbody tr:hover td { background: #fff8e1; }
+    table.dados tr.selecionada td { background: #fde68a; }
+    table.dados tr.vencida td { background: #fef2f2; }
+    table.dados tr.vencida:hover td { background: #fee2e2; }
+    table.dados tfoot td { background: #e8eef5; font-weight: 600; }
+    .tab-btn[aria-selected="true"] {
+      border-bottom-color: #24476b;
+      color: #1b3654;
+      font-weight: 600;
+      background: #f8fafc;
+    }
+    dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+    dialog { border: 1px solid #cbd5e1; box-shadow: 0 10px 25px rgba(15,23,42,.2); }
+    
+    main, #app { min-width: 0; }
+    main > div, main > header { min-width: 0; max-width: 100%; }
+    .overflow-x-auto { min-width: 0; width: 100%; max-width: 100%; }
+    section, article, label, .item-despesa { min-width: 0; }
+    table.dados tr.selecionada td { background: #fde68a !important; }
+    
+    html { -webkit-text-size-adjust: 100%; }
+    #btn-abre-menu, #btn-fecha-menu {
+      min-height: 44px; min-width: 44px;
+      align-items: center; justify-content: center;
+    }
+    .so-desktop { }
+    .so-mobile { }
+    .card-filtro { min-height: 44px; }
+    .os-card, .titulo-card, .despesa-card { min-height: 44px; }
+    @media (max-width: 767px) {
+      .btn, .btn-primario, .btn-perigo, a.btn, a.btn-primario {
+        min-height: 44px; min-width: 44px; padding: 10px 14px; font-size: 14px;
+        align-items: center; justify-content: center;
+      }
+      .so-desktop { display: none !important; }
+      table.dados.resp { min-width: 0 !important; width: 100% !important; }
+      .inp { min-height: 44px; padding: 8px 10px; font-size: 16px; width: 100%; }
+      textarea.inp { min-height: 88px; font-size: 16px; }
+      .tab-btn {
+        min-height: 44px; padding-left: 16px; padding-right: 16px;
+        display: inline-flex; align-items: center; white-space: nowrap;
+      }
+      dialog.dlg {
+        width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+        margin: 0; border: none; border-radius: 0;
+      }
+      dialog.dlg form { min-height: 100%; display: flex; flex-direction: column; }
+      dialog.dlg .dlg-body { flex: 1; overflow-y: auto; }
+      dialog.dlg .dlg-acoes {
+        position: sticky; bottom: 0; background: #fff;
+        display: flex; gap: 8px;
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+      }
+      dialog.dlg .dlg-acoes .btn, dialog.dlg .dlg-acoes button {
+        flex: 1; justify-content: center;
+      }
+      .barra-acao-mobile {
+        display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+        background: #fff; border-top: 1px solid #cbd5e1;
+        padding: 8px 12px; padding-bottom: max(8px, env(safe-area-inset-bottom));
+        gap: 8px;
+      }
+      .barra-acao-mobile .btn,
+      .barra-acao-mobile .btn-primario,
+      .barra-acao-mobile a { flex: 1; }
+      body.menu-aberto { overflow: hidden; }
+      aside a {
+        min-height: 44px; display: flex; align-items: center;
+      }
+      table.dados.resp thead { display: none; }
+      table.dados.resp, table.dados.resp tbody, table.dados.resp tfoot { display: block; width: 100%; }
+      table.dados.resp tr {
+        display: block; border: 1px solid #c7d2df; margin: 0 0 8px 0; background: #fff;
+      }
+      table.dados.resp td, table.dados.resp tfoot td {
+        display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        border: none; border-bottom: 1px solid #e2e8f0; padding: 10px 12px;
+        min-height: 44px; text-align: left !important; background: inherit;
+      }
+      table.dados.resp td:last-child, table.dados.resp tfoot td:last-child { border-bottom: none; }
+      table.dados.resp td::before, table.dados.resp tfoot td::before {
+        content: attr(data-label); font-size: 11px; color: #475569; font-weight: 600;
+        flex: 0 0 42%; max-width: 42%;
+      }
+      table.dados.resp td[data-label=""]::before,
+      table.dados.resp td:not([data-label])::before { content: none; flex: 0; max-width: none; }
+      table.dados.resp tfoot td { background: #e8eef5; font-weight: 600; }
+      table.dados.resp tfoot tr { margin-bottom: 0; }
+    }
+    @media (min-width: 768px) {
+      .barra-acao-mobile, .so-mobile, #btn-abre-menu { display: none !important; }
+      aside a { min-height: 0; display: block; }
+    }
+    @media print {
+      aside, .no-print, .barra-acao-mobile { display: none !important; }
+      main { overflow: visible !important; }
+    }
+  </style>
+</head>
+<body class="h-screen flex bg-slate-200 text-slate-800 text-[14px] font-sans antialiased">
+<!-- TEMPLATE comum: menu lateral. active = 'pagar' -->
+<aside id="sidebar" class="hidden md:flex w-64 md:w-56 shrink-0 bg-navy text-slate-100 text-[13px] flex-col fixed inset-y-0 left-0 z-30 md:static md:z-auto">
+  <div class="px-3 py-2.5 bg-navy-dark flex items-start justify-between gap-2">
+    <div class="min-w-0">
+      <div class="font-semibold leading-tight"><!-- {{ estaleiro.nome }} -->Estaleiro Exemplo Ltda</div>
+      <div class="text-[11px] font-normal text-slate-300 mt-0.5">
+        <!-- {{ usuario.nome }} ({{ usuario.papel_rotulo }}) -->Ana (Adm)
+      </div>
+    </div>
+    <button type="button" id="btn-fecha-menu" class="md:hidden text-white text-lg leading-none px-1" aria-label="Fechar menu">×</button>
+  </div>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Operação</div>
+  <a href="os_lista_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Ordens de serviço</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Apontamento de horas</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Financeiro</div>
+  <a href="despesas_lista_v2.html" class="block px-3 py-1.5 bg-accent text-slate-900 font-semibold">Contas a pagar</a>
+  <a href="receber_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a receber</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Margem por OS</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Cadastros</div>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Clientes</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Embarcações</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Funcionários</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Catálogo de serviços</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Fornecedores</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Configuração</div>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Estaleiro e usuários</a>
+</aside>
+<div id="sidebar-overlay" class="hidden fixed inset-0 bg-slate-900/40 z-20 md:hidden"></div>
+
+<main id="app" class="flex-1 flex flex-col min-w-0 overflow-y-auto pb-[4.5rem] md:pb-0">
+  <header class="bg-white border-b border-slate-300 px-3 sm:px-4 py-2.5 flex flex-wrap items-center gap-2 no-print">
+    <button type="button" id="btn-abre-menu" class="so-mobile md:hidden shrink-0 border border-slate-400 rounded text-[15px] px-2" aria-label="Abrir menu">☰ Menu</button>
+    
+    <a href="despesas_lista_v2.html" class="text-navy hover:underline text-[13px] shrink-0">← Contas a pagar</a>
+    <div class="min-w-0 basis-full md:basis-auto md:flex-1">
+      <h1 class="text-base sm:text-lg font-semibold leading-tight">Lançar despesa</h1>
+      <p class="text-[12px] text-slate-500">Importar XML da NF-e ou lançar NFS-e, recibo ou despesa sem nota</p>
+    </div>
+
+  </header>
+
+  <div class="p-3 sm:p-4 space-y-3">
+
+    <!-- TEMPLATE: despesa_form.html (visão Adm/Dono).
+         Contexto: despesa (ou rascunho da importação), itens, alocacoes, fornecedor, nfe, usuario, estaleiro, os_abertas.
+         ENC: esta tela não aparece no menu do Encarregado.
+         Estados da importação (mutuamente exclusivos):
+           - #estado-xml-ok: XML válido, chave inédita, CNPJ ok — segue o formulário
+           - #estado-duplicata: chave já lançada — bloqueia o form; só permite abrir o lançamento existente
+         Alternar no protótipo: ?estado=duplicata -->
+
+
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="flex border border-slate-400 rounded overflow-hidden" role="tablist" aria-label="Tipo de lançamento">
+        <button type="button" id="tipo-xml" class="px-3 py-1.5 text-[13px] bg-navy text-white font-semibold" aria-selected="true">Importar NF-e (XML)</button>
+        <button type="button" id="tipo-manual" class="px-3 py-1.5 text-[13px] bg-white" aria-selected="false">Manual: NFS-e / recibo / sem nota</button>
+      </div>
+    </div>
+
+    <section id="estado-duplicata" class="hidden space-y-3">
+      <div class="bg-white border border-slate-300 p-3 flex flex-wrap items-center gap-3">
+        <span class="text-slate-600">Arquivo:</span>
+        <span class="font-medium">NFe_42267731.xml</span>
+        <span class="tag bg-red-100 text-red-700">NF-e já lançada neste estaleiro</span>
+      </div>
+      <div class="bg-red-50 border border-red-400 text-red-950 px-3 py-3 text-[13px] rounded-sm" role="alert">
+        <p class="font-semibold mb-1">Esta NF-e não pode ser lançada de novo.</p>
+        <p>A chave desta nota já foi lançada em <strong>14/10/2026</strong> por <strong>Ana</strong>. O sistema bloqueia a duplicata para o custo não entrar duas vezes na margem da OS.</p>
+        <p class="mt-2">
+          <a href="despesas_lista_v2.html" class="btn btn-primario inline-block">Abrir o lançamento existente</a>
+        </p>
+      </div>
+    </section>
+
+    <section id="estado-xml-ok" class="space-y-3">
+      <div class="bg-white border border-slate-300 p-3 flex flex-wrap items-center gap-3">
+        <button type="button" class="btn" id="btn-xml">Escolher XML…</button>
+        <span id="xml-nome">NFe_42267731.xml</span>
+        <span class="tag bg-emerald-100 text-emerald-800">XML válido</span>
+        <span class="tag bg-emerald-100 text-emerald-800">Chave inédita neste estaleiro</span>
+        <span class="tag bg-emerald-100 text-emerald-800">Destinatário = CNPJ do estaleiro</span>
+        <span class="tag bg-blue-100 text-blue-800">Fornecedor novo será cadastrado</span>
+      </div>
+
+      <form id="form-despesa" class="space-y-3" action="#" method="post">
+        <!-- CSRF: FastAPI não tem nativo. Inserir aqui o token próprio/middleware, ex.: <input type="hidden" name="csrf_token" value="{{ csrf_token }}"> -->
+        <section class="bg-white border border-slate-300 p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <label class="block sm:col-span-2">
+            <span class="lbl">Fornecedor (emitente)</span>
+            <input class="inp w-full" name="fornecedor" value="Tintas Náuticas Exemplo Ltda · 12.345.678/0001-90">
+          </label>
+          <label class="block">
+            <span class="lbl">Nº / série</span>
+            <input class="inp w-full" name="numero" value="7731 / 1">
+          </label>
+          <label class="block">
+            <span class="lbl">Data de emissão</span>
+            <input class="inp w-full" name="emissao" type="date" value="2026-10-13">
+            <span class="text-[11px] text-slate-500 leading-snug block">Data que está na nota</span>
+          </label>
+          <label class="block">
+            <span class="lbl">Competência</span>
+            <input class="inp w-full" name="competencia" type="month" value="2026-10">
+            <span class="text-[11px] text-slate-500 leading-snug block">Mês a que a despesa pertence na conta do estaleiro, mesmo que a nota seja de outro mês. Ex.: nota de 30/09 pode ter competência 10/2026.</span>
+          </label>
+          <label class="block">
+            <span class="lbl">Valor total da nota</span>
+            <input class="inp w-full text-right" id="valor-total" name="valor_total" inputmode="decimal" enterkeyhint="done" value="R$ 6.840,00">
+          </label>
+          <label class="block">
+            <span class="lbl">Vencimento</span>
+            <input class="inp w-full" name="vencimento" type="date" value="2026-11-12">
+          </label>
+          <label class="block">
+            <span class="lbl">Data de pagamento</span>
+            <input class="inp w-full" id="data-pagamento" name="data_pagamento" type="date" value="">
+            <span class="text-[11px] text-slate-500 leading-snug block">A situação não é um campo à parte: com data, fica <strong>Paga</strong>; sem data, fica <strong>A pagar</strong>.</span>
+          </label>
+          <div>
+            <span class="lbl">Situação</span>
+            <div id="situacao-derivada" class="mt-1"><span class="tag bg-amber-100 text-amber-800">A pagar</span></div>
+          </div>
+          <label class="block">
+            <span class="lbl">Categoria padrão dos itens</span>
+            <select class="inp w-full" name="categoria">
+              <option>Tintas e revestimentos</option>
+              <option>Consumíveis</option>
+              <option>Peças e metais</option>
+              <option>Serviços de terceiros</option>
+              <option>Geral do estaleiro</option>
+            </select>
+          </label>
+          <div class="sm:col-span-2 lg:col-span-1">
+            <span class="lbl">Anexo</span>
+            <div class="text-[13px] mt-1">XML original será guardado com o lançamento.</div>
+          </div>
+        </section>
+
+        <section class="bg-white border border-slate-300">
+          <div class="px-3 py-2 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-semibold">Itens da nota e alocação</h2>
+              <p class="text-[12px] text-slate-600">Cada item vai para uma OS, para várias OS (a soma precisa dar 100%), para o geral do estaleiro ou para um barco ainda sem OS.</p>
+            </div>
+            <div id="confere-total" class="text-[13px] font-semibold text-emerald-800">Soma dos itens: R$ 6.840,00 · confere com o total da nota</div>
+          </div>
+
+          <div class="p-3 space-y-3" id="lista-itens">
+            <!-- {% for item in despesa.itens %} -->
+
+            <article class="border border-slate-300 item-despesa" data-valor="4200.00">
+              <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <span class="text-slate-500 text-[12px]">Item 1</span>
+                  <h3 class="font-semibold">Tinta antiincrustante 18 L × 6</h3>
+                </div>
+                <div class="text-right">
+                  <div class="font-semibold">R$ 4.200,00</div>
+                  <label class="text-[12px] text-slate-600">Categoria
+                    <select class="inp ml-1"><option>Tintas e revestimentos</option><option>Consumíveis</option></select>
+                  </label>
+                </div>
+              </div>
+              <div class="p-3 space-y-2">
+                <label class="block max-w-sm">
+                  <span class="lbl">Alocar este item em</span>
+                  <select class="inp w-full tipo-aloc" data-item="1">
+                    <option value="varias" selected>Várias OS (rateio)</option>
+                    <option value="uma">Uma OS</option>
+                    <option value="geral">Geral do estaleiro (custo indireto)</option>
+                    <option value="barco">Embarcação, ainda sem OS</option>
+                  </select>
+                </label>
+                <div class="bloco-aloc" data-para="varias">
+                  <div class="overflow-x-auto"><table class="resp dados">
+                    <thead>
+                      <tr>
+                        <th>OS</th>
+                        <th>Embarcação</th>
+                        <th class="text-right">Percentual</th>
+                        <th class="text-right">Valor</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody class="rateio-body" data-item="1">
+                      <tr>
+                        <td colspan="1" data-label="OS">
+                          <select class="inp os-sel w-full">
+                            <option value="0142" selected>0142</option>
+                            <option value="0141">0141</option>
+                            <option value="0145">0145</option>
+                            <option value="0150">0150</option>
+                          </select>
+                        </td>
+                        <td class="os-barco" data-label="Embarcação">B/P Mar Azul</td>
+                        <td class="text-right" data-label="Percentual"><input class="inp w-20 text-right pct" inputmode="decimal" value="50"> %</td>
+                        <td class="text-right valor-part whitespace-nowrap" data-label="Valor">R$ 2.100,00</td>
+                        <td data-label=""><button type="button" class="btn text-[12px] py-1 px-2 btn-remover-os">Remover</button></td>
+                      </tr>
+                      <tr>
+                        <td data-label="OS">
+                          <select class="inp os-sel w-full">
+                            <option value="0142">0142</option>
+                            <option value="0141" selected>0141</option>
+                            <option value="0145">0145</option>
+                            <option value="0150">0150</option>
+                          </select>
+                        </td>
+                        <td class="os-barco" data-label="Embarcação">B/P Netuno II</td>
+                        <td class="text-right" data-label="Percentual"><input class="inp w-20 text-right pct" inputmode="decimal" value="30"> %</td>
+                        <td class="text-right valor-part whitespace-nowrap" data-label="Valor">R$ 1.260,00</td>
+                        <td data-label=""><button type="button" class="btn text-[12px] py-1 px-2 btn-remover-os">Remover</button></td>
+                      </tr>
+                      <tr>
+                        <td data-label="OS">
+                          <select class="inp os-sel w-full">
+                            <option value="0142">0142</option>
+                            <option value="0141">0141</option>
+                            <option value="0145" selected>0145</option>
+                            <option value="0150">0150</option>
+                          </select>
+                        </td>
+                        <td class="os-barco" data-label="Embarcação">B/P Lua Nova</td>
+                        <td class="text-right" data-label="Percentual"><input class="inp w-20 text-right pct" inputmode="decimal" value="20"> %</td>
+                        <td class="text-right valor-part whitespace-nowrap" data-label="Valor">R$ 840,00</td>
+                        <td data-label=""><button type="button" class="btn text-[12px] py-1 px-2 btn-remover-os">Remover</button></td>
+                      </tr>
+                    </tbody>
+                  </table></div>
+                  <div class="flex flex-wrap items-center gap-2 mt-2">
+                    <button type="button" class="btn btn-add-os" data-item="1">Adicionar OS</button>
+                    <span class="soma-rateio tag bg-emerald-100 text-emerald-800">Soma 100%</span>
+                  </div>
+                </div>
+                <div class="bloco-aloc hidden" data-para="uma">
+                  <label class="block max-w-md">
+                    <span class="lbl">OS</span>
+                    <select class="inp w-full">
+                      <option>0142 · B/P Mar Azul · Pesca Exemplo Ltda</option>
+                      <option>0141 · B/P Netuno II · João Exemplo</option>
+                      <option>0145 · B/P Lua Nova · Armador Exemplo</option>
+                      <option>0150 · B/P Atlântico · Armador Exemplo</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="bloco-aloc hidden text-[13px] text-slate-600" data-para="geral">Este valor entra como custo indireto do estaleiro e <strong>não entra na margem de contribuição da OS</strong>.</div>
+                <div class="bloco-aloc hidden" data-para="barco">
+                  <label class="block max-w-md">
+                    <span class="lbl">Embarcação</span>
+                    <select class="inp w-full">
+                      <option>B/P Mar Azul</option>
+                      <option>B/P Netuno II</option>
+                      <option>B/P Lua Nova</option>
+                    </select>
+                  </label>
+                  <p class="text-[12px] text-slate-600 mt-1">Fica pendente até abrir uma OS deste barco. Se não houver OS, vira custo indireto.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="border border-slate-300 item-despesa" data-valor="640.00">
+              <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <span class="text-slate-500 text-[12px]">Item 2</span>
+                  <h3 class="font-semibold">Diluente 5 L × 4</h3>
+                </div>
+                <div class="text-right">
+                  <div class="font-semibold">R$ 640,00</div>
+                  <label class="text-[12px] text-slate-600">Categoria
+                    <select class="inp ml-1"><option>Tintas e revestimentos</option><option>Consumíveis</option></select>
+                  </label>
+                </div>
+              </div>
+              <div class="p-3 space-y-2">
+                <label class="block max-w-sm">
+                  <span class="lbl">Alocar este item em</span>
+                  <select class="inp w-full tipo-aloc" data-item="2">
+                    <option value="varias">Várias OS (rateio)</option>
+                    <option value="uma" selected>Uma OS</option>
+                    <option value="geral">Geral do estaleiro (custo indireto)</option>
+                    <option value="barco">Embarcação, ainda sem OS</option>
+                  </select>
+                </label>
+                <div class="bloco-aloc" data-para="uma">
+                  <label class="block max-w-md">
+                    <span class="lbl">OS</span>
+                    <select class="inp w-full">
+                      <option selected>0142 · B/P Mar Azul · Pesca Exemplo Ltda</option>
+                      <option>0141 · B/P Netuno II · João Exemplo</option>
+                      <option>0145 · B/P Lua Nova · Armador Exemplo</option>
+                      <option>0150 · B/P Atlântico · Armador Exemplo</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="bloco-aloc hidden" data-para="varias">
+                  <div class="overflow-x-auto"><table class="resp dados"><thead><tr><th>OS</th><th>Embarcação</th><th class="text-right">Percentual</th><th class="text-right">Valor</th><th></th></tr></thead>
+                    <tbody class="rateio-body" data-item="2"></tbody>
+                  </table></div>
+                  <div class="flex flex-wrap items-center gap-2 mt-2">
+                    <button type="button" class="btn btn-add-os" data-item="2">Adicionar OS</button>
+                    <span class="soma-rateio tag bg-red-100 text-red-700">Soma 0%</span>
+                  </div>
+                </div>
+                <div class="bloco-aloc hidden text-[13px] text-slate-600" data-para="geral">Este valor entra como custo indireto do estaleiro e <strong>não entra na margem de contribuição da OS</strong>.</div>
+                <div class="bloco-aloc hidden" data-para="barco">
+                  <label class="block max-w-md">
+                    <span class="lbl">Embarcação</span>
+                    <select class="inp w-full">
+                      <option>B/P Mar Azul</option>
+                      <option>B/P Netuno II</option>
+                      <option>B/P Lua Nova</option>
+                    </select>
+                  </label>
+                  <p class="text-[12px] text-slate-600 mt-1">Fica pendente até abrir uma OS deste barco. Se não houver OS, vira custo indireto.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="border border-slate-300 item-despesa" data-valor="2000.00">
+              <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <span class="text-slate-500 text-[12px]">Item 3</span>
+                  <h3 class="font-semibold">Lixa e rolos (kit)</h3>
+                </div>
+                <div class="text-right">
+                  <div class="font-semibold">R$ 2.000,00</div>
+                  <label class="text-[12px] text-slate-600">Categoria
+                    <select class="inp ml-1"><option>Consumíveis</option><option>Tintas e revestimentos</option></select>
+                  </label>
+                </div>
+              </div>
+              <div class="p-3 space-y-2">
+                <label class="block max-w-sm">
+                  <span class="lbl">Alocar este item em</span>
+                  <select class="inp w-full tipo-aloc" data-item="3">
+                    <option value="varias">Várias OS (rateio)</option>
+                    <option value="uma">Uma OS</option>
+                    <option value="geral" selected>Geral do estaleiro (custo indireto)</option>
+                    <option value="barco">Embarcação, ainda sem OS</option>
+                  </select>
+                </label>
+                <div class="bloco-aloc hidden" data-para="uma">
+                  <label class="block max-w-md"><span class="lbl">OS</span>
+                    <select class="inp w-full">
+                      <option>0142 · B/P Mar Azul · Pesca Exemplo Ltda</option>
+                      <option>0141 · B/P Netuno II · João Exemplo</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="bloco-aloc hidden" data-para="varias">
+                  <div class="overflow-x-auto"><table class="resp dados"><thead><tr><th>OS</th><th>Embarcação</th><th class="text-right">Percentual</th><th class="text-right">Valor</th><th></th></tr></thead>
+                    <tbody class="rateio-body" data-item="3"></tbody>
+                  </table></div>
+                  <div class="flex flex-wrap items-center gap-2 mt-2">
+                    <button type="button" class="btn btn-add-os" data-item="3">Adicionar OS</button>
+                    <span class="soma-rateio tag bg-red-100 text-red-700">Soma 0%</span>
+                  </div>
+                </div>
+                <div class="bloco-aloc text-[13px] text-slate-600" data-para="geral">Este valor entra como custo indireto do estaleiro e <strong>não entra na margem de contribuição da OS</strong>.</div>
+                <div class="bloco-aloc hidden" data-para="barco">
+                  <label class="block max-w-md"><span class="lbl">Embarcação</span>
+                    <select class="inp w-full"><option>B/P Mar Azul</option><option>B/P Netuno II</option></select>
+                  </label>
+                </div>
+              </div>
+            </article>
+            <!-- {% endfor %} -->
+          </div>
+        </section>
+
+        <div class="hidden md:flex bg-white border border-slate-300 px-3 py-3 flex-wrap items-center justify-between gap-2">
+          <p class="text-[13px] text-slate-600" id="msg-salvar">Confira a alocação de cada item. O rateio precisa somar 100% antes de salvar.</p>
+          <div class="flex gap-2">
+            <a href="despesas_lista_v2.html" class="btn">Cancelar</a>
+            <button type="submit" class="btn btn-primario" id="btn-salvar">Salvar despesa</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+  </div>
+<div class="barra-acao-mobile">
+  <a href="despesas_lista_v2.html" class="btn">Cancelar</a>
+  <button type="submit" form="form-despesa" class="btn btn-primario" id="btn-salvar-m">Salvar despesa</button>
+</div>
+</main>
+
+<script>
+  (function () {
+
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("sidebar-overlay");
+    function fecharMenu() {
+      sidebar.classList.add("hidden");
+      sidebar.classList.remove("flex");
+      overlay.classList.add("hidden");
+      document.body.classList.remove("menu-aberto");
+    }
+    function abrirMenu() {
+      sidebar.classList.remove("hidden");
+      sidebar.classList.add("flex");
+      overlay.classList.remove("hidden");
+      document.body.classList.add("menu-aberto");
+    }
+    const btnAbre = document.getElementById("btn-abre-menu");
+    const btnFecha = document.getElementById("btn-fecha-menu");
+    if (btnAbre) btnAbre.addEventListener("click", abrirMenu);
+    if (btnFecha) btnFecha.addEventListener("click", fecharMenu);
+    if (overlay) overlay.addEventListener("click", fecharMenu);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharMenu(); });
+
+    const params = new URLSearchParams(location.search);
+    if (params.get("estado") === "duplicata") {
+      document.getElementById("estado-duplicata").classList.remove("hidden");
+      document.getElementById("estado-xml-ok").classList.add("hidden");
+    }
+
+    const BARCOS = { "0142": "B/P Mar Azul", "0141": "B/P Netuno II", "0145": "B/P Lua Nova", "0150": "B/P Atlântico" };
+    const brl = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    function parseBRL(s) {
+      const t = String(s).replace(/[^\d,.-]/g, "").replace(/\./g, "").replace(",", ".");
+      return parseFloat(t) || 0;
+    }
+
+    const dataPag = document.getElementById("data-pagamento");
+    const sit = document.getElementById("situacao-derivada");
+    function atualizarSituacao() {
+      const paga = (dataPag.value || "").trim().length > 0;
+      sit.innerHTML = paga
+        ? '<span class="tag bg-emerald-100 text-emerald-800">Paga</span>'
+        : '<span class="tag bg-amber-100 text-amber-800">A pagar</span>';
+    }
+    dataPag.addEventListener("input", atualizarSituacao);
+
+    document.querySelectorAll(".tipo-aloc").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const wrap = sel.closest(".item-despesa");
+        wrap.querySelectorAll(".bloco-aloc").forEach((b) => {
+          b.classList.toggle("hidden", b.dataset.para !== sel.value);
+        });
+        validarTudo();
+      });
+    });
+
+    function rowOS(num) {
+      const opts = Object.keys(BARCOS).map((k) => `<option value="${k}" ${k===num?"selected":""}>${k}</option>`).join("");
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td data-label="OS"><select class="inp os-sel w-full">${opts}</select></td>
+        <td class="os-barco" data-label="Embarcação">${BARCOS[num] || ""}</td>
+        <td class="text-right" data-label="Percentual"><input class="inp w-20 text-right pct" inputmode="decimal" value="0"> %</td>
+        <td class="text-right valor-part whitespace-nowrap" data-label="Valor">${brl(0)}</td>
+        <td data-label=""><button type="button" class="btn btn-remover-os">Remover</button></td>`;
+      return tr;
+    }
+
+    function bindRateio(root) {
+      root.querySelectorAll(".os-sel").forEach((s) => {
+        s.onchange = () => {
+          const barco = s.closest("tr").querySelector(".os-barco");
+          if (barco) barco.textContent = BARCOS[s.value] || "";
+        };
+      });
+      root.querySelectorAll(".pct").forEach((i) => { i.oninput = () => validarTudo(); });
+      root.querySelectorAll(".btn-remover-os").forEach((b) => {
+        b.onclick = () => { b.closest("tr").remove(); validarTudo(); };
+      });
+    }
+
+    document.querySelectorAll(".btn-add-os").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const body = document.querySelector(`.rateio-body[data-item="${btn.dataset.item}"]`);
+        body.appendChild(rowOS("0142"));
+        bindRateio(body);
+        validarTudo();
+      });
+    });
+    document.querySelectorAll(".rateio-body").forEach(bindRateio);
+
+    function validarTudo() {
+      let ok = true;
+      document.querySelectorAll(".item-despesa").forEach((item) => {
+        const tipo = item.querySelector(".tipo-aloc").value;
+        const somaEl = item.querySelector(".soma-rateio");
+        if (tipo !== "varias" || !somaEl) return;
+        const total = parseFloat(item.dataset.valor);
+        let soma = 0;
+        item.querySelectorAll(".rateio-body tr").forEach((tr) => {
+          const pct = parseFloat(String(tr.querySelector(".pct").value).replace(",", ".")) || 0;
+          soma += pct;
+          tr.querySelector(".valor-part").textContent = brl(total * pct / 100);
+        });
+        const fecha = Math.round(soma * 100) / 100;
+        const bom = fecha === 100;
+        somaEl.textContent = "Soma " + String(fecha).replace(".", ",") + "%";
+        somaEl.className = "soma-rateio tag " + (bom ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-700");
+        if (!bom) ok = false;
+      });
+      const somaItens = [...document.querySelectorAll(".item-despesa")].reduce((a, el) => a + parseFloat(el.dataset.valor), 0);
+      const totalNota = parseBRL(document.getElementById("valor-total").value);
+      const confere = Math.round(somaItens * 100) === Math.round(totalNota * 100);
+      const elC = document.getElementById("confere-total");
+      if (confere) {
+        elC.className = "text-[13px] font-semibold text-emerald-800";
+        elC.textContent = "Soma dos itens: " + brl(somaItens) + " · confere com o total da nota";
+      } else {
+        elC.className = "text-[13px] font-semibold text-red-700";
+        elC.textContent = "Soma dos itens: " + brl(somaItens) + " · não fecha com o total da nota (" + brl(totalNota) + ")";
+        ok = false;
+      }
+      const btnSalvar = document.getElementById("btn-salvar");
+      const btnSalvarM = document.getElementById("btn-salvar-m");
+      if (btnSalvar) btnSalvar.disabled = !ok;
+      if (btnSalvarM) btnSalvarM.disabled = !ok;
+      document.getElementById("msg-salvar").textContent = ok
+        ? "Tudo conferido. Pode salvar a despesa."
+        : "Ajuste o rateio (soma 100% em cada item rateado) e confira se a soma dos itens fecha com o total da nota.";
+    }
+    document.getElementById("valor-total").addEventListener("input", validarTudo);
+    validarTudo();
+
+    document.getElementById("form-despesa").addEventListener("submit", (e) => {
+      e.preventDefault();
+    });
+
+    const tipoXml = document.getElementById("tipo-xml");
+    const tipoMan = document.getElementById("tipo-manual");
+    tipoMan.addEventListener("click", () => {
+      tipoMan.className = "px-3 py-1.5 text-[13px] bg-navy text-white font-semibold";
+      tipoXml.className = "px-3 py-1.5 text-[13px] bg-white";
+    });
+    tipoXml.addEventListener("click", () => {
+      tipoXml.className = "px-3 py-1.5 text-[13px] bg-navy text-white font-semibold";
+      tipoMan.className = "px-3 py-1.5 text-[13px] bg-white";
+    });
+
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ordens de serviço</title>
+  <!-- title: Ordens de serviço · {{ estaleiro.nome }} -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: "#24476b", dark: "#1b3654", mid: "#2f5a85", pale: "#e8eef5" },
+            accent: "#f2b134"
+          },
+          fontFamily: {
+            sans: ["Segoe UI", "system-ui", "Tahoma", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .btn { border: 1px solid #94a3b8; background: linear-gradient(#fff,#e6ecf2); padding: 6px 12px; border-radius: 3px; font-size: 13px; line-height: 1.2; }
+    .btn:hover { background: linear-gradient(#fff,#d9e1ea); }
+    .btn-primario { background: #24476b; color: #fff; border-color: #1b3654; font-weight: 600; }
+    .btn-primario:hover { background: #1b3654; }
+    .btn-perigo { background: #fff; color: #b91c1c; border-color: #fca5a5; }
+    .btn-perigo:hover { background: #fef2f2; }
+    .btn:disabled, .btn-primario:disabled { opacity: .4; cursor: not-allowed; }
+    .inp { border: 1px solid #9fb1c5; padding: 5px 8px; background: #fff; border-radius: 2px; font-size: 13px; }
+    .lbl { font-size: 11px; color: #475569; display: block; margin-bottom: 2px; }
+    .tag { padding: 1px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; white-space: nowrap; }
+    table.dados { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.dados th { background: #e8eef5; text-align: left; font-weight: 600; padding: 6px 8px; border: 1px solid #c7d2df; }
+    table.dados td { padding: 6px 8px; border: 1px solid #dde3ea; background: #fff; }
+    table.dados tbody tr:hover td { background: #fff8e1; }
+    table.dados tr.selecionada td { background: #fde68a; }
+    table.dados tr.vencida td { background: #fef2f2; }
+    table.dados tr.vencida:hover td { background: #fee2e2; }
+    table.dados tfoot td { background: #e8eef5; font-weight: 600; }
+    .tab-btn[aria-selected="true"] {
+      border-bottom-color: #24476b;
+      color: #1b3654;
+      font-weight: 600;
+      background: #f8fafc;
+    }
+    dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+    dialog { border: 1px solid #cbd5e1; box-shadow: 0 10px 25px rgba(15,23,42,.2); }
+    
+    main, #app { min-width: 0; }
+    main > div, main > header { min-width: 0; max-width: 100%; }
+    .overflow-x-auto { min-width: 0; width: 100%; max-width: 100%; }
+    section, article, label, .item-despesa { min-width: 0; }
+    table.dados tr.selecionada td { background: #fde68a !important; }
+    
+    html { -webkit-text-size-adjust: 100%; }
+    #btn-abre-menu, #btn-fecha-menu {
+      min-height: 44px; min-width: 44px;
+      align-items: center; justify-content: center;
+    }
+    .so-desktop { }
+    .so-mobile { }
+    .card-filtro { min-height: 44px; }
+    .os-card, .titulo-card, .despesa-card { min-height: 44px; }
+    @media (max-width: 767px) {
+      .btn, .btn-primario, .btn-perigo, a.btn, a.btn-primario {
+        min-height: 44px; min-width: 44px; padding: 10px 14px; font-size: 14px;
+        align-items: center; justify-content: center;
+      }
+      .so-desktop { display: none !important; }
+      table.dados.resp { min-width: 0 !important; width: 100% !important; }
+      .inp { min-height: 44px; padding: 8px 10px; font-size: 16px; width: 100%; }
+      textarea.inp { min-height: 88px; font-size: 16px; }
+      .tab-btn {
+        min-height: 44px; padding-left: 16px; padding-right: 16px;
+        display: inline-flex; align-items: center; white-space: nowrap;
+      }
+      dialog.dlg {
+        width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+        margin: 0; border: none; border-radius: 0;
+      }
+      dialog.dlg form { min-height: 100%; display: flex; flex-direction: column; }
+      dialog.dlg .dlg-body { flex: 1; overflow-y: auto; }
+      dialog.dlg .dlg-acoes {
+        position: sticky; bottom: 0; background: #fff;
+        display: flex; gap: 8px;
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+      }
+      dialog.dlg .dlg-acoes .btn, dialog.dlg .dlg-acoes button {
+        flex: 1; justify-content: center;
+      }
+      .barra-acao-mobile {
+        display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+        background: #fff; border-top: 1px solid #cbd5e1;
+        padding: 8px 12px; padding-bottom: max(8px, env(safe-area-inset-bottom));
+        gap: 8px;
+      }
+      .barra-acao-mobile .btn,
+      .barra-acao-mobile .btn-primario,
+      .barra-acao-mobile a { flex: 1; }
+      body.menu-aberto { overflow: hidden; }
+      aside a {
+        min-height: 44px; display: flex; align-items: center;
+      }
+      table.dados.resp thead { display: none; }
+      table.dados.resp, table.dados.resp tbody, table.dados.resp tfoot { display: block; width: 100%; }
+      table.dados.resp tr {
+        display: block; border: 1px solid #c7d2df; margin: 0 0 8px 0; background: #fff;
+      }
+      table.dados.resp td, table.dados.resp tfoot td {
+        display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        border: none; border-bottom: 1px solid #e2e8f0; padding: 10px 12px;
+        min-height: 44px; text-align: left !important; background: inherit;
+      }
+      table.dados.resp td:last-child, table.dados.resp tfoot td:last-child { border-bottom: none; }
+      table.dados.resp td::before, table.dados.resp tfoot td::before {
+        content: attr(data-label); font-size: 11px; color: #475569; font-weight: 600;
+        flex: 0 0 42%; max-width: 42%;
+      }
+      table.dados.resp td[data-label=""]::before,
+      table.dados.resp td:not([data-label])::before { content: none; flex: 0; max-width: none; }
+      table.dados.resp tfoot td { background: #e8eef5; font-weight: 600; }
+      table.dados.resp tfoot tr { margin-bottom: 0; }
+    }
+    @media (min-width: 768px) {
+      .barra-acao-mobile, .so-mobile, #btn-abre-menu { display: none !important; }
+      aside a { min-height: 0; display: block; }
+    }
+    @media print {
+      aside, .no-print, .barra-acao-mobile { display: none !important; }
+      main { overflow: visible !important; }
+    }
+  </style>
+</head>
+<body class="h-screen flex bg-slate-200 text-slate-800 text-[14px] font-sans antialiased">
+<!-- TEMPLATE comum: menu lateral. active = 'os' -->
+<aside id="sidebar" class="hidden md:flex w-64 md:w-56 shrink-0 bg-navy text-slate-100 text-[13px] flex-col fixed inset-y-0 left-0 z-30 md:static md:z-auto">
+  <div class="px-3 py-2.5 bg-navy-dark flex items-start justify-between gap-2">
+    <div class="min-w-0">
+      <div class="font-semibold leading-tight"><!-- {{ estaleiro.nome }} -->Estaleiro Exemplo Ltda</div>
+      <div class="text-[11px] font-normal text-slate-300 mt-0.5">
+        <!-- {{ usuario.nome }} ({{ usuario.papel_rotulo }}) -->Ana (Adm)
+      </div>
+    </div>
+    <button type="button" id="btn-fecha-menu" class="md:hidden text-white text-lg leading-none px-1" aria-label="Fechar menu">×</button>
+  </div>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Operação</div>
+  <a href="os_lista_v2.html" class="block px-3 py-1.5 bg-accent text-slate-900 font-semibold">Ordens de serviço</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Apontamento de horas</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Financeiro</div>
+  <a href="despesas_lista_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a pagar</a>
+  <a href="receber_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a receber</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Margem por OS</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Cadastros</div>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Clientes</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Embarcações</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Funcionários</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Catálogo de serviços</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Fornecedores</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Configuração</div>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Estaleiro e usuários</a>
+</aside>
+<div id="sidebar-overlay" class="hidden fixed inset-0 bg-slate-900/40 z-20 md:hidden"></div>
+
+<main id="app" class="flex-1 flex flex-col min-w-0 overflow-y-auto pb-[4.5rem] md:pb-0">
+  <header class="bg-white border-b border-slate-300 px-3 sm:px-4 py-2.5 flex flex-wrap items-center gap-2 no-print">
+    <button type="button" id="btn-abre-menu" class="so-mobile md:hidden shrink-0 border border-slate-400 rounded text-[15px] px-2" aria-label="Abrir menu">☰ Menu</button>
+    
+    <h1 class="text-base sm:text-lg font-semibold mr-2">Ordens de serviço</h1>
+    <div class="flex flex-col md:flex-row flex-wrap items-stretch md:items-center gap-2 flex-1 basis-full md:basis-auto">
+      <input id="busca" type="search" class="inp w-full md:w-64" placeholder="Buscar nº, barco ou cliente…" autocomplete="off">
+      <select id="filtro-estado" class="inp w-full md:w-auto" aria-label="Filtrar por estado">
+        <option value="todas">Todos os estados</option>
+        <option value="Rascunho">Rascunho</option>
+        <option value="Orçamento enviado">Orçamento enviado</option>
+        <option value="Aprovada">Aprovada</option>
+        <option value="Em execução">Em execução</option>
+        <option value="Serviço concluído">Serviço concluído</option>
+        <option value="Fechada">Fechada</option>
+        <option value="Cancelada">Cancelada</option>
+        <option value="A receber em atraso">A receber em atraso</option>
+      </select>
+      <select id="ordem" class="inp w-full md:w-auto" aria-label="Ordenar">
+        <option value="numero">Mais recentes primeiro</option>
+        <option value="entrada">Entrada mais recente</option>
+        <option value="atencao">Precisa de atenção primeiro</option>
+      </select>
+    </div>
+    <div class="so-desktop hidden md:flex items-center gap-2 ml-auto">
+      <button type="button" class="btn">Imprimir lista</button>
+      <a href="#" onclick="alert('Tela em construção');return false;" class="btn btn-primario">Nova OS</a>
+    </div>
+
+  </header>
+
+  <div class="p-3 sm:p-4 space-y-3">
+
+    <!-- TEMPLATE: os_lista.html
+         Contexto: lista_os, totais_por_estado, totais_atraso, usuario, estaleiro.
+         ENC: NÃO GERAR (usar {% if usuario.perfil != "enc" %} no template, nunca CSS/JS; API também barra) .col-adm (Orçado, Custo real, Margem, Saldo a receber) e o card
+              "A receber em atraso" (valores). No protótipo, o botão "Ver como Encarregado"
+              simula isso; em produção o papel vem da sessão, não de um botão.
+         Data de referência: 26/10/2026. Ordenação padrão: mais recentes (número desc). -->
+
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <p class="text-[12px] text-slate-500">A margem de contribuição só aparece a partir de Serviço concluído. Custo indireto (pátio, energia) não entra neste número.</p>
+      <div class="text-[12px] no-print">
+        <span class="text-slate-500">Ver esta tela como</span>
+        <button type="button" id="visao-adm" class="btn py-1 px-2 font-semibold ring-2 ring-navy">Administrador</button>
+        <button type="button" id="visao-enc" class="btn py-1 px-2">Encarregado</button>
+      </div>
+    </div>
+
+    <section id="cards-estado" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2">
+      <button type="button" class="card-filtro text-left bg-white border border-slate-300 p-3 hover:border-navy" data-filtro="Rascunho">
+        <div class="text-[11px] text-slate-500">Rascunho</div>
+        <b class="text-lg">2</b>
+      </button>
+      <button type="button" class="card-filtro text-left bg-white border border-slate-300 p-3 hover:border-navy" data-filtro="Orçamento enviado">
+        <div class="text-[11px] text-slate-500">Orçamento enviado</div>
+        <b class="text-lg">3</b>
+        <div class="text-[11px] text-red-700">1 vencido</div>
+      </button>
+      <button type="button" class="card-filtro text-left bg-white border border-slate-300 p-3 hover:border-navy" data-filtro="Aprovada">
+        <div class="text-[11px] text-slate-500">Aprovada</div>
+        <b class="text-lg">1</b>
+      </button>
+      <button type="button" class="card-filtro text-left bg-white border border-slate-300 p-3 hover:border-navy" data-filtro="Em execução">
+        <div class="text-[11px] text-slate-500">Em execução</div>
+        <b class="text-lg">4</b>
+      </button>
+      <button type="button" class="card-filtro text-left bg-white border border-slate-300 p-3 hover:border-navy" data-filtro="Serviço concluído">
+        <div class="text-[11px] text-slate-500">Serviço concluído</div>
+        <b class="text-lg">1</b>
+      </button>
+      <button type="button" id="card-atraso" class="card-filtro col-adm text-left bg-white border border-red-200 p-3 hover:border-red-600" data-filtro="A receber em atraso">
+        <div class="text-[11px] text-slate-500">A receber em atraso</div>
+        <b class="text-lg text-red-700">R$ 18.400,00</b>
+      </button>
+    </section>
+
+    <!-- Tabela (desktop/tablet largo) -->
+    <div class="hidden md:block bg-white border border-slate-300 overflow-x-auto">
+      <table class="dados min-w-[900px]" id="tabela-os">
+        <thead>
+          <tr>
+            <th>Nº</th>
+            <th>Embarcação</th>
+            <th>Cliente</th>
+            <th>Entrada</th>
+            <th>Estado</th>
+            <th class="text-right col-adm">Orçado</th>
+            <th class="text-right col-adm">Custo real</th>
+            <th class="text-right col-adm">Margem de contribuição</th>
+            <th class="text-right col-adm">Saldo a receber</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- {% for os in lista_os %} -->
+          <tr class="cursor-pointer" data-numero="0152" data-entrada="2026-10-25" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0152 b/p dourado pesca exemplo ltda" data-atencao="2">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0152</a></td>
+            <td>B/P Dourado</td>
+            <td>Pesca Exemplo Ltda</td>
+            <td>25/10/2026</td>
+            <td><span class="tag bg-blue-100 text-blue-800">Em execução</span></td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 22.000,00</td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 4.100,00</td>
+            <td class="text-right whitespace-nowrap col-adm ">—</td>
+            <td class="text-right whitespace-nowrap col-adm ">R$ 11.000,00</td>
+          </tr>
+          <tr class="cursor-pointer" data-numero="0151" data-entrada="2026-10-24" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0151 b/p corvina josé exemplo" data-atencao="2">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0151</a></td>
+            <td>B/P Corvina</td>
+            <td>José Exemplo</td>
+            <td>24/10/2026</td>
+            <td><span class="tag bg-blue-100 text-blue-800">Em execução</span></td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 15.500,00</td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 1.200,00</td>
+            <td class="text-right whitespace-nowrap col-adm ">—</td>
+            <td class="text-right whitespace-nowrap col-adm ">R$ 15.500,00</td>
+          </tr>
+          <tr class="cursor-pointer" data-numero="0150" data-entrada="2026-10-23" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0150 b/p atlântico armador exemplo" data-atencao="2">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0150</a></td>
+            <td>B/P Atlântico</td>
+            <td>Armador Exemplo</td>
+            <td>23/10/2026</td>
+            <td><span class="tag bg-blue-100 text-blue-800">Em execução</span></td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 33.000,00</td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 8.900,00</td>
+            <td class="text-right whitespace-nowrap col-adm ">—</td>
+            <td class="text-right whitespace-nowrap col-adm ">R$ 16.500,00</td>
+          </tr>
+          <tr class="cursor-pointer" data-numero="0149" data-entrada="2026-10-22" data-estado="Aprovada" data-atraso="0" data-vencido="0" data-busca="0149 b/p horizonte maria exemplo" data-atencao="4">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0149</a></td>
+            <td>B/P Horizonte</td>
+            <td>Maria Exemplo</td>
+            <td>22/10/2026</td>
+            <td><span class="tag bg-indigo-100 text-indigo-800">Aprovada</span></td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 41.000,00</td>
+            <td class="text-right whitespace-nowrap col-adm">—</td>
+            <td class="text-right whitespace-nowrap col-adm ">—</td>
+            <td class="text-right whitespace-nowrap col-adm ">R$ 41.000,00</td>
+          </tr>
+          <tr class="cursor-pointer" data-numero="0148" data-entrada="2026-10-21" data-estado="Orçamento enviado" data-atraso="0" data-vencido="0" data-busca="0148 b/p sereia pesca exemplo ltda" data-atencao="6">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0148</a></td>
+            <td>B/P Sereia</td>
+            <td>Pesca Exemplo Ltda</td>
+            <td>21/10/2026</td>
+            <td><span class="tag bg-amber-100 text-amber-800">Orçamento enviado</span></td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 18.700,00</td>
+            <td class="text-right whitespace-nowrap col-adm">—</td>
+            <td class="text-right whitespace-nowrap col-adm ">—</td>
+            <td class="text-right whitespace-nowrap col-adm ">—</td>
+          </tr>
+          <tr class="cursor-pointer" data-numero="0147" data-entrada="2026-10-20" data-estado="Orçamento enviado" data-atraso="0" data-vencido="0" data-busca="0147 b/p três marias joão exemplo" data-atencao="6">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0147</a></td>
+            <td>B/P Três Marias</td>
+            <td>João Exemplo</td>
+            <td>20/10/2026</td>
+            <td><span class="tag bg-amber-100 text-amber-800">Orçamento enviado</span></td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 27.400,00</td>
+            <td class="text-right whitespace-nowrap col-adm">—</td>
+            <td class="text-right whitespace-nowrap col-adm ">—</td>
+            <td class="text-right whitespace-nowrap col-adm ">—</td>
+          </tr>
+          <tr class="cursor-pointer" data-numero="0146" data-entrada="2026-10-24" data-estado="Rascunho" data-atraso="0" data-vencido="0" data-busca="0146 b/p camarada josé exemplo" data-atencao="5">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0146</a></td>
+            <td>B/P Camarada</td>
+            <td>José Exemplo</td>
+            <td>24/10/2026</td>
+            <td><span class="tag bg-slate-100 text-slate-700">Rascunho</span></td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 5.200,00</td>
+            <td class="text-right whitespace-nowrap col-adm">—</td>
+            <td class="text-right whitespace-nowrap col-adm ">—</td>
+            <td class="text-right whitespace-nowrap col-adm ">—</td>
+          </tr>
+          <tr class="cursor-pointer" data-numero="0144" data-entrada="2026-10-24" data-estado="Rascunho" data-atraso="0" data-vencido="0" data-busca="0144 b/p albatroz josé exemplo" data-atencao="5">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0144</a></td>
+            <td>B/P Albatroz</td>
+            <td>José Exemplo</td>
+            <td>24/10/2026</td>
+            <td><span class="tag bg-slate-100 text-slate-700">Rascunho</span></td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 8.900,00</td>
+            <td class="text-right whitespace-nowrap col-adm">—</td>
+            <td class="text-right whitespace-nowrap col-adm ">—</td>
+            <td class="text-right whitespace-nowrap col-adm ">—</td>
+          </tr>
+          <tr class="cursor-pointer" data-numero="0143" data-entrada="2026-10-20" data-estado="Orçamento enviado" data-atraso="0" data-vencido="1" data-busca="0143 b/p santa clara armador exemplo" data-atencao="0">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0143</a></td>
+            <td>B/P Santa Clara</td>
+            <td>Armador Exemplo</td>
+            <td>20/10/2026</td>
+            <td><span class="tag bg-amber-100 text-amber-800">Orçamento enviado</span> <span class="tag bg-red-100 text-red-700">Vencido</span></td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 61.200,00</td>
+            <td class="text-right whitespace-nowrap col-adm">—</td>
+            <td class="text-right whitespace-nowrap col-adm ">—</td>
+            <td class="text-right whitespace-nowrap col-adm ">—</td>
+          </tr>
+          <tr class="cursor-pointer" data-numero="0142" data-entrada="2026-10-02" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0142 b/p mar azul pesca exemplo ltda" data-atencao="2">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0142</a></td>
+            <td>B/P Mar Azul</td>
+            <td>Pesca Exemplo Ltda</td>
+            <td>02/10/2026</td>
+            <td><span class="tag bg-blue-100 text-blue-800">Em execução</span></td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 48.500,00</td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 21.310,40</td>
+            <td class="text-right whitespace-nowrap col-adm ">—</td>
+            <td class="text-right whitespace-nowrap col-adm ">R$ 28.050,00</td>
+          </tr>
+          <tr class="cursor-pointer" data-numero="0141" data-entrada="2026-09-28" data-estado="Serviço concluído" data-atraso="1" data-vencido="0" data-busca="0141 b/p netuno ii joão exemplo" data-atencao="1">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0141</a></td>
+            <td>B/P Netuno II</td>
+            <td>João Exemplo</td>
+            <td>28/09/2026</td>
+            <td><span class="tag bg-violet-100 text-violet-800">Serviço concluído</span></td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 72.000,00</td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 55.980,00</td>
+            <td class="text-right whitespace-nowrap col-adm text-emerald-700">R$ 16.020,00 (22%)</td>
+            <td class="text-right whitespace-nowrap col-adm text-red-700 font-semibold">R$ 13.400,00</td>
+          </tr>
+          <tr class="cursor-pointer" data-numero="0140" data-entrada="2026-09-15" data-estado="Fechada" data-atraso="0" data-vencido="0" data-busca="0140 b/p estrela do sul maria exemplo" data-atencao="6">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0140</a></td>
+            <td>B/P Estrela do Sul</td>
+            <td>Maria Exemplo</td>
+            <td>15/09/2026</td>
+            <td><span class="tag bg-slate-700 text-white">Fechada</span></td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 19.800,00</td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 13.100,00</td>
+            <td class="text-right whitespace-nowrap col-adm text-emerald-700">R$ 6.700,00 (34%)</td>
+            <td class="text-right whitespace-nowrap col-adm ">R$ 0,00</td>
+          </tr>
+          <tr class="cursor-pointer" data-numero="0139" data-entrada="2026-09-10" data-estado="Fechada" data-atraso="1" data-vencido="0" data-busca="0139 b/p gaivota pesca exemplo ltda" data-atencao="1">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0139</a></td>
+            <td>B/P Gaivota</td>
+            <td>Pesca Exemplo Ltda</td>
+            <td>10/09/2026</td>
+            <td><span class="tag bg-slate-700 text-white">Fechada</span> <span class="tag bg-red-100 text-red-700">Atípica</span></td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 30.000,00</td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 33.450,00</td>
+            <td class="text-right whitespace-nowrap col-adm text-red-700">R$ −3.450,00</td>
+            <td class="text-right whitespace-nowrap col-adm text-red-700 font-semibold">R$ 5.000,00</td>
+          </tr>
+          <tr class="cursor-pointer" data-numero="0138" data-entrada="2026-09-01" data-estado="Cancelada" data-atraso="0" data-vencido="0" data-busca="0138 b/p tainha maria exemplo" data-atencao="6">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0138</a></td>
+            <td>B/P Tainha</td>
+            <td>Maria Exemplo</td>
+            <td>01/09/2026</td>
+            <td><span class="tag bg-red-600 text-white">Cancelada</span></td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 12.000,00</td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 2.140,00</td>
+            <td class="text-right whitespace-nowrap col-adm ">—</td>
+            <td class="text-right whitespace-nowrap col-adm ">—</td>
+          </tr>
+          <!-- {% else %}
+          <tr><td colspan="9" class="text-center text-slate-500 py-8">Nenhuma OS neste filtro. Use “Nova OS” para abrir a entrada de um barco.</td></tr>
+          {% endfor %} -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Cards (celular / tablet estreito) -->
+    <div id="cards-os" class="md:hidden space-y-2">
+      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0152" data-entrada="2026-10-25" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0152 b/p dourado pesca exemplo ltda" data-atencao="2">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0152 · B/P Dourado</div>
+            <div class="text-[12px] text-slate-600">Pesca Exemplo Ltda · entrada 25/10/2026</div>
+          </div>
+          <div class="text-right"><span class="tag bg-blue-100 text-blue-800">Em execução</span></div>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[12px] col-adm mt-2">
+          <div><dt class="text-slate-500">Orçado</dt><dd class="font-medium">R$ 22.000,00</dd></div>
+          <div><dt class="text-slate-500">Custo real</dt><dd class="font-medium">R$ 4.100,00</dd></div>
+          <div><dt class="text-slate-500">Margem de contribuição</dt><dd class="font-medium ">—</dd></div>
+          <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium ">R$ 11.000,00</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0151" data-entrada="2026-10-24" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0151 b/p corvina josé exemplo" data-atencao="2">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0151 · B/P Corvina</div>
+            <div class="text-[12px] text-slate-600">José Exemplo · entrada 24/10/2026</div>
+          </div>
+          <div class="text-right"><span class="tag bg-blue-100 text-blue-800">Em execução</span></div>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[12px] col-adm mt-2">
+          <div><dt class="text-slate-500">Orçado</dt><dd class="font-medium">R$ 15.500,00</dd></div>
+          <div><dt class="text-slate-500">Custo real</dt><dd class="font-medium">R$ 1.200,00</dd></div>
+          <div><dt class="text-slate-500">Margem de contribuição</dt><dd class="font-medium ">—</dd></div>
+          <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium ">R$ 15.500,00</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0150" data-entrada="2026-10-23" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0150 b/p atlântico armador exemplo" data-atencao="2">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0150 · B/P Atlântico</div>
+            <div class="text-[12px] text-slate-600">Armador Exemplo · entrada 23/10/2026</div>
+          </div>
+          <div class="text-right"><span class="tag bg-blue-100 text-blue-800">Em execução</span></div>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[12px] col-adm mt-2">
+          <div><dt class="text-slate-500">Orçado</dt><dd class="font-medium">R$ 33.000,00</dd></div>
+          <div><dt class="text-slate-500">Custo real</dt><dd class="font-medium">R$ 8.900,00</dd></div>
+          <div><dt class="text-slate-500">Margem de contribuição</dt><dd class="font-medium ">—</dd></div>
+          <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium ">R$ 16.500,00</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0149" data-entrada="2026-10-22" data-estado="Aprovada" data-atraso="0" data-vencido="0" data-busca="0149 b/p horizonte maria exemplo" data-atencao="4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0149 · B/P Horizonte</div>
+            <div class="text-[12px] text-slate-600">Maria Exemplo · entrada 22/10/2026</div>
+          </div>
+          <div class="text-right"><span class="tag bg-indigo-100 text-indigo-800">Aprovada</span></div>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[12px] col-adm mt-2">
+          <div><dt class="text-slate-500">Orçado</dt><dd class="font-medium">R$ 41.000,00</dd></div>
+          <div><dt class="text-slate-500">Custo real</dt><dd class="font-medium">—</dd></div>
+          <div><dt class="text-slate-500">Margem de contribuição</dt><dd class="font-medium ">—</dd></div>
+          <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium ">R$ 41.000,00</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0148" data-entrada="2026-10-21" data-estado="Orçamento enviado" data-atraso="0" data-vencido="0" data-busca="0148 b/p sereia pesca exemplo ltda" data-atencao="6">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0148 · B/P Sereia</div>
+            <div class="text-[12px] text-slate-600">Pesca Exemplo Ltda · entrada 21/10/2026</div>
+          </div>
+          <div class="text-right"><span class="tag bg-amber-100 text-amber-800">Orçamento enviado</span></div>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[12px] col-adm mt-2">
+          <div><dt class="text-slate-500">Orçado</dt><dd class="font-medium">R$ 18.700,00</dd></div>
+          <div><dt class="text-slate-500">Custo real</dt><dd class="font-medium">—</dd></div>
+          <div><dt class="text-slate-500">Margem de contribuição</dt><dd class="font-medium ">—</dd></div>
+          <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium ">—</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0147" data-entrada="2026-10-20" data-estado="Orçamento enviado" data-atraso="0" data-vencido="0" data-busca="0147 b/p três marias joão exemplo" data-atencao="6">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0147 · B/P Três Marias</div>
+            <div class="text-[12px] text-slate-600">João Exemplo · entrada 20/10/2026</div>
+          </div>
+          <div class="text-right"><span class="tag bg-amber-100 text-amber-800">Orçamento enviado</span></div>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[12px] col-adm mt-2">
+          <div><dt class="text-slate-500">Orçado</dt><dd class="font-medium">R$ 27.400,00</dd></div>
+          <div><dt class="text-slate-500">Custo real</dt><dd class="font-medium">—</dd></div>
+          <div><dt class="text-slate-500">Margem de contribuição</dt><dd class="font-medium ">—</dd></div>
+          <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium ">—</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0146" data-entrada="2026-10-24" data-estado="Rascunho" data-atraso="0" data-vencido="0" data-busca="0146 b/p camarada josé exemplo" data-atencao="5">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0146 · B/P Camarada</div>
+            <div class="text-[12px] text-slate-600">José Exemplo · entrada 24/10/2026</div>
+          </div>
+          <div class="text-right"><span class="tag bg-slate-100 text-slate-700">Rascunho</span></div>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[12px] col-adm mt-2">
+          <div><dt class="text-slate-500">Orçado</dt><dd class="font-medium">R$ 5.200,00</dd></div>
+          <div><dt class="text-slate-500">Custo real</dt><dd class="font-medium">—</dd></div>
+          <div><dt class="text-slate-500">Margem de contribuição</dt><dd class="font-medium ">—</dd></div>
+          <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium ">—</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0144" data-entrada="2026-10-24" data-estado="Rascunho" data-atraso="0" data-vencido="0" data-busca="0144 b/p albatroz josé exemplo" data-atencao="5">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0144 · B/P Albatroz</div>
+            <div class="text-[12px] text-slate-600">José Exemplo · entrada 24/10/2026</div>
+          </div>
+          <div class="text-right"><span class="tag bg-slate-100 text-slate-700">Rascunho</span></div>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[12px] col-adm mt-2">
+          <div><dt class="text-slate-500">Orçado</dt><dd class="font-medium">R$ 8.900,00</dd></div>
+          <div><dt class="text-slate-500">Custo real</dt><dd class="font-medium">—</dd></div>
+          <div><dt class="text-slate-500">Margem de contribuição</dt><dd class="font-medium ">—</dd></div>
+          <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium ">—</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0143" data-entrada="2026-10-20" data-estado="Orçamento enviado" data-atraso="0" data-vencido="1" data-busca="0143 b/p santa clara armador exemplo" data-atencao="0">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0143 · B/P Santa Clara</div>
+            <div class="text-[12px] text-slate-600">Armador Exemplo · entrada 20/10/2026</div>
+          </div>
+          <div class="text-right"><span class="tag bg-amber-100 text-amber-800">Orçamento enviado</span> <span class="tag bg-red-100 text-red-700">Vencido</span></div>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[12px] col-adm mt-2">
+          <div><dt class="text-slate-500">Orçado</dt><dd class="font-medium">R$ 61.200,00</dd></div>
+          <div><dt class="text-slate-500">Custo real</dt><dd class="font-medium">—</dd></div>
+          <div><dt class="text-slate-500">Margem de contribuição</dt><dd class="font-medium ">—</dd></div>
+          <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium ">—</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0142" data-entrada="2026-10-02" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0142 b/p mar azul pesca exemplo ltda" data-atencao="2">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0142 · B/P Mar Azul</div>
+            <div class="text-[12px] text-slate-600">Pesca Exemplo Ltda · entrada 02/10/2026</div>
+          </div>
+          <div class="text-right"><span class="tag bg-blue-100 text-blue-800">Em execução</span></div>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[12px] col-adm mt-2">
+          <div><dt class="text-slate-500">Orçado</dt><dd class="font-medium">R$ 48.500,00</dd></div>
+          <div><dt class="text-slate-500">Custo real</dt><dd class="font-medium">R$ 21.310,40</dd></div>
+          <div><dt class="text-slate-500">Margem de contribuição</dt><dd class="font-medium ">—</dd></div>
+          <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium ">R$ 28.050,00</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0141" data-entrada="2026-09-28" data-estado="Serviço concluído" data-atraso="1" data-vencido="0" data-busca="0141 b/p netuno ii joão exemplo" data-atencao="1">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0141 · B/P Netuno II</div>
+            <div class="text-[12px] text-slate-600">João Exemplo · entrada 28/09/2026</div>
+          </div>
+          <div class="text-right"><span class="tag bg-violet-100 text-violet-800">Serviço concluído</span></div>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[12px] col-adm mt-2">
+          <div><dt class="text-slate-500">Orçado</dt><dd class="font-medium">R$ 72.000,00</dd></div>
+          <div><dt class="text-slate-500">Custo real</dt><dd class="font-medium">R$ 55.980,00</dd></div>
+          <div><dt class="text-slate-500">Margem de contribuição</dt><dd class="font-medium text-emerald-700">R$ 16.020,00 (22%)</dd></div>
+          <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium text-red-700 font-semibold">R$ 13.400,00</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0140" data-entrada="2026-09-15" data-estado="Fechada" data-atraso="0" data-vencido="0" data-busca="0140 b/p estrela do sul maria exemplo" data-atencao="6">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0140 · B/P Estrela do Sul</div>
+            <div class="text-[12px] text-slate-600">Maria Exemplo · entrada 15/09/2026</div>
+          </div>
+          <div class="text-right"><span class="tag bg-slate-700 text-white">Fechada</span></div>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[12px] col-adm mt-2">
+          <div><dt class="text-slate-500">Orçado</dt><dd class="font-medium">R$ 19.800,00</dd></div>
+          <div><dt class="text-slate-500">Custo real</dt><dd class="font-medium">R$ 13.100,00</dd></div>
+          <div><dt class="text-slate-500">Margem de contribuição</dt><dd class="font-medium text-emerald-700">R$ 6.700,00 (34%)</dd></div>
+          <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium ">R$ 0,00</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0139" data-entrada="2026-09-10" data-estado="Fechada" data-atraso="1" data-vencido="0" data-busca="0139 b/p gaivota pesca exemplo ltda" data-atencao="1">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0139 · B/P Gaivota</div>
+            <div class="text-[12px] text-slate-600">Pesca Exemplo Ltda · entrada 10/09/2026</div>
+          </div>
+          <div class="text-right"><span class="tag bg-slate-700 text-white">Fechada</span> <span class="tag bg-red-100 text-red-700">Atípica</span></div>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[12px] col-adm mt-2">
+          <div><dt class="text-slate-500">Orçado</dt><dd class="font-medium">R$ 30.000,00</dd></div>
+          <div><dt class="text-slate-500">Custo real</dt><dd class="font-medium">R$ 33.450,00</dd></div>
+          <div><dt class="text-slate-500">Margem de contribuição</dt><dd class="font-medium text-red-700">R$ −3.450,00</dd></div>
+          <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium text-red-700 font-semibold">R$ 5.000,00</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0138" data-entrada="2026-09-01" data-estado="Cancelada" data-atraso="0" data-vencido="0" data-busca="0138 b/p tainha maria exemplo" data-atencao="6">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0138 · B/P Tainha</div>
+            <div class="text-[12px] text-slate-600">Maria Exemplo · entrada 01/09/2026</div>
+          </div>
+          <div class="text-right"><span class="tag bg-red-600 text-white">Cancelada</span></div>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[12px] col-adm mt-2">
+          <div><dt class="text-slate-500">Orçado</dt><dd class="font-medium">R$ 12.000,00</dd></div>
+          <div><dt class="text-slate-500">Custo real</dt><dd class="font-medium">R$ 2.140,00</dd></div>
+          <div><dt class="text-slate-500">Margem de contribuição</dt><dd class="font-medium ">—</dd></div>
+          <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium ">—</dd></div>
+        </dl>
+      </a>
+    </div>
+    <p id="contador" class="text-[12px] text-slate-500">14 OS · mais recentes primeiro.</p>
+
+  </div>
+<div class="barra-acao-mobile">
+  <a href="#" onclick="alert('Tela em construção');return false;" class="btn btn-primario">Nova OS</a>
+</div>
+</main>
+
+<script>
+  (function () {
+
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("sidebar-overlay");
+    function fecharMenu() {
+      sidebar.classList.add("hidden");
+      sidebar.classList.remove("flex");
+      overlay.classList.add("hidden");
+      document.body.classList.remove("menu-aberto");
+    }
+    function abrirMenu() {
+      sidebar.classList.remove("hidden");
+      sidebar.classList.add("flex");
+      overlay.classList.remove("hidden");
+      document.body.classList.add("menu-aberto");
+    }
+    const btnAbre = document.getElementById("btn-abre-menu");
+    const btnFecha = document.getElementById("btn-fecha-menu");
+    if (btnAbre) btnAbre.addEventListener("click", abrirMenu);
+    if (btnFecha) btnFecha.addEventListener("click", fecharMenu);
+    if (overlay) overlay.addEventListener("click", fecharMenu);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharMenu(); });
+
+    const busca = document.getElementById("busca");
+    const filtro = document.getElementById("filtro-estado");
+    const ordem = document.getElementById("ordem");
+    const tbody = document.querySelector("#tabela-os tbody");
+    function itens() {
+      return {
+        rows: [...document.querySelectorAll("#tabela-os tbody tr[data-numero]")],
+        cards: [...document.querySelectorAll("#cards-os .os-card")]
+      };
+    }
+    function visivel(el) {
+      const q = (busca.value || "").trim().toLowerCase();
+      const sit = filtro.value;
+      let okSit = sit === "todas" || el.dataset.estado === sit;
+      if (sit === "A receber em atraso") okSit = el.dataset.atraso === "1";
+      const okBusca = !q || (el.dataset.busca || "").includes(q);
+      return okSit && okBusca;
+    }
+    function chave(el, modo) {
+      if (modo === "entrada") return el.dataset.entrada;
+      if (modo === "atencao") {
+        const inv = String(9999 - Number(el.dataset.numero)).padStart(4, "0");
+        return String(el.dataset.atencao).padStart(2, "0") + "-" + inv;
+      }
+      return el.dataset.numero;
+    }
+    function aplicar() {
+      const { rows, cards } = itens();
+      const modo = ordem.value;
+      const sortedRows = [...rows].sort((a, b) => modo === "atencao" ? chave(a, modo).localeCompare(chave(b, modo)) : chave(b, modo).localeCompare(chave(a, modo)));
+      const sortedCards = [...cards].sort((a, b) => modo === "atencao" ? chave(a, modo).localeCompare(chave(b, modo)) : chave(b, modo).localeCompare(chave(a, modo)));
+      sortedRows.forEach((r) => tbody.appendChild(r));
+      const wrap = document.getElementById("cards-os");
+      sortedCards.forEach((c) => wrap.appendChild(c));
+      let n = 0;
+      sortedRows.forEach((r) => { const ok = visivel(r); r.classList.toggle("hidden", !ok); if (ok) n++; });
+      sortedCards.forEach((c) => { c.classList.toggle("hidden", !visivel(c)); });
+      const labels = { numero: "mais recentes primeiro", entrada: "por data de entrada", atencao: "precisa de atenção primeiro" };
+      document.getElementById("contador").textContent =
+        n === 0
+          ? "Nenhuma OS encontrada. Confira a busca ou o filtro, ou abra uma Nova OS."
+          : n + " OS · " + labels[modo] + ".";
+      document.querySelectorAll(".card-filtro").forEach((c) => {
+        const on = c.dataset.filtro === filtro.value;
+        c.classList.toggle("ring-2", on);
+        c.classList.toggle("ring-navy", on);
+        c.classList.toggle("ring-red-600", on && c.dataset.filtro === "A receber em atraso");
+      });
+    }
+    busca.addEventListener("input", aplicar);
+    filtro.addEventListener("change", aplicar);
+    ordem.addEventListener("change", aplicar);
+    document.querySelectorAll(".card-filtro").forEach((c) => {
+      c.addEventListener("click", () => {
+        filtro.value = filtro.value === c.dataset.filtro ? "todas" : c.dataset.filtro;
+        aplicar();
+      });
+    });
+    document.getElementById("tabela-os").addEventListener("click", (e) => {
+      if (e.target.closest("a")) return;
+      const tr = e.target.closest("tr[data-numero]");
+      if (tr) {
+        const a = tr.querySelector("a");
+        if (a) location.href = a.href;
+      }
+    });
+
+    const btnAdm = document.getElementById("visao-adm");
+    const btnEnc = document.getElementById("visao-enc");
+    function setPapel(papel) {
+      document.querySelectorAll(".col-adm").forEach((el) => {
+        el.classList.toggle("hidden", papel === "enc");
+      });
+      btnAdm.classList.toggle("ring-2", papel === "adm");
+      btnAdm.classList.toggle("ring-navy", papel === "adm");
+      btnAdm.classList.toggle("font-semibold", papel === "adm");
+      btnEnc.classList.toggle("ring-2", papel === "enc");
+      btnEnc.classList.toggle("ring-navy", papel === "enc");
+      btnEnc.classList.toggle("font-semibold", papel === "enc");
+    }
+    btnAdm.addEventListener("click", () => setPapel("adm"));
+    btnEnc.addEventListener("click", () => setPapel("enc"));
+    setPapel("adm");
+    aplicar();
+
+  })();
+</script>
+</body>
+</html>

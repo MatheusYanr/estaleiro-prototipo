@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Contas a receber</title>
+  <!-- title: Contas a receber · {{ estaleiro.nome }} -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: "#24476b", dark: "#1b3654", mid: "#2f5a85", pale: "#e8eef5" },
+            accent: "#f2b134"
+          },
+          fontFamily: {
+            sans: ["Segoe UI", "system-ui", "Tahoma", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .btn { border: 1px solid #94a3b8; background: linear-gradient(#fff,#e6ecf2); padding: 6px 12px; border-radius: 3px; font-size: 13px; line-height: 1.2; }
+    .btn:hover { background: linear-gradient(#fff,#d9e1ea); }
+    .btn-primario { background: #24476b; color: #fff; border-color: #1b3654; font-weight: 600; }
+    .btn-primario:hover { background: #1b3654; }
+    .btn-perigo { background: #fff; color: #b91c1c; border-color: #fca5a5; }
+    .btn-perigo:hover { background: #fef2f2; }
+    .btn:disabled, .btn-primario:disabled { opacity: .4; cursor: not-allowed; }
+    .inp { border: 1px solid #9fb1c5; padding: 5px 8px; background: #fff; border-radius: 2px; font-size: 13px; }
+    .lbl { font-size: 11px; color: #475569; display: block; margin-bottom: 2px; }
+    .tag { padding: 1px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; white-space: nowrap; }
+    table.dados { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.dados th { background: #e8eef5; text-align: left; font-weight: 600; padding: 6px 8px; border: 1px solid #c7d2df; }
+    table.dados td { padding: 6px 8px; border: 1px solid #dde3ea; background: #fff; }
+    table.dados tbody tr:hover td { background: #fff8e1; }
+    table.dados tr.selecionada td { background: #fde68a; }
+    table.dados tr.vencida td { background: #fef2f2; }
+    table.dados tr.vencida:hover td { background: #fee2e2; }
+    table.dados tfoot td { background: #e8eef5; font-weight: 600; }
+    .tab-btn[aria-selected="true"] {
+      border-bottom-color: #24476b;
+      color: #1b3654;
+      font-weight: 600;
+      background: #f8fafc;
+    }
+    dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+    dialog { border: 1px solid #cbd5e1; box-shadow: 0 10px 25px rgba(15,23,42,.2); }
+    
+    main, #app { min-width: 0; }
+    main > div, main > header { min-width: 0; max-width: 100%; }
+    .overflow-x-auto { min-width: 0; width: 100%; max-width: 100%; }
+    section, article, label, .item-despesa { min-width: 0; }
+    table.dados tr.selecionada td { background: #fde68a !important; }
+    
+    html { -webkit-text-size-adjust: 100%; }
+    #btn-abre-menu, #btn-fecha-menu {
+      min-height: 44px; min-width: 44px;
+      align-items: center; justify-content: center;
+    }
+    .so-desktop { }
+    .so-mobile { }
+    .card-filtro { min-height: 44px; }
+    .os-card, .titulo-card, .despesa-card { min-height: 44px; }
+    @media (max-width: 767px) {
+      .btn, .btn-primario, .btn-perigo, a.btn, a.btn-primario {
+        min-height: 44px; min-width: 44px; padding: 10px 14px; font-size: 14px;
+        align-items: center; justify-content: center;
+      }
+      .so-desktop { display: none !important; }
+      table.dados.resp { min-width: 0 !important; width: 100% !important; }
+      .inp { min-height: 44px; padding: 8px 10px; font-size: 16px; width: 100%; }
+      textarea.inp { min-height: 88px; font-size: 16px; }
+      .tab-btn {
+        min-height: 44px; padding-left: 16px; padding-right: 16px;
+        display: inline-flex; align-items: center; white-space: nowrap;
+      }
+      dialog.dlg {
+        width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+        margin: 0; border: none; border-radius: 0;
+      }
+      dialog.dlg form { min-height: 100%; display: flex; flex-direction: column; }
+      dialog.dlg .dlg-body { flex: 1; overflow-y: auto; }
+      dialog.dlg .dlg-acoes {
+        position: sticky; bottom: 0; background: #fff;
+        display: flex; gap: 8px;
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+      }
+      dialog.dlg .dlg-acoes .btn, dialog.dlg .dlg-acoes button {
+        flex: 1; justify-content: center;
+      }
+      .barra-acao-mobile {
+        display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+        background: #fff; border-top: 1px solid #cbd5e1;
+        padding: 8px 12px; padding-bottom: max(8px, env(safe-area-inset-bottom));
+        gap: 8px;
+      }
+      .barra-acao-mobile .btn,
+      .barra-acao-mobile .btn-primario,
+      .barra-acao-mobile a { flex: 1; }
+      body.menu-aberto { overflow: hidden; }
+      aside a {
+        min-height: 44px; display: flex; align-items: center;
+      }
+      table.dados.resp thead { display: none; }
+      table.dados.resp, table.dados.resp tbody, table.dados.resp tfoot { display: block; width: 100%; }
+      table.dados.resp tr {
+        display: block; border: 1px solid #c7d2df; margin: 0 0 8px 0; background: #fff;
+      }
+      table.dados.resp td, table.dados.resp tfoot td {
+        display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        border: none; border-bottom: 1px solid #e2e8f0; padding: 10px 12px;
+        min-height: 44px; text-align: left !important; background: inherit;
+      }
+      table.dados.resp td:last-child, table.dados.resp tfoot td:last-child { border-bottom: none; }
+      table.dados.resp td::before, table.dados.resp tfoot td::before {
+        content: attr(data-label); font-size: 11px; color: #475569; font-weight: 600;
+        flex: 0 0 42%; max-width: 42%;
+      }
+      table.dados.resp td[data-label=""]::before,
+      table.dados.resp td:not([data-label])::before { content: none; flex: 0; max-width: none; }
+      table.dados.resp tfoot td { background: #e8eef5; font-weight: 600; }
+      table.dados.resp tfoot tr { margin-bottom: 0; }
+    }
+    @media (min-width: 768px) {
+      .barra-acao-mobile, .so-mobile, #btn-abre-menu { display: none !important; }
+      aside a { min-height: 0; display: block; }
+    }
+    @media print {
+      aside, .no-print, .barra-acao-mobile { display: none !important; }
+      main { overflow: visible !important; }
+    }
+  </style>
+</head>
+<body class="h-screen flex bg-slate-200 text-slate-800 text-[14px] font-sans antialiased">
+<!-- TEMPLATE comum: menu lateral. active = 'receber' -->
+<aside id="sidebar" class="hidden md:flex w-64 md:w-56 shrink-0 bg-navy text-slate-100 text-[13px] flex-col fixed inset-y-0 left-0 z-30 md:static md:z-auto">
+  <div class="px-3 py-2.5 bg-navy-dark flex items-start justify-between gap-2">
+    <div class="min-w-0">
+      <div class="font-semibold leading-tight"><!-- {{ estaleiro.nome }} -->Estaleiro Exemplo Ltda</div>
+      <div class="text-[11px] font-normal text-slate-300 mt-0.5">
+        <!-- {{ usuario.nome }} ({{ usuario.papel_rotulo }}) -->Ana (Adm)
+      </div>
+    </div>
+    <button type="button" id="btn-fecha-menu" class="md:hidden text-white text-lg leading-none px-1" aria-label="Fechar menu">×</button>
+  </div>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Operação</div>
+  <a href="os_lista_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Ordens de serviço</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Apontamento de horas</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Financeiro</div>
+  <a href="despesas_lista_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a pagar</a>
+  <a href="receber_v2.html" class="block px-3 py-1.5 bg-accent text-slate-900 font-semibold">Contas a receber</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Margem por OS</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Cadastros</div>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Clientes</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Embarcações</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Funcionários</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Catálogo de serviços</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Fornecedores</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Configuração</div>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Estaleiro e usuários</a>
+</aside>
+<div id="sidebar-overlay" class="hidden fixed inset-0 bg-slate-900/40 z-20 md:hidden"></div>
+
+<main id="app" class="flex-1 flex flex-col min-w-0 overflow-y-auto pb-[4.5rem] md:pb-0">
+  <header class="bg-white border-b border-slate-300 px-3 sm:px-4 py-2.5 flex flex-wrap items-center gap-2 no-print">
+    <button type="button" id="btn-abre-menu" class="so-mobile md:hidden shrink-0 border border-slate-400 rounded text-[15px] px-2" aria-label="Abrir menu">☰ Menu</button>
+    
+    <h1 class="text-base sm:text-lg font-semibold mr-2">Contas a receber</h1>
+    <div class="flex flex-col md:flex-row flex-wrap items-stretch md:items-center gap-2 flex-1 basis-full md:basis-auto">
+      <input id="busca" type="search" class="inp ml-0 md:ml-2 w-full sm:w-64" placeholder="Buscar nº da OS, barco ou cliente…" autocomplete="off">
+      <select id="filtro-situacao" class="inp w-full md:w-auto" aria-label="Filtrar por situação">
+        <option value="todas">Todas as situações</option>
+        <option value="Em aberto">Em aberto</option>
+        <option value="Parcial">Parcial</option>
+        <option value="Em atraso">Em atraso</option>
+        <option value="Quitada">Quitada</option>
+      </select>
+    </div>
+    <button type="button" id="btn-receber" class="so-desktop btn btn-primario ml-auto hidden md:inline-flex">Registrar recebimento</button>
+
+  </header>
+
+  <div class="p-3 sm:p-4 space-y-3">
+
+    <!-- TEMPLATE: receber.html (visão Adm/Dono).
+         Contexto: titulos, totais, usuario, estaleiro.
+         ENC: esta tela não aparece no menu do Encarregado (só Adm/Dono registram recebimento).
+         Data de referência do protótipo: 26/10/2026. -->
+
+    <section id="cards-resumo" class="grid grid-cols-2 xl:grid-cols-4 gap-2">
+      <button type="button" class="card-filtro text-left bg-white border border-slate-300 p-3 hover:border-navy" data-filtro="Em aberto">
+        <div class="text-[11px] text-slate-500">Em aberto</div>
+        <div class="text-lg font-semibold">R$ 28.050,00</div>
+        <div class="text-[12px] text-slate-600">2 parcelas ainda não pagas, dentro do prazo</div>
+      </button>
+      <button type="button" class="card-filtro text-left bg-white border border-slate-300 p-3 hover:border-navy" data-filtro="Parcial">
+        <div class="text-[11px] text-slate-500">Parcial</div>
+        <div class="text-lg font-semibold">R$ 12.000,00</div>
+        <div class="text-[12px] text-slate-600">1 parcela com pagamento incompleto, no prazo</div>
+      </button>
+      <button type="button" class="card-filtro text-left bg-white border border-red-200 p-3 hover:border-red-600" data-filtro="Em atraso">
+        <div class="text-[11px] text-slate-500">Em atraso</div>
+        <div class="text-lg font-semibold text-red-700">R$ 18.400,00</div>
+        <div class="text-[12px] text-red-800">2 parcelas vencidas · conferido hoje às 06:00</div>
+      </button>
+      <div class="bg-white border border-slate-300 p-3">
+        <div class="text-[11px] text-slate-500">Recebido neste mês (caixa)</div>
+        <div class="text-lg font-semibold">R$ 54.850,00</div>
+        <div class="text-[12px] text-slate-600">Entradas de outubro, já descontados os estornos</div>
+      </div>
+    </section>
+
+    <!-- estado vazio:
+    <div id="lista-vazia" class="hidden bg-white border border-slate-300 text-center py-10 text-slate-500">
+      Nenhuma parcela encontrada. Confira a busca ou o filtro de situação.
+    </div>
+    -->
+
+    <div class="hidden md:block bg-white border border-slate-300 overflow-x-auto">
+      <table class="dados min-w-[960px]" id="tabela-titulos">
+        <thead>
+          <tr>
+            <th>OS</th>
+            <th>Embarcação</th>
+            <th>Cliente</th>
+            <th>Parcela</th>
+            <th>Origem</th>
+            <th>Vencimento</th>
+            <th class="text-right">Valor</th>
+            <th class="text-right">Recebido</th>
+            <th class="text-right">Saldo</th>
+            <th>Situação</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- {% for t in titulos %} -->
+          <tr class="cursor-pointer" data-id="142-1" data-situacao="Quitada" data-busca="0142 mar azul pesca exemplo" data-os="0142" data-barco="B/P Mar Azul" data-cliente="Pesca Exemplo Ltda" data-parcela="1 / 3" data-origem="Orçamento versão 2" data-venc="05/10/2026" data-valor="24250.00" data-recebido="24250.00" data-saldo="0.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0142</a></td>
+            <td>B/P Mar Azul</td>
+            <td>Pesca Exemplo Ltda</td>
+            <td>1 / 3</td>
+            <td>Orçamento versão 2</td>
+            <td>05/10/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 24.250,00</td>
+            <td class="text-right whitespace-nowrap">R$ 24.250,00</td>
+            <td class="text-right whitespace-nowrap">R$ 0,00</td>
+            <td><span class="tag bg-emerald-100 text-emerald-800">Quitada</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-id="142-2" data-situacao="Em aberto" data-busca="0142 mar azul pesca exemplo" data-os="0142" data-barco="B/P Mar Azul" data-cliente="Pesca Exemplo Ltda" data-parcela="2 / 3" data-origem="Orçamento versão 2" data-venc="05/11/2026" data-valor="24250.00" data-recebido="0.00" data-saldo="24250.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0142</a></td>
+            <td>B/P Mar Azul</td>
+            <td>Pesca Exemplo Ltda</td>
+            <td>2 / 3</td>
+            <td>Orçamento versão 2</td>
+            <td>05/11/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 24.250,00</td>
+            <td class="text-right whitespace-nowrap">R$ 0,00</td>
+            <td class="text-right whitespace-nowrap">R$ 24.250,00</td>
+            <td><span class="tag bg-slate-100 text-slate-700">Em aberto</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-id="142-3" data-situacao="Em aberto" data-busca="0142 mar azul pesca exemplo aditivo" data-os="0142" data-barco="B/P Mar Azul" data-cliente="Pesca Exemplo Ltda" data-parcela="3 / 3" data-origem="Aditivo A1" data-venc="05/11/2026" data-valor="3800.00" data-recebido="0.00" data-saldo="3800.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0142</a></td>
+            <td>B/P Mar Azul</td>
+            <td>Pesca Exemplo Ltda</td>
+            <td>3 / 3</td>
+            <td>Aditivo A1</td>
+            <td>05/11/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 3.800,00</td>
+            <td class="text-right whitespace-nowrap">R$ 0,00</td>
+            <td class="text-right whitespace-nowrap">R$ 3.800,00</td>
+            <td><span class="tag bg-slate-100 text-slate-700">Em aberto</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-id="145-1" data-situacao="Parcial" data-busca="0145 lua nova armador exemplo" data-os="0145" data-barco="B/P Lua Nova" data-cliente="Armador Exemplo" data-parcela="1 / 2" data-origem="Orçamento versão 1" data-venc="30/10/2026" data-valor="20000.00" data-recebido="8000.00" data-saldo="12000.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0145</a></td>
+            <td>B/P Lua Nova</td>
+            <td>Armador Exemplo</td>
+            <td>1 / 2</td>
+            <td>Orçamento versão 1</td>
+            <td>30/10/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 20.000,00</td>
+            <td class="text-right whitespace-nowrap">R$ 8.000,00</td>
+            <td class="text-right whitespace-nowrap">R$ 12.000,00</td>
+            <td><span class="tag bg-sky-100 text-sky-800">Parcial</span></td>
+          </tr>
+          <tr class="cursor-pointer vencida" data-id="141-2" data-situacao="Em atraso" data-busca="0141 netuno joão joao exemplo" data-os="0141" data-barco="B/P Netuno II" data-cliente="João Exemplo" data-parcela="2 / 2" data-origem="Orçamento versão 1" data-venc="20/10/2026" data-valor="36000.00" data-recebido="22600.00" data-saldo="13400.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0141</a></td>
+            <td>B/P Netuno II</td>
+            <td>João Exemplo</td>
+            <td>2 / 2</td>
+            <td>Orçamento versão 1</td>
+            <td><span class="font-semibold text-red-700">20/10/2026</span></td>
+            <td class="text-right whitespace-nowrap">R$ 36.000,00</td>
+            <td class="text-right whitespace-nowrap">R$ 22.600,00</td>
+            <td class="text-right whitespace-nowrap">R$ 13.400,00</td>
+            <td><span class="tag bg-red-100 text-red-700">Em atraso</span></td>
+          </tr>
+          <tr class="cursor-pointer vencida" data-id="139-2" data-situacao="Em atraso" data-busca="0139 gaivota pesca exemplo" data-os="0139" data-barco="B/P Gaivota" data-cliente="Pesca Exemplo Ltda" data-parcela="2 / 2" data-origem="Orçamento versão 1" data-venc="15/10/2026" data-valor="15000.00" data-recebido="10000.00" data-saldo="5000.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0139</a></td>
+            <td>B/P Gaivota</td>
+            <td>Pesca Exemplo Ltda</td>
+            <td>2 / 2</td>
+            <td>Orçamento versão 1</td>
+            <td><span class="font-semibold text-red-700">15/10/2026</span></td>
+            <td class="text-right whitespace-nowrap">R$ 15.000,00</td>
+            <td class="text-right whitespace-nowrap">R$ 10.000,00</td>
+            <td class="text-right whitespace-nowrap">R$ 5.000,00</td>
+            <td><span class="tag bg-red-100 text-red-700">Em atraso</span></td>
+          </tr>
+          <!-- {% else %}
+          <tr><td colspan="10" class="text-center text-slate-500 py-8">Nenhuma parcela neste filtro.</td></tr>
+          {% endfor %} -->
+        </tbody>
+      </table>
+    </div>
+<div id="lista-titulos" class="md:hidden space-y-2">
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="142-1" data-situacao="Quitada" data-busca="0142 mar azul pesca exemplo" data-os="0142" data-barco="B/P Mar Azul" data-cliente="Pesca Exemplo Ltda" data-parcela="1 / 3" data-origem="Orçamento versão 2" data-venc="05/10/2026" data-valor="R$ 24.250,00" data-recebido="R$ 24.250,00" data-saldo="R$ 0,00">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0142 · B/P Mar Azul</div>
+            <div class="text-[12px] text-slate-600">Pesca Exemplo Ltda · parcela 1 / 3 · Orçamento versão 2</div>
+          </div>
+          <span class="tag bg-emerald-100 text-emerald-800">Quitada</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>05/10/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 24.250,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 24.250,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 0,00</dd></div>
+        </dl>
+      </button>
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="142-2" data-situacao="Em aberto" data-busca="0142 mar azul pesca exemplo" data-os="0142" data-barco="B/P Mar Azul" data-cliente="Pesca Exemplo Ltda" data-parcela="2 / 3" data-origem="Orçamento versão 2" data-venc="05/11/2026" data-valor="R$ 24.250,00" data-recebido="R$ 0,00" data-saldo="R$ 24.250,00">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0142 · B/P Mar Azul</div>
+            <div class="text-[12px] text-slate-600">Pesca Exemplo Ltda · parcela 2 / 3 · Orçamento versão 2</div>
+          </div>
+          <span class="tag bg-slate-100 text-slate-700">Em aberto</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>05/11/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 24.250,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 0,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 24.250,00</dd></div>
+        </dl>
+      </button>
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="142-3" data-situacao="Em aberto" data-busca="0142 mar azul pesca exemplo aditivo" data-os="0142" data-barco="B/P Mar Azul" data-cliente="Pesca Exemplo Ltda" data-parcela="3 / 3" data-origem="Aditivo A1" data-venc="05/11/2026" data-valor="R$ 3.800,00" data-recebido="R$ 0,00" data-saldo="R$ 3.800,00">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0142 · B/P Mar Azul</div>
+            <div class="text-[12px] text-slate-600">Pesca Exemplo Ltda · parcela 3 / 3 · Aditivo A1</div>
+          </div>
+          <span class="tag bg-slate-100 text-slate-700">Em aberto</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>05/11/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 3.800,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 0,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 3.800,00</dd></div>
+        </dl>
+      </button>
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="145-1" data-situacao="Parcial" data-busca="0145 lua nova armador exemplo" data-os="0145" data-barco="B/P Lua Nova" data-cliente="Armador Exemplo" data-parcela="1 / 2" data-origem="Orçamento versão 1" data-venc="30/10/2026" data-valor="R$ 20.000,00" data-recebido="R$ 8.000,00" data-saldo="R$ 12.000,00">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0145 · B/P Lua Nova</div>
+            <div class="text-[12px] text-slate-600">Armador Exemplo · parcela 1 / 2 · Orçamento versão 1</div>
+          </div>
+          <span class="tag bg-sky-100 text-sky-800">Parcial</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>30/10/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 20.000,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 8.000,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 12.000,00</dd></div>
+        </dl>
+      </button>
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3 vencida" data-id="141-2" data-situacao="Em atraso" data-busca="0141 netuno joão joao exemplo" data-os="0141" data-barco="B/P Netuno II" data-cliente="João Exemplo" data-parcela="2 / 2" data-origem="Orçamento versão 1" data-venc="20/10/2026" data-valor="R$ 36.000,00" data-recebido="R$ 22.600,00" data-saldo="R$ 13.400,00">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0141 · B/P Netuno II</div>
+            <div class="text-[12px] text-slate-600">João Exemplo · parcela 2 / 2 · Orçamento versão 1</div>
+          </div>
+          <span class="tag bg-red-100 text-red-700">Em atraso</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd><span class="font-semibold text-red-700">20/10/2026</span></dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 36.000,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 22.600,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="text-red-700 font-semibold">R$ 13.400,00</dd></div>
+        </dl>
+      </button>
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3 vencida" data-id="139-2" data-situacao="Em atraso" data-busca="0139 gaivota pesca exemplo" data-os="0139" data-barco="B/P Gaivota" data-cliente="Pesca Exemplo Ltda" data-parcela="2 / 2" data-origem="Orçamento versão 1" data-venc="15/10/2026" data-valor="R$ 15.000,00" data-recebido="R$ 10.000,00" data-saldo="R$ 5.000,00">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0139 · B/P Gaivota</div>
+            <div class="text-[12px] text-slate-600">Pesca Exemplo Ltda · parcela 2 / 2 · Orçamento versão 1</div>
+          </div>
+          <span class="tag bg-red-100 text-red-700">Em atraso</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd><span class="font-semibold text-red-700">15/10/2026</span></dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 15.000,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 10.000,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="text-red-700 font-semibold">R$ 5.000,00</dd></div>
+        </dl>
+      </button>
+    </div>
+    <p id="contador" class="text-[12px] text-slate-500">6 parcelas nesta lista. A situação sai dos pagamentos, dos estornos e da data de vencimento — não é um campo que a pessoa escolhe.</p>
+
+    <section id="painel-pagamentos" class="bg-white border border-slate-300 hidden">
+      <div class="px-3 py-2 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="font-semibold" id="pag-titulo">Pagamentos</div>
+          <div class="text-[12px] text-slate-600" id="pag-sub"></div>
+        </div>
+        <button type="button" id="btn-receber-desta" class="btn btn-primario">Registrar recebimento desta parcela</button>
+      </div>
+      <div id="pag-cards" class="md:hidden space-y-2 p-3"></div>
+      <div class="overflow-x-auto hidden md:block">
+        <table class="dados" id="tabela-pagamentos">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Forma</th>
+              <th class="text-right">Valor</th>
+              <th>Observação</th>
+              <th class="no-print"></th>
+            </tr>
+          </thead>
+          <tbody id="pag-body"></tbody>
+        </table>
+      </div>
+      <p class="px-3 py-2 text-[12px] text-slate-500">Estorno gera um lançamento de reversão (valor negativo) com motivo. O pagamento original não é apagado. Emissão de NFS-e fica fora deste sistema.</p>
+    </section>
+
+  </div>
+<div class="barra-acao-mobile">
+  <button type="button" id="btn-receber-m" class="btn btn-primario">Registrar recebimento</button>
+</div>
+</main>
+
+<dialog id="dlg-receber" class="dlg max-w-xl w-[calc(100%-2rem)] md:w-full p-0 rounded-sm">
+  <form id="form-receber" class="bg-white">
+    <!-- CSRF: FastAPI não tem nativo. Inserir aqui o token próprio/middleware, ex.: <input type="hidden" name="csrf_token" value="{{ csrf_token }}"> -->
+
+    <div class="px-4 py-3 border-b border-slate-200 font-semibold">Registrar recebimento</div>
+    <div class="dlg-body px-4 py-3 space-y-3 text-[13px]">
+      <label class="block">
+        <span class="lbl">Parcela</span>
+        <select id="rec-parcela" class="inp w-full" required>
+          <option value="142-2">OS 0142 · B/P Mar Azul · parcela 2 / 3 · saldo R$ 24.250,00</option>
+          <option value="142-3">OS 0142 · B/P Mar Azul · parcela 3 / 3 · saldo R$ 3.800,00</option>
+          <option value="145-1">OS 0145 · B/P Lua Nova · parcela 1 / 2 · saldo R$ 12.000,00</option>
+          <option value="141-2">OS 0141 · B/P Netuno II · parcela 2 / 2 · saldo R$ 13.400,00</option>
+          <option value="139-2">OS 0139 · B/P Gaivota · parcela 2 / 2 · saldo R$ 5.000,00</option>
+        </select>
+      </label>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label class="block">
+          <span class="lbl">Data do recebimento</span>
+          <input id="rec-data" class="inp w-full" type="date" value="2026-10-26" required>
+        </label>
+        <label class="block">
+          <span class="lbl">Forma</span>
+          <select id="rec-forma" class="inp w-full">
+            <option>PIX</option>
+            <option>Dinheiro</option>
+            <option>Transferência</option>
+            <option>Cheque</option>
+            <option>Cartão</option>
+          </select>
+        </label>
+      </div>
+      <label class="block">
+        <span class="lbl">Valor recebido</span>
+        <input id="rec-valor" class="inp w-full text-right block" inputmode="decimal" enterkeyhint="done" value="R$ 13.400,00" required>
+        <span class="text-[12px] text-slate-500 leading-snug block mt-1" id="rec-saldo-hint">Saldo desta parcela: R$ 13.400,00. Pode receber menos (fica Parcial) ou o total (fica Quitada).</span>
+      </label>
+      <div id="rec-aviso-excesso" class="hidden bg-amber-50 border border-amber-400 text-amber-950 px-2.5 py-2 text-[12px]">
+        O valor é maior que o saldo. Na v1 isso só segue com autorização do Dono; o excedente vira crédito do cliente na v1.1. Por enquanto, ajuste o valor.
+      </div>
+      <label class="block">
+        <span class="lbl">Observação (opcional)</span>
+        <input id="rec-obs" class="inp w-full" placeholder="Ex.: PIX no CNPJ do estaleiro">
+      </label>
+    </div>
+    <div class="dlg-acoes px-4 py-3 border-t border-slate-200 flex justify-end gap-2">
+      <button type="button" class="btn" id="rec-cancelar">Voltar</button>
+      <button type="submit" class="btn btn-primario" id="rec-confirmar">Confirmar recebimento</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-estorno" class="dlg max-w-xl w-[calc(100%-2rem)] md:w-full p-0 rounded-sm">
+  <form id="form-estorno" class="bg-white">
+    <!-- CSRF: FastAPI não tem nativo. Inserir aqui o token próprio/middleware, ex.: <input type="hidden" name="csrf_token" value="{{ csrf_token }}"> -->
+
+    <div class="px-4 py-3 border-b border-slate-200 font-semibold text-red-800">Estornar este pagamento?</div>
+    <div class="dlg-body px-4 py-3 space-y-3 text-[13px]">
+      <p id="est-resumo">O pagamento original permanece no histórico. Entra um lançamento de reversão com o mesmo valor, negativo.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label class="block">
+          <span class="lbl">Data do estorno</span>
+          <input id="est-data" class="inp w-full" type="date" value="2026-10-26" required>
+        </label>
+        <label class="block">
+          <span class="lbl">Valor a estornar</span>
+          <input id="est-valor" class="inp w-full text-right" readonly>
+        </label>
+      </div>
+      <label class="block">
+        <span class="lbl">Motivo (obrigatório)</span>
+        <textarea id="est-motivo" class="inp w-full" rows="3" placeholder="Ex.: cheque devolvido, valor lançado duas vezes…" required></textarea>
+      </label>
+    </div>
+    <div class="dlg-acoes px-4 py-3 border-t border-slate-200 flex justify-end gap-2">
+      <button type="button" class="btn" id="est-cancelar">Voltar</button>
+      <button type="submit" class="btn btn-perigo" id="est-confirmar" disabled>Confirmar estorno</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  (function () {
+
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("sidebar-overlay");
+    function fecharMenu() {
+      sidebar.classList.add("hidden");
+      sidebar.classList.remove("flex");
+      overlay.classList.add("hidden");
+      document.body.classList.remove("menu-aberto");
+    }
+    function abrirMenu() {
+      sidebar.classList.remove("hidden");
+      sidebar.classList.add("flex");
+      overlay.classList.remove("hidden");
+      document.body.classList.add("menu-aberto");
+    }
+    const btnAbre = document.getElementById("btn-abre-menu");
+    const btnFecha = document.getElementById("btn-fecha-menu");
+    if (btnAbre) btnAbre.addEventListener("click", abrirMenu);
+    if (btnFecha) btnFecha.addEventListener("click", fecharMenu);
+    if (overlay) overlay.addEventListener("click", fecharMenu);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharMenu(); });
+
+    const PAGAMENTOS = {
+      "142-1": [
+        { data: "05/10/2026", forma: "PIX", valor: 24250, obs: "", podeEstornar: true }
+      ],
+      "142-2": [],
+      "142-3": [],
+      "145-1": [
+        { data: "22/10/2026", forma: "PIX", valor: 8000, obs: "Sinal", podeEstornar: true }
+      ],
+      "141-2": [
+        { data: "10/10/2026", forma: "PIX", valor: 12600, obs: "", podeEstornar: true },
+        { data: "14/10/2026", forma: "Cheque", valor: 10000, obs: "", podeEstornar: false },
+        { data: "18/10/2026", forma: "Cheque", valor: -10000, obs: "Reversão do pagamento de 14/10 · motivo: cheque devolvido", podeEstornar: false, estorno: true },
+        { data: "21/10/2026", forma: "PIX", valor: 10000, obs: "", podeEstornar: true }
+      ],
+      "139-2": [
+        { data: "01/10/2026", forma: "Transferência", valor: 10000, obs: "", podeEstornar: true }
+      ]
+    };
+
+    const brl = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    let selecionado = null;
+
+    const linhas = () => [...document.querySelectorAll("#tabela-titulos tbody tr[data-id], #lista-titulos .titulo-card")];
+    const busca = document.getElementById("busca");
+    const filtro = document.getElementById("filtro-situacao");
+    const painel = document.getElementById("painel-pagamentos");
+    const dlgRec = document.getElementById("dlg-receber");
+    const dlgEst = document.getElementById("dlg-estorno");
+
+    function aplicarFiltro() {
+      const q = (busca.value || "").trim().toLowerCase();
+      const sit = filtro.value;
+      let n = 0;
+      linhas().forEach((tr) => {
+        const okSit = sit === "todas" || tr.dataset.situacao === sit;
+        const okBusca = !q || (tr.dataset.busca || "").includes(q);
+        const show = okSit && okBusca;
+        tr.classList.toggle("hidden", !show);
+        if (show) n++;
+      });
+      document.getElementById("contador").textContent =
+        n === 0
+          ? "Nenhuma parcela encontrada. Confira a busca ou o filtro de situação."
+          : n + " parcela" + (n === 1 ? "" : "s") + " nesta lista. A situação sai dos pagamentos, dos estornos e da data de vencimento — não é um campo que a pessoa escolhe.";
+      document.querySelectorAll(".card-filtro").forEach((c) => {
+        const on = c.dataset.filtro === sit;
+        c.classList.toggle("ring-2", on);
+        c.classList.toggle("ring-navy", on);
+      });
+    }
+    busca.addEventListener("input", aplicarFiltro);
+    filtro.addEventListener("change", aplicarFiltro);
+    document.querySelectorAll(".card-filtro").forEach((c) => {
+      c.addEventListener("click", () => {
+        filtro.value = filtro.value === c.dataset.filtro ? "todas" : c.dataset.filtro;
+        aplicarFiltro();
+      });
+    });
+
+    function renderPagamentos(id) {
+      const tr = linhas().find((r) => r.dataset.id === id);
+      if (!tr) return;
+      selecionado = id;
+      linhas().forEach((r) => r.classList.toggle("selecionada", r.dataset.id === id));
+      document.getElementById("pag-titulo").textContent =
+        "Pagamentos da OS " + tr.dataset.os + " · parcela " + tr.dataset.parcela;
+      document.getElementById("pag-sub").textContent =
+        tr.dataset.barco + " · " + tr.dataset.cliente + " · saldo " + brl(parseFloat(tr.dataset.saldo));
+      const body = document.getElementById("pag-body");
+      const lista = PAGAMENTOS[id] || [];
+      const pagCards = document.getElementById("pag-cards");
+      if (!lista.length) {
+        body.innerHTML = '<tr><td colspan="5" class="text-center text-slate-500 py-6">Ainda não há pagamento nesta parcela. Use “Registrar recebimento desta parcela”.</td></tr>';
+        if (pagCards) pagCards.innerHTML = '<p class="text-center text-slate-500 py-4 text-[13px]">Ainda não há pagamento nesta parcela. Use “Registrar recebimento desta parcela”.</p>';
+      } else {
+        body.innerHTML = lista.map((p, i) => {
+          const neg = p.valor < 0;
+          const btn = p.podeEstornar
+            ? `<button type="button" class="btn btn-perigo text-[12px] py-1 px-2" data-estorno="${id}:${i}">Estornar</button>`
+            : "";
+          return `<tr class="${neg ? "vencida" : ""}">
+            <td>${p.data}</td>
+            <td>${p.forma}</td>
+            <td class="text-right whitespace-nowrap ${neg ? "text-red-700 font-semibold" : ""}">${brl(p.valor)}</td>
+            <td>${p.obs || ""}</td>
+            <td class="no-print text-right">${btn}</td>
+          </tr>`;
+        }).join("");
+        if (pagCards) {
+          pagCards.innerHTML = lista.map((p, i) => {
+            const neg = p.valor < 0;
+            const btn = p.podeEstornar
+              ? `<button type="button" class="btn btn-perigo mt-2" data-estorno="${id}:${i}">Estornar</button>`
+              : "";
+            return `<div class="border border-slate-200 p-3 ${neg ? "bg-red-50" : "bg-white"}">
+              <div class="flex justify-between gap-2"><span>${p.data} · ${p.forma}</span><span class="${neg ? "text-red-700 font-semibold" : "font-semibold"}">${brl(p.valor)}</span></div>
+              ${p.obs ? `<div class="text-[12px] text-slate-600 mt-1">${p.obs}</div>` : ""}
+              ${btn}
+            </div>`;
+          }).join("");
+        }
+      }
+      painel.classList.remove("hidden");
+      painel.scrollIntoView({ block: "nearest" });
+    }
+
+    document.getElementById("tabela-titulos").addEventListener("click", (e) => {
+      if (e.target.closest("a")) return;
+      const tr = e.target.closest("tr[data-id]");
+      if (tr) renderPagamentos(tr.dataset.id);
+    });
+    document.getElementById("lista-titulos").addEventListener("click", (e) => {
+      const card = e.target.closest(".titulo-card");
+      if (card) renderPagamentos(card.dataset.id);
+    });
+    const btnRecM = document.getElementById("btn-receber-m");
+    if (btnRecM) btnRecM.addEventListener("click", () => abrirReceber());
+
+    function abrirReceber(idPref) {
+      const sel = document.getElementById("rec-parcela");
+      const id = idPref || selecionado || "141-2";
+      if ([...sel.options].some((o) => o.value === id)) sel.value = id;
+      atualizarHintReceber();
+      dlgRec.showModal();
+    }
+    function atualizarHintReceber() {
+      const tr = linhas().find((r) => r.dataset.id === document.getElementById("rec-parcela").value);
+      if (!tr) return;
+      const saldo = parseFloat(tr.dataset.saldo);
+      document.getElementById("rec-valor").value = brl(saldo);
+      document.getElementById("rec-saldo-hint").textContent =
+        "Saldo desta parcela: " + brl(saldo) + ". Pode receber menos (fica Parcial) ou o total (fica Quitada).";
+      document.getElementById("rec-aviso-excesso").classList.add("hidden");
+    }
+    document.getElementById("rec-parcela").addEventListener("change", atualizarHintReceber);
+    document.getElementById("rec-valor").addEventListener("input", () => {
+      const tr = linhas().find((r) => r.dataset.id === document.getElementById("rec-parcela").value);
+      if (!tr) return;
+      const raw = document.getElementById("rec-valor").value.replace(/[^\d,.-]/g, "").replace(/\./g, "").replace(",", ".");
+      const v = parseFloat(raw);
+      const saldo = parseFloat(tr.dataset.saldo);
+      document.getElementById("rec-aviso-excesso").classList.toggle("hidden", !(v > saldo));
+    });
+    document.getElementById("btn-receber").addEventListener("click", () => abrirReceber());
+    document.getElementById("btn-receber-desta").addEventListener("click", () => abrirReceber(selecionado));
+    document.getElementById("rec-cancelar").addEventListener("click", () => dlgRec.close());
+    document.getElementById("form-receber").addEventListener("submit", (e) => {
+      e.preventDefault();
+      dlgRec.close();
+    });
+
+    document.getElementById("tabela-pagamentos").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-estorno]");
+      if (!btn) return;
+      const [id, idx] = btn.dataset.estorno.split(":");
+      const p = PAGAMENTOS[id][Number(idx)];
+      const tr = linhas().find((r) => r.dataset.id === id);
+      document.getElementById("est-resumo").textContent =
+        "Pagamento de " + brl(p.valor) + " em " + p.data + " (" + p.forma + ") da OS " + tr.dataset.os +
+        ", parcela " + tr.dataset.parcela + ". O original permanece no histórico; entra um lançamento de reversão no mesmo valor, negativo.";
+      document.getElementById("est-valor").value = brl(p.valor);
+      document.getElementById("est-motivo").value = "";
+      document.getElementById("est-confirmar").disabled = true;
+      dlgEst.showModal();
+    });
+    document.getElementById("est-motivo").addEventListener("input", (e) => {
+      document.getElementById("est-confirmar").disabled = e.target.value.trim().length < 3;
+    });
+    document.getElementById("est-cancelar").addEventListener("click", () => dlgEst.close());
+    document.getElementById("form-estorno").addEventListener("submit", (e) => {
+      e.preventDefault();
+      dlgEst.close();
+    });
+
+    // Seleciona a parcela em atraso com histórico (útil no uso; o modal de screenshot escolhe esta).
+    renderPagamentos("141-2");
+    aplicarFiltro();
+
+  })();
+</script>
+</body>
+</html>

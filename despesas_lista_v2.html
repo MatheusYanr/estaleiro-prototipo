@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Contas a pagar</title>
+  <!-- title: Contas a pagar · {{ estaleiro.nome }} -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: "#24476b", dark: "#1b3654", mid: "#2f5a85", pale: "#e8eef5" },
+            accent: "#f2b134"
+          },
+          fontFamily: {
+            sans: ["Segoe UI", "system-ui", "Tahoma", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .btn { border: 1px solid #94a3b8; background: linear-gradient(#fff,#e6ecf2); padding: 6px 12px; border-radius: 3px; font-size: 13px; line-height: 1.2; }
+    .btn:hover { background: linear-gradient(#fff,#d9e1ea); }
+    .btn-primario { background: #24476b; color: #fff; border-color: #1b3654; font-weight: 600; }
+    .btn-primario:hover { background: #1b3654; }
+    .btn-perigo { background: #fff; color: #b91c1c; border-color: #fca5a5; }
+    .btn-perigo:hover { background: #fef2f2; }
+    .btn:disabled, .btn-primario:disabled { opacity: .4; cursor: not-allowed; }
+    .inp { border: 1px solid #9fb1c5; padding: 5px 8px; background: #fff; border-radius: 2px; font-size: 13px; }
+    .lbl { font-size: 11px; color: #475569; display: block; margin-bottom: 2px; }
+    .tag { padding: 1px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; white-space: nowrap; }
+    table.dados { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.dados th { background: #e8eef5; text-align: left; font-weight: 600; padding: 6px 8px; border: 1px solid #c7d2df; }
+    table.dados td { padding: 6px 8px; border: 1px solid #dde3ea; background: #fff; }
+    table.dados tbody tr:hover td { background: #fff8e1; }
+    table.dados tr.selecionada td { background: #fde68a; }
+    table.dados tr.vencida td { background: #fef2f2; }
+    table.dados tr.vencida:hover td { background: #fee2e2; }
+    table.dados tfoot td { background: #e8eef5; font-weight: 600; }
+    .tab-btn[aria-selected="true"] {
+      border-bottom-color: #24476b;
+      color: #1b3654;
+      font-weight: 600;
+      background: #f8fafc;
+    }
+    dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+    dialog { border: 1px solid #cbd5e1; box-shadow: 0 10px 25px rgba(15,23,42,.2); }
+    
+    main, #app { min-width: 0; }
+    main > div, main > header { min-width: 0; max-width: 100%; }
+    .overflow-x-auto { min-width: 0; width: 100%; max-width: 100%; }
+    section, article, label, .item-despesa { min-width: 0; }
+    table.dados tr.selecionada td { background: #fde68a !important; }
+    
+    html { -webkit-text-size-adjust: 100%; }
+    #btn-abre-menu, #btn-fecha-menu {
+      min-height: 44px; min-width: 44px;
+      align-items: center; justify-content: center;
+    }
+    .so-desktop { }
+    .so-mobile { }
+    .card-filtro { min-height: 44px; }
+    .os-card, .titulo-card, .despesa-card { min-height: 44px; }
+    @media (max-width: 767px) {
+      .btn, .btn-primario, .btn-perigo, a.btn, a.btn-primario {
+        min-height: 44px; min-width: 44px; padding: 10px 14px; font-size: 14px;
+        align-items: center; justify-content: center;
+      }
+      .so-desktop { display: none !important; }
+      table.dados.resp { min-width: 0 !important; width: 100% !important; }
+      .inp { min-height: 44px; padding: 8px 10px; font-size: 16px; width: 100%; }
+      textarea.inp { min-height: 88px; font-size: 16px; }
+      .tab-btn {
+        min-height: 44px; padding-left: 16px; padding-right: 16px;
+        display: inline-flex; align-items: center; white-space: nowrap;
+      }
+      dialog.dlg {
+        width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+        margin: 0; border: none; border-radius: 0;
+      }
+      dialog.dlg form { min-height: 100%; display: flex; flex-direction: column; }
+      dialog.dlg .dlg-body { flex: 1; overflow-y: auto; }
+      dialog.dlg .dlg-acoes {
+        position: sticky; bottom: 0; background: #fff;
+        display: flex; gap: 8px;
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+      }
+      dialog.dlg .dlg-acoes .btn, dialog.dlg .dlg-acoes button {
+        flex: 1; justify-content: center;
+      }
+      .barra-acao-mobile {
+        display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+        background: #fff; border-top: 1px solid #cbd5e1;
+        padding: 8px 12px; padding-bottom: max(8px, env(safe-area-inset-bottom));
+        gap: 8px;
+      }
+      .barra-acao-mobile .btn,
+      .barra-acao-mobile .btn-primario,
+      .barra-acao-mobile a { flex: 1; }
+      body.menu-aberto { overflow: hidden; }
+      aside a {
+        min-height: 44px; display: flex; align-items: center;
+      }
+      table.dados.resp thead { display: none; }
+      table.dados.resp, table.dados.resp tbody, table.dados.resp tfoot { display: block; width: 100%; }
+      table.dados.resp tr {
+        display: block; border: 1px solid #c7d2df; margin: 0 0 8px 0; background: #fff;
+      }
+      table.dados.resp td, table.dados.resp tfoot td {
+        display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        border: none; border-bottom: 1px solid #e2e8f0; padding: 10px 12px;
+        min-height: 44px; text-align: left !important; background: inherit;
+      }
+      table.dados.resp td:last-child, table.dados.resp tfoot td:last-child { border-bottom: none; }
+      table.dados.resp td::before, table.dados.resp tfoot td::before {
+        content: attr(data-label); font-size: 11px; color: #475569; font-weight: 600;
+        flex: 0 0 42%; max-width: 42%;
+      }
+      table.dados.resp td[data-label=""]::before,
+      table.dados.resp td:not([data-label])::before { content: none; flex: 0; max-width: none; }
+      table.dados.resp tfoot td { background: #e8eef5; font-weight: 600; }
+      table.dados.resp tfoot tr { margin-bottom: 0; }
+    }
+    @media (min-width: 768px) {
+      .barra-acao-mobile, .so-mobile, #btn-abre-menu { display: none !important; }
+      aside a { min-height: 0; display: block; }
+    }
+    @media print {
+      aside, .no-print, .barra-acao-mobile { display: none !important; }
+      main { overflow: visible !important; }
+    }
+  </style>
+</head>
+<body class="h-screen flex bg-slate-200 text-slate-800 text-[14px] font-sans antialiased">
+<!-- TEMPLATE comum: menu lateral. active = 'pagar' -->
+<aside id="sidebar" class="hidden md:flex w-64 md:w-56 shrink-0 bg-navy text-slate-100 text-[13px] flex-col fixed inset-y-0 left-0 z-30 md:static md:z-auto">
+  <div class="px-3 py-2.5 bg-navy-dark flex items-start justify-between gap-2">
+    <div class="min-w-0">
+      <div class="font-semibold leading-tight"><!-- {{ estaleiro.nome }} -->Estaleiro Exemplo Ltda</div>
+      <div class="text-[11px] font-normal text-slate-300 mt-0.5">
+        <!-- {{ usuario.nome }} ({{ usuario.papel_rotulo }}) -->Ana (Adm)
+      </div>
+    </div>
+    <button type="button" id="btn-fecha-menu" class="md:hidden text-white text-lg leading-none px-1" aria-label="Fechar menu">×</button>
+  </div>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Operação</div>
+  <a href="os_lista_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Ordens de serviço</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Apontamento de horas</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Financeiro</div>
+  <a href="despesas_lista_v2.html" class="block px-3 py-1.5 bg-accent text-slate-900 font-semibold">Contas a pagar</a>
+  <a href="receber_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a receber</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Margem por OS</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Cadastros</div>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Clientes</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Embarcações</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Funcionários</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Catálogo de serviços</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Fornecedores</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Configuração</div>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Estaleiro e usuários</a>
+</aside>
+<div id="sidebar-overlay" class="hidden fixed inset-0 bg-slate-900/40 z-20 md:hidden"></div>
+
+<main id="app" class="flex-1 flex flex-col min-w-0 overflow-y-auto pb-[4.5rem] md:pb-0">
+  <header class="bg-white border-b border-slate-300 px-3 sm:px-4 py-2.5 flex flex-wrap items-center gap-2 no-print">
+    <button type="button" id="btn-abre-menu" class="so-mobile md:hidden shrink-0 border border-slate-400 rounded text-[15px] px-2" aria-label="Abrir menu">☰ Menu</button>
+    
+    <h1 class="text-base sm:text-lg font-semibold mr-2">Contas a pagar</h1>
+    <div class="flex flex-col md:flex-row flex-wrap items-stretch md:items-center gap-2 flex-1 basis-full md:basis-auto">
+      <input id="busca" type="search" class="inp w-full sm:w-64" placeholder="Buscar fornecedor, número ou OS…" autocomplete="off">
+      <select id="filtro-situacao" class="inp w-full md:w-auto" aria-label="Filtrar por situação">
+        <option value="todas">Todas as situações</option>
+        <option value="A pagar">A pagar</option>
+        <option value="Vencida">Vencida</option>
+        <option value="Paga">Paga</option>
+      </select>
+    </div>
+    <a href="despesa_v2.html" class="so-desktop btn btn-primario ml-auto hidden md:inline-flex">Lançar despesa</a>
+
+  </header>
+
+  <div class="p-3 sm:p-4 space-y-3">
+
+    <!-- TEMPLATE: despesas_lista.html (visão Adm/Dono).
+         Contexto: despesas, totais, usuario, estaleiro.
+         ENC: esta tela não aparece no menu do Encarregado.
+         Situação é derivada: data_pagamento preenchida → Paga; senão, se vencimento < hoje → Vencida; senão → A pagar.
+         Data de referência do protótipo: 26/10/2026. -->
+
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+      <button type="button" class="card-filtro text-left bg-white border border-slate-300 p-3 hover:border-navy" data-filtro="A pagar">
+        <div class="text-[11px] text-slate-500">A pagar</div>
+        <div class="text-lg font-semibold">R$ 7.800,00</div>
+        <div class="text-[12px] text-slate-600">1 despesa dentro do prazo</div>
+      </button>
+      <button type="button" class="card-filtro text-left bg-white border border-red-200 p-3 hover:border-red-600" data-filtro="Vencida">
+        <div class="text-[11px] text-slate-500">Vencida</div>
+        <div class="text-lg font-semibold text-red-700">R$ 3.420,00</div>
+        <div class="text-[12px] text-red-800">1 despesa com vencimento atrasado</div>
+      </button>
+      <div class="bg-white border border-slate-300 p-3">
+        <div class="text-[11px] text-slate-500">Pago neste mês (caixa)</div>
+        <div class="text-lg font-semibold">R$ 930,00</div>
+        <div class="text-[12px] text-slate-600">Já baixadas em outubro</div>
+      </div>
+    </section>
+
+    <div class="hidden md:block bg-white border border-slate-300 overflow-x-auto">
+      <table class="dados min-w-[880px]" id="tabela-despesas">
+        <thead>
+          <tr>
+            <th>Emissão</th>
+            <th>Fornecedor</th>
+            <th>Nº / série</th>
+            <th>Vencimento</th>
+            <th class="text-right">Valor</th>
+            <th>Alocação</th>
+            <th>Situação</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- {% for d in despesas %} -->
+          <tr class="cursor-pointer" data-situacao="A pagar" data-busca="metalúrgica metalurgica 1202 0142 mar azul eixo">
+            <td>08/10/2026</td>
+            <td>Metalúrgica Exemplo Ltda</td>
+            <td>1202 / 1</td>
+            <td>08/11/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 7.800,00</td>
+            <td>OS 0142 · B/P Mar Azul</td>
+            <td><span class="tag bg-amber-100 text-amber-800">A pagar</span></td>
+          </tr>
+          <tr class="cursor-pointer vencida" data-situacao="Vencida" data-busca="energia geral estaleiro 440">
+            <td>02/10/2026</td>
+            <td>Energia Exemplo S.A.</td>
+            <td>440 / 1</td>
+            <td><span class="font-semibold text-red-700">10/10/2026</span></td>
+            <td class="text-right whitespace-nowrap">R$ 3.420,00</td>
+            <td>Geral do estaleiro</td>
+            <td><span class="tag bg-red-100 text-red-700">Vencida</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-situacao="Paga" data-busca="ferro aço aco chapas 0142 mar azul 88">
+            <td>15/10/2026</td>
+            <td>Ferro e Aço Exemplo</td>
+            <td>88 / 1</td>
+            <td>20/10/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 730,00</td>
+            <td>OS 0142 · B/P Mar Azul</td>
+            <td><span class="tag bg-emerald-100 text-emerald-800">Paga em 16/10/2026</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-situacao="Paga" data-busca="casa materiais consumíveis 0142 15">
+            <td>05/10/2026</td>
+            <td>Casa de Materiais Exemplo</td>
+            <td>15 / 1</td>
+            <td>15/10/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 200,00</td>
+            <td>OS 0142 · B/P Mar Azul</td>
+            <td><span class="tag bg-emerald-100 text-emerald-800">Paga em 16/10/2026</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-situacao="Paga" data-busca="combustível combustivel geral 902">
+            <td>20/09/2026</td>
+            <td>Combustíveis Exemplo Ltda</td>
+            <td>902 / 1</td>
+            <td>25/09/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 1.890,00</td>
+            <td>Geral do estaleiro</td>
+            <td><span class="tag bg-emerald-100 text-emerald-800">Paga em 25/09/2026</span></td>
+          </tr>
+          <!-- {% else %}
+          <tr><td colspan="7" class="text-center text-slate-500 py-8">Nenhuma despesa neste filtro. Use “Lançar despesa” para importar um XML ou lançar na mão.</td></tr>
+          {% endfor %} -->
+        </tbody>
+      </table>
+    </div>
+<div id="lista-despesas" class="md:hidden space-y-2">
+      <a href="despesa_v2.html" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="A pagar" data-busca="metalúrgica metalurgica 1202 0142 mar azul eixo">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">Metalúrgica Exemplo Ltda</div>
+            <div class="text-[12px] text-slate-600">Nº 1202 / 1 · emissão 08/10/2026</div>
+          </div>
+          <span class="tag bg-amber-100 text-amber-800">A pagar</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>08/11/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 7.800,00</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0142 · B/P Mar Azul</dd></div>
+        </dl>
+      </a>
+      <a href="despesa_v2.html" class="despesa-card block bg-white border border-slate-300 p-3 vencida" data-situacao="Vencida" data-busca="energia geral estaleiro 440">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">Energia Exemplo S.A.</div>
+            <div class="text-[12px] text-slate-600">Nº 440 / 1 · emissão 02/10/2026</div>
+          </div>
+          <span class="tag bg-red-100 text-red-700">Vencida</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd><span class="font-semibold text-red-700">10/10/2026</span></dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 3.420,00</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>Geral do estaleiro</dd></div>
+        </dl>
+      </a>
+      <a href="despesa_v2.html" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="Paga" data-busca="ferro aço aco chapas 0142 mar azul 88">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">Ferro e Aço Exemplo</div>
+            <div class="text-[12px] text-slate-600">Nº 88 / 1 · emissão 15/10/2026</div>
+          </div>
+          <span class="tag bg-emerald-100 text-emerald-800">Paga em 16/10/2026</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>20/10/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 730,00</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0142 · B/P Mar Azul</dd></div>
+        </dl>
+      </a>
+      <a href="despesa_v2.html" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="Paga" data-busca="casa materiais consumíveis 0142 15">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">Casa de Materiais Exemplo</div>
+            <div class="text-[12px] text-slate-600">Nº 15 / 1 · emissão 05/10/2026</div>
+          </div>
+          <span class="tag bg-emerald-100 text-emerald-800">Paga em 16/10/2026</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>15/10/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 200,00</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0142 · B/P Mar Azul</dd></div>
+        </dl>
+      </a>
+      <a href="despesa_v2.html" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="Paga" data-busca="combustível combustivel geral 902">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">Combustíveis Exemplo Ltda</div>
+            <div class="text-[12px] text-slate-600">Nº 902 / 1 · emissão 20/09/2026</div>
+          </div>
+          <span class="tag bg-emerald-100 text-emerald-800">Paga em 25/09/2026</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>25/09/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 1.890,00</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>Geral do estaleiro</dd></div>
+        </dl>
+      </a>
+    </div>
+    <p id="contador" class="text-[12px] text-slate-500">5 despesas nesta lista. A situação sai da data de pagamento e do vencimento.</p>
+
+  </div>
+<div class="barra-acao-mobile">
+  <a href="despesa_v2.html" class="btn btn-primario">Lançar despesa</a>
+</div>
+</main>
+
+<script>
+  (function () {
+
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("sidebar-overlay");
+    function fecharMenu() {
+      sidebar.classList.add("hidden");
+      sidebar.classList.remove("flex");
+      overlay.classList.add("hidden");
+      document.body.classList.remove("menu-aberto");
+    }
+    function abrirMenu() {
+      sidebar.classList.remove("hidden");
+      sidebar.classList.add("flex");
+      overlay.classList.remove("hidden");
+      document.body.classList.add("menu-aberto");
+    }
+    const btnAbre = document.getElementById("btn-abre-menu");
+    const btnFecha = document.getElementById("btn-fecha-menu");
+    if (btnAbre) btnAbre.addEventListener("click", abrirMenu);
+    if (btnFecha) btnFecha.addEventListener("click", fecharMenu);
+    if (overlay) overlay.addEventListener("click", fecharMenu);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharMenu(); });
+
+    const busca = document.getElementById("busca");
+    const filtro = document.getElementById("filtro-situacao");
+    const linhas = () => [...document.querySelectorAll("#tabela-despesas tbody tr[data-situacao], #lista-despesas .despesa-card")];
+    function aplicar() {
+      const q = (busca.value || "").trim().toLowerCase();
+      const sit = filtro.value;
+      let n = 0;
+      linhas().forEach((tr) => {
+        const ok = (sit === "todas" || tr.dataset.situacao === sit) && (!q || (tr.dataset.busca || "").includes(q));
+        tr.classList.toggle("hidden", !ok);
+        if (ok) n++;
+      });
+      document.getElementById("contador").textContent =
+        n === 0
+          ? "Nenhuma despesa encontrada. Confira a busca ou o filtro, ou lance uma nova despesa."
+          : n + " despesa" + (n === 1 ? "" : "s") + " nesta lista. A situação sai da data de pagamento e do vencimento.";
+      document.querySelectorAll(".card-filtro").forEach((c) => {
+        const on = c.dataset.filtro === sit;
+        c.classList.toggle("ring-2", on);
+        c.classList.toggle("ring-navy", on);
+      });
+    }
+    busca.addEventListener("input", aplicar);
+    filtro.addEventListener("change", aplicar);
+    document.querySelectorAll(".card-filtro").forEach((c) => {
+      c.addEventListener("click", () => {
+        filtro.value = filtro.value === c.dataset.filtro ? "todas" : c.dataset.filtro;
+        aplicar();
+      });
+    });
+    document.getElementById("tabela-despesas").addEventListener("click", (e) => {
+      const tr = e.target.closest("tr[data-situacao]");
+      if (tr) location.href = "despesa_v2.html";
+    });
+
+  })();
+</script>
+</body>
+</html>

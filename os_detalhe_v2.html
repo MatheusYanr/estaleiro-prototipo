@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>OS 0142 · B/P Mar Azul</title>
+  <!--  title: OS {{ '%04d'|format(os.numero) }} · {{ embarcacao.nome }}  -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: "#24476b", dark: "#1b3654", mid: "#2f5a85", pale: "#e8eef5" },
+            accent: "#f2b134"
+          },
+          fontFamily: {
+            sans: ["Segoe UI", "system-ui", "Tahoma", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+    <style>
+    .btn { border: 1px solid #94a3b8; background: linear-gradient(#fff,#e6ecf2); padding: 6px 12px; border-radius: 3px; font-size: 13px; line-height: 1.2; }
+    .btn:hover { background: linear-gradient(#fff,#d9e1ea); }
+    .btn-primario { background: #24476b; color: #fff; border-color: #1b3654; font-weight: 600; }
+    .btn-primario:hover { background: #1b3654; }
+    .btn-perigo { background: #fff; color: #b91c1c; border-color: #fca5a5; }
+    .btn-perigo:hover { background: #fef2f2; }
+    .btn:disabled, .btn-primario:disabled { opacity: .4; cursor: not-allowed; }
+    .inp { border: 1px solid #9fb1c5; padding: 5px 8px; background: #fff; border-radius: 2px; font-size: 13px; }
+    .lbl { font-size: 11px; color: #475569; display: block; margin-bottom: 2px; }
+    .tag { padding: 1px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; white-space: nowrap; }
+    table.dados { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.dados th { background: #e8eef5; text-align: left; font-weight: 600; padding: 6px 8px; border: 1px solid #c7d2df; }
+    table.dados td { padding: 6px 8px; border: 1px solid #dde3ea; background: #fff; }
+    table.dados tbody tr:hover td { background: #fff8e1; }
+    table.dados tfoot td { background: #e8eef5; font-weight: 600; }
+    .tab-btn[aria-selected="true"] {
+      border-bottom-color: #24476b;
+      color: #1b3654;
+      font-weight: 600;
+      background: #f8fafc;
+    }
+    dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+    dialog { border: 1px solid #cbd5e1; box-shadow: 0 10px 25px rgba(15,23,42,.2); }
+    
+    main, #app { min-width: 0; }
+    main > div, main > header { min-width: 0; max-width: 100%; }
+    .overflow-x-auto { min-width: 0; width: 100%; max-width: 100%; }
+    section, article, label, .item-despesa { min-width: 0; }
+    table.dados tr.selecionada td { background: #fde68a !important; }
+    
+    html { -webkit-text-size-adjust: 100%; }
+    #btn-abre-menu, #btn-fecha-menu {
+      min-height: 44px; min-width: 44px;
+      align-items: center; justify-content: center;
+    }
+    .so-desktop { }
+    .so-mobile { }
+    .card-filtro { min-height: 44px; }
+    .os-card, .titulo-card, .despesa-card { min-height: 44px; }
+    @media (max-width: 767px) {
+      .btn, .btn-primario, .btn-perigo, a.btn, a.btn-primario {
+        min-height: 44px; min-width: 44px; padding: 10px 14px; font-size: 14px;
+        align-items: center; justify-content: center;
+      }
+      .so-desktop { display: none !important; }
+      table.dados.resp { min-width: 0 !important; width: 100% !important; }
+      .inp { min-height: 44px; padding: 8px 10px; font-size: 16px; width: 100%; }
+      textarea.inp { min-height: 88px; font-size: 16px; }
+      .tab-btn {
+        min-height: 44px; padding-left: 16px; padding-right: 16px;
+        display: inline-flex; align-items: center; white-space: nowrap;
+      }
+      dialog.dlg {
+        width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+        margin: 0; border: none; border-radius: 0;
+      }
+      dialog.dlg form { min-height: 100%; display: flex; flex-direction: column; }
+      dialog.dlg .dlg-body { flex: 1; overflow-y: auto; }
+      dialog.dlg .dlg-acoes {
+        position: sticky; bottom: 0; background: #fff;
+        display: flex; gap: 8px;
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+      }
+      dialog.dlg .dlg-acoes .btn, dialog.dlg .dlg-acoes button {
+        flex: 1; justify-content: center;
+      }
+      .barra-acao-mobile {
+        display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+        background: #fff; border-top: 1px solid #cbd5e1;
+        padding: 8px 12px; padding-bottom: max(8px, env(safe-area-inset-bottom));
+        gap: 8px;
+      }
+      .barra-acao-mobile .btn,
+      .barra-acao-mobile .btn-primario,
+      .barra-acao-mobile a { flex: 1; }
+      body.menu-aberto { overflow: hidden; }
+      aside a {
+        min-height: 44px; display: flex; align-items: center;
+      }
+      table.dados.resp thead { display: none; }
+      table.dados.resp, table.dados.resp tbody, table.dados.resp tfoot { display: block; width: 100%; }
+      table.dados.resp tr {
+        display: block; border: 1px solid #c7d2df; margin: 0 0 8px 0; background: #fff;
+      }
+      table.dados.resp td, table.dados.resp tfoot td {
+        display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        border: none; border-bottom: 1px solid #e2e8f0; padding: 10px 12px;
+        min-height: 44px; text-align: left !important; background: inherit;
+      }
+      table.dados.resp td:last-child, table.dados.resp tfoot td:last-child { border-bottom: none; }
+      table.dados.resp td::before, table.dados.resp tfoot td::before {
+        content: attr(data-label); font-size: 11px; color: #475569; font-weight: 600;
+        flex: 0 0 42%; max-width: 42%;
+      }
+      table.dados.resp td[data-label=""]::before,
+      table.dados.resp td:not([data-label])::before { content: none; flex: 0; max-width: none; }
+      table.dados.resp tfoot td { background: #e8eef5; font-weight: 600; }
+      table.dados.resp tfoot tr { margin-bottom: 0; }
+    }
+    @media (min-width: 768px) {
+      .barra-acao-mobile, .so-mobile, #btn-abre-menu { display: none !important; }
+      aside a { min-height: 0; display: block; }
+    }
+    @media print {
+      aside, .no-print, .barra-acao-mobile { display: none !important; }
+      main { overflow: visible !important; }
+    }
+  </style>
+</head>
+<body class="h-screen flex bg-slate-200 text-slate-800 text-[14px] font-sans antialiased">
+
+<!--  ============================================================
+   TEMPLATE: os_detalhe.html (visão Adm/Dono)
+   Contexto: os, embarcacao, cliente, orcamento, aditivos,
+             apontamentos, despesas, titulos, eventos,
+             usuario, estaleiro, pendencias
+   Enc: NÃO GERAR (via {% if %} no template, nunca CSS/JS; API também barra) #cards-financeiros, custos em abas e ações de
+        cancelar/fechar. Ver comentários "ENC".
+   ============================================================  -->
+
+<!-- TEMPLATE comum: menu lateral. active = 'os' -->
+<aside id="sidebar" class="hidden md:flex w-64 md:w-56 shrink-0 bg-navy text-slate-100 text-[13px] flex-col fixed inset-y-0 left-0 z-30 md:static md:z-auto">
+  <div class="px-3 py-2.5 bg-navy-dark flex items-start justify-between gap-2">
+    <div class="min-w-0">
+      <div class="font-semibold leading-tight"><!-- {{ estaleiro.nome }} -->Estaleiro Exemplo Ltda</div>
+      <div class="text-[11px] font-normal text-slate-300 mt-0.5">
+        <!-- {{ usuario.nome }} ({{ usuario.papel_rotulo }}) -->Ana (Adm)
+      </div>
+    </div>
+    <button type="button" id="btn-fecha-menu" class="md:hidden text-white text-lg leading-none px-1" aria-label="Fechar menu">×</button>
+  </div>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Operação</div>
+  <a href="os_lista_v2.html" class="block px-3 py-1.5 bg-accent text-slate-900 font-semibold">Ordens de serviço</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Apontamento de horas</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Financeiro</div>
+  <a href="despesas_lista_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a pagar</a>
+  <a href="receber_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a receber</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Margem por OS</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Cadastros</div>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Clientes</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Embarcações</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Funcionários</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Catálogo de serviços</a>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Fornecedores</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Configuração</div>
+  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Estaleiro e usuários</a>
+</aside>
+<div id="sidebar-overlay" class="hidden fixed inset-0 bg-slate-900/40 z-20 md:hidden"></div>
+
+<main id="app" class="flex-1 flex flex-col min-w-0 overflow-y-auto pb-[4.5rem] md:pb-0">
+
+  <!-- Cabeçalho: identidade da OS + ações hierarquizadas -->
+  <header class="bg-white border-b border-slate-300 px-3 sm:px-4 py-2.5 flex flex-wrap items-center gap-2 no-print">
+    <button type="button" id="btn-abre-menu" class="so-mobile md:hidden shrink-0 border border-slate-400 rounded text-[15px] px-2" aria-label="Abrir menu">☰ Menu</button>
+    <a href="os_lista_v2.html" class="text-navy hover:underline text-[13px] shrink-0">← Lista de OS</a>
+    <!--  badge por os.estado  -->
+    <span class="tag bg-blue-100 text-blue-800 text-[12px] shrink-0 order-2 md:order-3">Em execução</span>
+    <div class="min-w-0 basis-full order-3 md:order-2 md:basis-auto md:flex-1">
+      <h1 class="text-base sm:text-lg font-semibold leading-tight">
+        <!--  OS {{ '%04d'|format(os.numero) }} · {{ embarcacao.prefixo }} {{ embarcacao.nome }}  -->
+        OS 0142 · B/P Mar Azul
+      </h1>
+      <p class="text-[12px] text-slate-500">
+        <!--  {{ cliente.nome }} · entrada {{ os.data_entrada.strftime('%d/%m/%Y') }}  -->
+        Pesca Exemplo Ltda · entrada 02/10/2026
+      </p>
+    </div>
+
+    <div class="so-desktop hidden md:flex flex-wrap items-center gap-1.5 basis-full md:order-4">
+      <!--  Ação primária depende do estado — ver mapa no rodapé deste arquivo.
+         Em execução (Adm): marcar serviço concluído.  -->
+      <button type="button" id="btn-concluir" class="btn btn-primario">
+        Marcar serviço concluído
+      </button>
+      <button type="button" class="btn" data-open-tab="aditivos">
+        Novo aditivo
+      </button>
+      <button type="button" class="btn" onclick="window.print()">
+        Imprimir orçamento
+      </button>
+      <button type="button" id="btn-historico" class="btn">
+        Histórico
+      </button>
+      <!-- ENC: não gerar cancelar no template se Enc. Só Dono a partir de Aprovada. -->
+      <button type="button" id="btn-cancelar" class="btn btn-perigo">
+        Cancelar esta OS…
+      </button>
+    </div>
+    <div class="so-mobile flex md:hidden flex-wrap gap-2 basis-full order-4">
+      <button type="button" class="btn shrink-0" data-open-tab="aditivos">Novo aditivo</button>
+      <button type="button" class="btn shrink-0" onclick="window.print()">Imprimir</button>
+      <button type="button" id="btn-historico-m" class="btn shrink-0">Histórico</button>
+      <!-- ENC: não gerar cancelar no template se Enc. -->
+      <button type="button" id="btn-cancelar-m" class="btn btn-perigo shrink-0">Cancelar esta OS…</button>
+    </div>
+  </header>
+
+  <div class="p-3 sm:p-4 space-y-3">
+
+    <!--  Banner "o que fazer agora" — texto por os.estado (mapa no rodapé).  -->
+    <div class="bg-navy-pale border border-navy/20 text-navy-dark px-3 py-2 text-[13px] rounded-sm" role="status">
+      <strong>Próximo passo:</strong>
+      o serviço está em andamento no pátio. Apontar horas, lançar despesas e registrar aditivos nesta OS.
+      Quando o trabalho no barco acabar, use <strong>Marcar serviço concluído</strong>.
+    </div>
+
+    <!--  loop de pendencias — só renderiza se houver  -->
+    <div class="bg-amber-50 border border-amber-400 text-amber-950 px-3 py-2 text-[13px] rounded-sm" role="alert">
+      <strong>Pendência:</strong>
+      o aditivo <strong>A2 — Revisão do guincho (R$ 1.950,00)</strong> está sem aceite do cliente.
+      Enquanto isso, esse valor <strong>não entra na receita</strong> e não gera parcela.
+      <button type="button" class="underline font-semibold text-navy ml-1" data-open-tab="aditivos">Registrar aceite</button>
+    </div>
+
+    <!-- Identificação -->
+    <section class="bg-white border border-slate-300 p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-2">
+      <div>
+        <div class="text-[11px] text-slate-500">Cliente</div>
+        <div><!--  {{ cliente.nome }}  -->Pesca Exemplo Ltda</div>
+      </div>
+      <div>
+        <div class="text-[11px] text-slate-500">Embarcação e porte</div>
+        <div><!--  {{ embarcacao.nome }} · {{ porte.nome }}  -->Mar Azul · 15–20 m</div>
+      </div>
+      <div>
+        <div class="text-[11px] text-slate-500">Problema relatado</div>
+        <div class="font-medium"><!--  {{ os.problema_relatado }}  -->Infiltração no casco e troca do eixo</div>
+      </div>
+      <div>
+        <div class="text-[11px] text-slate-500">Orçamento aprovado</div>
+        <div><!--  versão {{ orcamento.versao }} · aceite em {{ orcamento.aceite_em.strftime('%d/%m/%Y') }}  -->Versão 2 · aceito em 05/10/2026</div>
+      </div>
+      <div>
+        <div class="text-[11px] text-slate-500">Aberta por</div>
+        <div><!--  {{ os.aberta_por.nome }}  -->Ana</div>
+      </div>
+      <div>
+        <div class="text-[11px] text-slate-500">Entrada no estaleiro</div>
+        <div><!--  {{ os.data_entrada.strftime('%d/%m/%Y') }}  -->02/10/2026</div>
+      </div>
+    </section>
+
+    <!--  ENC: não gerar este bloco no template ({% if usuario.perfil != "enc" %}), nunca esconder por CSS/JS; (valor-hora, custo, receita, saldo).  -->
+    <section id="cards-financeiros" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">
+      <div class="bg-white border border-slate-300 p-3">
+        <div class="text-[11px] text-slate-500">Receita desta OS</div>
+        <div class="text-lg font-semibold">R$ 52.300,00</div>
+        <!--  {{ receita|brl }} = orcamento.total + aditivos aceitos  -->
+        <div class="text-[12px] text-slate-600 mt-1 leading-snug">
+          Orçamento R$ 48.500,00 + aditivo aceito A1 R$ 3.800,00.
+          O A2 ainda não entra.
+        </div>
+      </div>
+      <div class="bg-white border border-slate-300 p-3">
+        <div class="text-[11px] text-slate-500">Recebimento desta OS</div>
+        <div class="mt-1 space-y-0.5">
+          <div class="flex justify-between items-baseline gap-2">
+            <span class="text-[12px] text-slate-600">Já recebido</span>
+            <span class="text-lg font-semibold leading-tight">R$ 24.250,00</span>
+          </div>
+          <div class="flex justify-between items-baseline gap-2">
+            <span class="text-[12px] text-slate-600">Falta receber</span>
+            <span class="text-lg font-semibold leading-tight text-red-700">R$ 28.050,00</span>
+          </div>
+        </div>
+        <div class="text-[12px] text-slate-600 mt-1">Parcela 1 de 3 quitada. 2 parcelas em aberto (uma delas é o aditivo A1).</div>
+      </div>
+      <div class="bg-white border border-slate-300 p-3">
+        <div class="text-[11px] text-slate-500">Custo direto até agora</div>
+        <div class="text-lg font-semibold">R$ 21.310,40</div>
+        <div class="text-[12px] text-slate-600 mt-1">Horas R$ 9.840,40 · material R$ 11.470,00. Sem custo indireto (pátio, energia).</div>
+      </div>
+      <div class="bg-white border border-slate-300 p-3">
+        <div class="text-[11px] text-slate-500">Custo previsto no orçamento</div>
+        <div class="text-lg font-semibold">R$ 33.900,00</div>
+        <!--  pct = custo_real / custo_estimado * 100  -->
+        <div class="mt-1.5">
+          <div class="flex justify-between text-[11px] text-slate-600 mb-0.5">
+            <span>Usado até agora</span>
+            <span class="font-semibold">63%</span>
+          </div>
+          <div class="h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full bg-navy rounded-full" style="width: 63%"></div>
+          </div>
+        </div>
+        <div class="text-[12px] text-slate-500 mt-1">A margem de contribuição só aparece quando o serviço for concluído.</div>
+      </div>
+    </section>
+
+    <!-- Abas: um conteúdo por vez -->
+    <section class="bg-white border border-slate-300">
+      <div class="flex border-b border-slate-300 overflow-x-auto text-[13px] no-print" role="tablist" aria-label="Detalhes da OS">
+        <button type="button" class="tab-btn shrink-0 px-4 py-2 border-b-2 border-transparent text-slate-600 hover:bg-slate-50" role="tab" aria-selected="true" aria-controls="panel-orcamento" id="tab-orcamento">Orçamento</button>
+        <button type="button" class="tab-btn shrink-0 px-4 py-2 border-b-2 border-transparent text-slate-600 hover:bg-slate-50" role="tab" aria-selected="false" aria-controls="panel-aditivos" id="tab-aditivos">
+          Aditivos (2)
+          <span class="ml-1 inline-flex items-center px-1.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">1 sem aceite</span>
+        </button>
+        <button type="button" class="tab-btn shrink-0 px-4 py-2 border-b-2 border-transparent text-slate-600 hover:bg-slate-50" role="tab" aria-selected="false" aria-controls="panel-horas" id="tab-horas">Horas (46,5 h)</button>
+        <button type="button" class="tab-btn shrink-0 px-4 py-2 border-b-2 border-transparent text-slate-600 hover:bg-slate-50" role="tab" aria-selected="false" aria-controls="panel-despesas" id="tab-despesas">Despesas (5)</button>
+        <button type="button" class="tab-btn shrink-0 px-4 py-2 border-b-2 border-transparent text-slate-600 hover:bg-slate-50" role="tab" aria-selected="false" aria-controls="panel-receber" id="tab-receber">A receber</button>
+      </div>
+
+      <!-- Painel: Orçamento -->
+      <div id="panel-orcamento" role="tabpanel" aria-labelledby="tab-orcamento" class="p-3 space-y-2">
+        <div class="text-[12px] bg-slate-50 border border-slate-200 px-2.5 py-1.5 text-slate-700">
+          Versão 2 travada em 04/10/2026. Validade ia até 19/10/2026.
+          Carlos (Dono) registrou o aceite do cliente em 05/10/2026.
+          Com a OS em execução, o orçamento original não pode ser editado — serviço extra entra como aditivo.
+          <a href="#" onclick="alert('Tela em construção');return false;" class="underline text-navy ml-1">Ver versão 1 (substituída)</a>
+        </div>
+
+        <!--  estado vazio:
+        <div class="text-center py-8 text-slate-500">
+          Este orçamento ainda não tem itens. Use “Incluir serviço do catálogo”.
+        </div>
+         -->
+
+        <div class="overflow-x-auto min-w-0 w-full">
+          <table class="dados resp w-full text-[13px] border-collapse md:min-w-[720px]">
+            <thead>
+              <tr class="bg-navy-pale text-left">
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold w-10">#</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold">Serviço</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold text-right">Qtd</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold">Unidade</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold text-right">Horas previstas</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold text-right">Material previsto</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold text-right">Preço unitário</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold text-right">Total</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold">Como chegou neste preço</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!--  {% for item in orcamento.itens %}  -->
+              <tr class="odd:bg-white even:bg-slate-50 hover:bg-amber-50">
+                <td class="border border-slate-300 px-2 py-1.5" data-label="#">1</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Serviço">Docagem / subida na carreira</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Qtd">1</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Unidade">serviço</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Horas previstas">6,0</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Material previsto">R$ 0,00</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Preço unitário">R$ 3.500,00</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right font-medium" data-label="Total">R$ 3.500,00</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-[12px] text-slate-600" data-label="Como chegou neste preço">Padrão do catálogo para porte 15–20 m</td>
+              </tr>
+              <tr class="odd:bg-white even:bg-slate-50 hover:bg-amber-50">
+                <td class="border border-slate-300 px-2 py-1.5" data-label="#">2</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Serviço">Raspagem e pintura de casco</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Qtd">180</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Unidade">m²</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Horas previstas">60,0</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Material previsto">R$ 9.000,00</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Preço unitário">R$ 110,00</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right font-medium" data-label="Total">R$ 19.800,00</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-[12px] text-slate-600" data-label="Como chegou neste preço">Padrão do catálogo, com ajuste manual</td>
+              </tr>
+              <tr class="odd:bg-white even:bg-slate-50 hover:bg-amber-50">
+                <td class="border border-slate-300 px-2 py-1.5" data-label="#">3</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Serviço">Troca de eixo propulsor</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Qtd">1</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Unidade">serviço</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Horas previstas">40,0</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Material previsto">R$ 12.000,00</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Preço unitário">R$ 25.200,00</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right font-medium" data-label="Total">R$ 25.200,00</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-[12px] text-slate-600" data-label="Como chegou neste preço">Padrão do catálogo para porte 15–20 m</td>
+              </tr>
+              <!--  {% endfor %}  -->
+            </tbody>
+            <tfoot>
+              <tr class="bg-navy-pale font-semibold">
+                <td class="border border-slate-300 px-2 py-1.5" colspan="4" data-label="">Total do orçamento aprovado</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Horas previstas">106,0</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Material previsto">R$ 21.000,00</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Preço unitário"></td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Total">R$ 48.500,00</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Como chegou neste preço"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p class="text-[12px] text-slate-500">Receita da OS: R$ 48.500,00 deste orçamento + R$ 3.800,00 do aditivo A1 (aceito). Ver aba Aditivos.</p>
+      </div>
+
+      <!-- Painel: Aditivos -->
+      <div id="panel-aditivos" role="tabpanel" aria-labelledby="tab-aditivos" class="p-3 space-y-3 hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-[13px] text-slate-600">Serviço extra só entra na receita depois do aceite do cliente (data, quem aceitou e por qual meio).</p>
+          <button type="button" class="btn btn-primario">Incluir aditivo</button>
+        </div>
+
+        <!--  {% for aditivo in aditivos %}  -->
+        <div class="overflow-x-auto min-w-0 w-full">
+          <table class="dados resp w-full text-[13px] border-collapse md:min-w-[640px]">
+            <thead>
+              <tr class="bg-navy-pale text-left">
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold">Aditivo</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold">Descrição</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold text-right">Valor</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold">Aceite do cliente</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold">Parcela</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="hover:bg-amber-50">
+                <td class="border border-slate-300 px-2 py-1.5 font-medium" data-label="Aditivo">A1</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Descrição">Troca de 4 chapas no costado</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Valor">R$ 3.800,00</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Aceite do cliente">
+                  <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">Aceito em 12/10/2026 · WhatsApp</span>
+                </td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Parcela">Parcela 3 de 3 · R$ 3.800,00</td>
+              </tr>
+              <tr class="bg-amber-50 hover:bg-amber-100">
+                <td class="border border-slate-300 px-2 py-1.5 font-medium" data-label="Aditivo">A2</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Descrição">Revisão do guincho</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Valor">R$ 1.950,00</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Aceite do cliente">
+                  <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-200 text-amber-900">Sem aceite</span>
+                  <button type="button" class="btn ml-2 text-[12px]">Registrar aceite</button>
+                </td>
+                <td class="border border-slate-300 px-2 py-1.5 text-slate-500" data-label="Parcela">Só é gerada depois do aceite</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <!--  {% else %}
+        <div class="text-center py-8 text-slate-500">Nenhum aditivo nesta OS. Se o cliente pediu serviço extra, use “Incluir aditivo”.</div>
+        {% endfor %}  -->
+      </div>
+
+      <!-- Painel: Horas -->
+      <div id="panel-horas" role="tabpanel" aria-labelledby="tab-horas" class="p-3 space-y-2 hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-[13px] text-slate-600">
+            46,5 h apontadas nesta OS (previstas no orçamento: 106,0 h).
+            <!--  ENC: omitir a frase de custo abaixo.  -->
+            <span id="custo-horas">Custo das horas até agora: <strong>R$ 9.840,40</strong>.</span>
+          </p>
+          <a href="#" onclick="alert('Tela em construção');return false;" class="btn btn-primario inline-block">Apontar horas nesta OS</a>
+        </div>
+        <div class="overflow-x-auto min-w-0 w-full">
+          <table class="dados resp w-full text-[13px] border-collapse md:min-w-[560px]">
+            <thead>
+              <tr class="bg-navy-pale text-left">
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold">Data</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold">Funcionário</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold text-right">Horas</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold">Tipo</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold">Lançado por</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!--  {% for apt in apontamentos %}  -->
+              <tr class="odd:bg-white even:bg-slate-50 hover:bg-amber-50">
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Data">23/10/2026</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Funcionário">Pedro Exemplo</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Horas">8,0</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Tipo">Normal</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Lançado por">Rui (Enc)</td>
+              </tr>
+              <tr class="odd:bg-white even:bg-slate-50 hover:bg-amber-50">
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Data">23/10/2026</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Funcionário">Pedro Exemplo</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Horas">2,0</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Tipo"><span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">Hora extra</span></td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Lançado por">Rui (Enc)</td>
+              </tr>
+              <tr class="odd:bg-white even:bg-slate-50 hover:bg-amber-50">
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Data">23/10/2026</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Funcionário">Lucas Exemplo</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Horas">8,0</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Tipo">Normal</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Lançado por">Rui (Enc)</td>
+              </tr>
+              <!--  {% endfor %}  -->
+            </tbody>
+          </table>
+        </div>
+        <p class="text-[12px] text-slate-500">Lista resumida (últimos lançamentos). O apontamento completo fica em Apontamento de horas. Valor-hora e fator de HE são gravados em cada linha; só Adm e Dono veem esses valores.</p>
+      </div>
+
+      <!-- Painel: Despesas -->
+      <div id="panel-despesas" role="tabpanel" aria-labelledby="tab-despesas" class="p-3 space-y-2 hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-[13px] text-slate-600">Material e serviços de terceiros alocados a esta OS. Total: <strong>R$ 11.470,00</strong>.</p>
+          <a href="despesa_v2.html" class="btn btn-primario inline-block">Lançar despesa</a>
+        </div>
+        <div class="overflow-x-auto min-w-0 w-full">
+          <table class="dados resp w-full text-[13px] border-collapse md:min-w-[640px]">
+            <thead>
+              <tr class="bg-navy-pale text-left">
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold">Emissão</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold">Fornecedor</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold">Item / alocação</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold text-right">Valor nesta OS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!--  {% for d in despesas_da_os %}  -->
+              <tr class="odd:bg-white even:bg-slate-50 hover:bg-amber-50">
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Emissão">08/10/2026</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Fornecedor">Metalúrgica Exemplo Ltda</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Item / alocação">Eixo propulsor (100% desta OS)</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Valor nesta OS">R$ 7.800,00</td>
+              </tr>
+              <tr class="odd:bg-white even:bg-slate-50 hover:bg-amber-50">
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Emissão">13/10/2026</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Fornecedor">Tintas Náuticas Exemplo Ltda</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Item / alocação">Tinta antiincrustante 18 L (rateio 50%)</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Valor nesta OS">R$ 2.100,00</td>
+              </tr>
+              <tr class="odd:bg-white even:bg-slate-50 hover:bg-amber-50">
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Emissão">13/10/2026</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Fornecedor">Tintas Náuticas Exemplo Ltda</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Item / alocação">Diluente 5 L (100% desta OS)</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Valor nesta OS">R$ 640,00</td>
+              </tr>
+              <tr class="odd:bg-white even:bg-slate-50 hover:bg-amber-50">
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Emissão">15/10/2026</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Fornecedor">Ferro e Aço Exemplo</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Item / alocação">Chapas do costado (100% desta OS)</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Valor nesta OS">R$ 730,00</td>
+              </tr>
+              <tr class="odd:bg-white even:bg-slate-50 hover:bg-amber-50">
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Emissão">16/10/2026</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Fornecedor">Casa de Materiais Exemplo</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Item / alocação">Consumíveis diversos (100% desta OS)</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Valor nesta OS">R$ 200,00</td>
+              </tr>
+              <!--  {% endfor %}  -->
+            </tbody>
+            <tfoot>
+              <tr class="bg-navy-pale font-semibold">
+                <td class="border border-slate-300 px-2 py-1.5" colspan="3" data-label="">Total alocado a esta OS</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Valor nesta OS">R$ 11.470,00</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Painel: A receber -->
+      <div id="panel-receber" role="tabpanel" aria-labelledby="tab-receber" class="p-3 space-y-2 hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-[13px] text-slate-600">Já recebido <strong>R$ 24.250,00</strong>. Falta receber <strong class="text-red-700">R$ 28.050,00</strong>.</p>
+          <a href="receber_v2.html" class="btn btn-primario inline-block">Registrar recebimento</a>
+        </div>
+        <div class="overflow-x-auto min-w-0 w-full">
+          <table class="dados resp w-full text-[13px] border-collapse md:min-w-[640px]">
+            <thead>
+              <tr class="bg-navy-pale text-left">
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold">Parcela</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold">Origem</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold">Vencimento</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold text-right">Valor</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold text-right">Recebido</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold text-right">Saldo</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold">Situação</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!--  {% for titulo in titulos %}  -->
+              <tr class="odd:bg-white even:bg-slate-50 hover:bg-amber-50">
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Parcela">1 / 3</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Origem">Orçamento versão 2</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Vencimento">05/10/2026</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Valor">R$ 24.250,00</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Recebido">R$ 24.250,00</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Saldo">R$ 0,00</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Situação"><span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">Quitada</span></td>
+              </tr>
+              <tr class="odd:bg-white even:bg-slate-50 hover:bg-amber-50">
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Parcela">2 / 3</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Origem">Orçamento versão 2</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Vencimento">05/11/2026</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Valor">R$ 24.250,00</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Recebido">R$ 0,00</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Saldo">R$ 24.250,00</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Situação"><span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">Em aberto</span></td>
+              </tr>
+              <tr class="odd:bg-white even:bg-slate-50 hover:bg-amber-50">
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Parcela">3 / 3</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Origem">Aditivo A1</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Vencimento">05/11/2026</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Valor">R$ 3.800,00</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Recebido">R$ 0,00</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Saldo">R$ 3.800,00</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Situação"><span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">Em aberto</span></td>
+              </tr>
+              <!--  {% endfor %}  -->
+            </tbody>
+          </table>
+        </div>
+        <p class="text-[12px] text-slate-500">A situação sai dos pagamentos, dos estornos e da data de vencimento — não é um campo que a pessoa escolhe. Emissão de NFS-e fica fora deste sistema.</p>
+      </div>
+    </section>
+  </div>
+<div class="barra-acao-mobile">
+  <button type="button" id="btn-concluir-m" class="btn btn-primario">Marcar serviço concluído</button>
+</div>
+</main>
+
+<!--  Confirmação: Marcar serviço concluído (Adm).  -->
+<dialog id="dlg-concluir" class="dlg max-w-md w-[calc(100%-2rem)] p-0 rounded-sm border border-slate-300 shadow-lg">
+  <form method="dialog" class="bg-white">
+    <div class="px-4 py-3 border-b border-slate-200 font-semibold">Marcar serviço concluído?</div>
+    <div class="dlg-body px-4 py-3 text-[13px] space-y-2">
+      <p>Só faça isso quando o trabalho no barco tiver acabado. Depois desta confirmação, <strong>não dá mais para incluir aditivo</strong>. Ainda será possível lançar alguma hora ou despesa atrasada, até o fechamento da OS.</p>
+      <p>Há um aditivo sem aceite (A2 — R$ 1.950,00). Ele <strong>não entra na receita</strong> enquanto o cliente não aceitar.</p>
+      <!--  if pendencias: listar  -->
+      <label class="flex items-start gap-2 pt-1">
+        <input type="checkbox" id="chk-concluir" class="mt-1">
+        <span>Confirmo que o serviço no pátio está concluído.</span>
+      </label>
+    </div>
+    <div class="dlg-acoes px-4 py-3 border-t border-slate-200 flex justify-end gap-2">
+      <button type="submit" value="cancel" class="btn">Voltar</button>
+      <button type="submit" value="ok" id="confirm-concluir" disabled class="btn btn-primario">Confirmar conclusão</button>
+    </div>
+  </form>
+</dialog>
+
+<!--  Cancelar OS: motivo obrigatório. Dono (a partir de Aprovada).  -->
+<dialog id="dlg-cancelar" class="dlg max-w-md w-[calc(100%-2rem)] p-0 rounded-sm border border-slate-300 shadow-lg">
+  <form method="dialog" class="bg-white">
+    <div class="px-4 py-3 border-b border-slate-200 font-semibold text-red-800">Cancelar a OS 0142?</div>
+    <div class="dlg-body px-4 py-3 text-[13px] space-y-3">
+      <p>Horas e despesas já lançadas <strong>continuam como custo</strong> desta OS (não somem). Parcelas em aberto são estornadas; valores já recebidos exigem decidir entre estorno ao cliente ou crédito (crédito só na v1.1 — na v1, só estorno).</p>
+      <label class="block">
+        <span class="text-[12px] text-slate-600">Motivo do cancelamento (obrigatório)</span>
+        <textarea id="motivo-cancelar" class="mt-1 w-full border border-slate-400 rounded-sm px-2 py-1.5 text-[13px]" rows="3" placeholder="Descreva o motivo…"></textarea>
+      </label>
+    </div>
+    <div class="dlg-acoes px-4 py-3 border-t border-slate-200 flex justify-end gap-2">
+      <button type="submit" value="cancel" class="btn">Voltar</button>
+      <button type="submit" value="ok" id="confirm-cancelar" disabled class="btn btn-perigo">Cancelar OS</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-historico" class="dlg max-w-lg w-[calc(100%-2rem)] p-0 rounded-sm border border-slate-300 shadow-lg">
+  <form method="dialog" class="bg-white">
+    <div class="px-4 py-3 border-b border-slate-200 font-semibold">Histórico de estados · OS 0142</div>
+    <div class="dlg-body px-4 py-3">
+      <ol class="text-[13px] space-y-2">
+        <!--  {% for ev in eventos %}  -->
+        <li class="flex gap-3">
+          <span class="text-slate-500 w-28 shrink-0">02/10/2026 09:12</span>
+          <span>Ana (Adm) abriu a OS como <strong>Rascunho</strong>.</span>
+        </li>
+        <li class="flex gap-3">
+          <span class="text-slate-500 w-28 shrink-0">04/10/2026 16:40</span>
+          <span>Ana (Adm) enviou o orçamento versão 2.</span>
+        </li>
+        <li class="flex gap-3">
+          <span class="text-slate-500 w-28 shrink-0">05/10/2026 11:05</span>
+          <span>Carlos (Dono) registrou o aceite do cliente → <strong>Aprovada</strong>.</span>
+        </li>
+        <li class="flex gap-3">
+          <span class="text-slate-500 w-28 shrink-0">05/10/2026 14:20</span>
+          <span>Rui (Enc) iniciou a execução → <strong>Em execução</strong>.</span>
+        </li>
+        <!--  {% endfor %}  -->
+      </ol>
+    </div>
+    <div class="dlg-acoes px-4 py-3 border-t border-slate-200 flex justify-end">
+      <button type="submit" class="btn">Fechar</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  /* Troca de abas (no Jinja, a aba inicial pode vir de ?tab= ou do estado). */
+  (function () {
+    const tabs = document.querySelectorAll(".tab-btn");
+    const panels = document.querySelectorAll("[role='tabpanel']");
+    function ativar(id) {
+      tabs.forEach((t) => t.setAttribute("aria-selected", t.getAttribute("aria-controls") === id ? "true" : "false"));
+      panels.forEach((p) => p.classList.toggle("hidden", p.id !== id));
+    }
+    tabs.forEach((t) => t.addEventListener("click", () => ativar(t.getAttribute("aria-controls"))));
+    document.querySelectorAll("[data-open-tab]").forEach((el) => {
+      el.addEventListener("click", () => ativar("panel-" + el.getAttribute("data-open-tab")));
+    });
+
+    const dlgConcluir = document.getElementById("dlg-concluir");
+    const dlgCancelar = document.getElementById("dlg-cancelar");
+    const dlgHist = document.getElementById("dlg-historico");
+    document.getElementById("btn-concluir").addEventListener("click", () => dlgConcluir.showModal());
+    document.getElementById("btn-cancelar").addEventListener("click", () => dlgCancelar.showModal());
+    document.getElementById("btn-historico").addEventListener("click", () => dlgHist.showModal());
+    const btnConcluirM = document.getElementById("btn-concluir-m");
+    const btnCancelarM = document.getElementById("btn-cancelar-m");
+    const btnHistM = document.getElementById("btn-historico-m");
+    if (btnConcluirM) btnConcluirM.addEventListener("click", () => dlgConcluir.showModal());
+    if (btnCancelarM) btnCancelarM.addEventListener("click", () => dlgCancelar.showModal());
+    if (btnHistM) btnHistM.addEventListener("click", () => dlgHist.showModal());
+
+    const chk = document.getElementById("chk-concluir");
+    const btnOk = document.getElementById("confirm-concluir");
+    chk.addEventListener("change", () => { btnOk.disabled = !chk.checked; });
+
+    const motivo = document.getElementById("motivo-cancelar");
+    const btnCanc = document.getElementById("confirm-cancelar");
+    motivo.addEventListener("input", () => { btnCanc.disabled = motivo.value.trim().length < 3; });
+
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("sidebar-overlay");
+    function fecharMenu() {
+      sidebar.classList.add("hidden");
+      sidebar.classList.remove("flex");
+      overlay.classList.add("hidden");
+      document.body.classList.remove("menu-aberto");
+    }
+    function abrirMenu() {
+      sidebar.classList.remove("hidden");
+      sidebar.classList.add("flex");
+      overlay.classList.remove("hidden");
+      document.body.classList.add("menu-aberto");
+    }
+    document.getElementById("btn-abre-menu").addEventListener("click", abrirMenu);
+    document.getElementById("btn-fecha-menu").addEventListener("click", fecharMenu);
+    overlay.addEventListener("click", fecharMenu);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharMenu(); });
+  })();
+</script>
+
+<!--   Mapa da ação primária por estado (trocar o botão e o banner):
+  Rascunho            → "Enviar orçamento ao cliente"
+  Orçamento enviado   → "Registrar aceite do cliente" (Dono); "Renegociar (nova versão)" secundário
+  Aprovada            → "Iniciar execução"
+  Em execução         → "Marcar serviço concluído"
+  Serviço concluído   → "Fechar OS" (confirmar que horas e despesas estão completas)
+  Fechada             → sem primária; "Reabrir OS" só o Dono, com motivo
+  Cancelada           → só leitura -->
+
+</body>
+</html>
