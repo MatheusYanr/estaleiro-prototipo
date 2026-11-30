@@ -136,7 +136,7 @@
 </head>
 <body class="h-screen flex bg-slate-200 text-slate-800 text-[14px] font-sans antialiased">
 <!-- TEMPLATE comum: menu lateral. active = 'receber' -->
-<aside id="sidebar" class="hidden md:flex w-64 md:w-56 shrink-0 bg-navy text-slate-100 text-[13px] flex-col fixed inset-y-0 left-0 z-30 md:static md:z-auto">
+<aside id="sidebar" class="hidden md:flex w-64 md:w-56 shrink-0 bg-navy text-slate-100 text-[13px] flex-col fixed inset-y-0 left-0 z-30 md:static md:z-auto overflow-y-auto">
   <div class="px-3 py-2.5 bg-navy-dark flex items-start justify-between gap-2">
     <div class="min-w-0">
       <div class="font-semibold leading-tight"><!-- {{ estaleiro.nome }} -->Estaleiro Exemplo Ltda</div>
@@ -146,21 +146,21 @@
     </div>
     <button type="button" id="btn-fecha-menu" class="md:hidden text-white text-lg leading-none px-1" aria-label="Fechar menu">×</button>
   </div>
+  <a href="inicio_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Início</a>
   <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Operação</div>
   <a href="os_lista_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Ordens de serviço</a>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Apontamento de horas</a>
+  <a href="horas_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Apontamento</a>
+  <a href="barcos_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Barcos (fichas e fotos)</a>
+  <a href="clientes_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Clientes</a>
+  <!-- ENC/APONTADOR: o bloco Financeiro, o Painel do dono e Configurações NÃO são gerados ({% if usuario.perfil in ['dono','admin'] %} no template, nunca CSS/JS; API também barra). -->
   <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Financeiro</div>
   <a href="despesas_lista_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a pagar</a>
-  <a href="receber_v2.html" class="block px-3 py-1.5 bg-accent text-slate-900 font-semibold">Contas a receber</a>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Margem por OS</a>
-  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Cadastros</div>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Clientes</a>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Embarcações</a>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Funcionários</a>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Catálogo de serviços</a>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Fornecedores</a>
-  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Configuração</div>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Estaleiro e usuários</a>
+  <a href="receber_v2.html" class="block px-3 py-1.5 bg-accent text-slate-900 font-semibold" aria-current="page">Contas a receber</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Dono</div>
+  <a href="produtividade_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Produtividade das equipes</a>
+  <a href="equipes_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Equipes e funcionários</a>
+  <a href="config_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Configurações</a>
+  <a href="login.html" class="block px-3 py-1.5 mt-auto border-t border-white/10 hover:bg-navy-mid">Sair</a>
 </aside>
 <div id="sidebar-overlay" class="hidden fixed inset-0 bg-slate-900/40 z-20 md:hidden"></div>
 
@@ -273,9 +273,9 @@
             <td class="text-right whitespace-nowrap">R$ 3.800,00</td>
             <td><span class="tag bg-slate-100 text-slate-700">Em aberto</span></td>
           </tr>
-          <tr class="cursor-pointer" data-id="145-1" data-situacao="Parcial" data-busca="0145 lua nova armador exemplo" data-os="0145" data-barco="B/P Lua Nova" data-cliente="Armador Exemplo" data-parcela="1 / 2" data-origem="Orçamento versão 1" data-venc="30/10/2026" data-valor="20000.00" data-recebido="8000.00" data-saldo="12000.00">
-            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0145</a></td>
-            <td>B/P Lua Nova</td>
+          <tr class="cursor-pointer" data-id="145-1" data-situacao="Parcial" data-busca="0145 mar azul ii armador exemplo" data-os="0145" data-barco="B/P Mar Azul II" data-cliente="Armador Exemplo" data-parcela="1 / 2" data-origem="Orçamento versão 1" data-venc="30/10/2026" data-valor="20000.00" data-recebido="8000.00" data-saldo="12000.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?os=0145">0145</a></td>
+            <td>B/P Mar Azul II</td>
             <td>Armador Exemplo</td>
             <td>1 / 2</td>
             <td>Orçamento versão 1</td>
@@ -286,7 +286,7 @@
             <td><span class="tag bg-sky-100 text-sky-800">Parcial</span></td>
           </tr>
           <tr class="cursor-pointer vencida" data-id="141-2" data-situacao="Em atraso" data-busca="0141 netuno joão joao exemplo" data-os="0141" data-barco="B/P Netuno II" data-cliente="João Exemplo" data-parcela="2 / 2" data-origem="Orçamento versão 1" data-venc="20/10/2026" data-valor="36000.00" data-recebido="22600.00" data-saldo="13400.00">
-            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0141</a></td>
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?os=0141">0141</a></td>
             <td>B/P Netuno II</td>
             <td>João Exemplo</td>
             <td>2 / 2</td>
@@ -298,7 +298,7 @@
             <td><span class="tag bg-red-100 text-red-700">Em atraso</span></td>
           </tr>
           <tr class="cursor-pointer vencida" data-id="139-2" data-situacao="Em atraso" data-busca="0139 gaivota pesca exemplo" data-os="0139" data-barco="B/P Gaivota" data-cliente="Pesca Exemplo Ltda" data-parcela="2 / 2" data-origem="Orçamento versão 1" data-venc="15/10/2026" data-valor="15000.00" data-recebido="10000.00" data-saldo="5000.00">
-            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0139</a></td>
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?os=0139">0139</a></td>
             <td>B/P Gaivota</td>
             <td>Pesca Exemplo Ltda</td>
             <td>2 / 2</td>
@@ -361,10 +361,10 @@
           <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 3.800,00</dd></div>
         </dl>
       </button>
-      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="145-1" data-situacao="Parcial" data-busca="0145 lua nova armador exemplo" data-os="0145" data-barco="B/P Lua Nova" data-cliente="Armador Exemplo" data-parcela="1 / 2" data-origem="Orçamento versão 1" data-venc="30/10/2026" data-valor="R$ 20.000,00" data-recebido="R$ 8.000,00" data-saldo="R$ 12.000,00">
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="145-1" data-situacao="Parcial" data-busca="0145 mar azul ii armador exemplo" data-os="0145" data-barco="B/P Mar Azul II" data-cliente="Armador Exemplo" data-parcela="1 / 2" data-origem="Orçamento versão 1" data-venc="30/10/2026" data-valor="R$ 20.000,00" data-recebido="R$ 8.000,00" data-saldo="R$ 12.000,00">
         <div class="flex items-start justify-between gap-2">
           <div>
-            <div class="font-semibold">OS 0145 · B/P Lua Nova</div>
+            <div class="font-semibold">OS 0145 · B/P Mar Azul II</div>
             <div class="text-[12px] text-slate-600">Armador Exemplo · parcela 1 / 2 · Orçamento versão 1</div>
           </div>
           <span class="tag bg-sky-100 text-sky-800">Parcial</span>
@@ -452,7 +452,7 @@
         <select id="rec-parcela" class="inp w-full" required>
           <option value="142-2">OS 0142 · B/P Mar Azul · parcela 2 / 3 · saldo R$ 24.250,00</option>
           <option value="142-3">OS 0142 · B/P Mar Azul · parcela 3 / 3 · saldo R$ 3.800,00</option>
-          <option value="145-1">OS 0145 · B/P Lua Nova · parcela 1 / 2 · saldo R$ 12.000,00</option>
+          <option value="145-1">OS 0145 · B/P Mar Azul II · parcela 1 / 2 · saldo R$ 12.000,00</option>
           <option value="141-2">OS 0141 · B/P Netuno II · parcela 2 / 2 · saldo R$ 13.400,00</option>
           <option value="139-2">OS 0139 · B/P Gaivota · parcela 2 / 2 · saldo R$ 5.000,00</option>
         </select>
@@ -726,6 +726,13 @@
     aplicarFiltro();
 
   })();
+</script>
+<script>
+  /* Protótipo: resultado plausível para ações sem tela própria. */
+  window.toast = window.toast || function (msg) { const d = document.createElement("div"); d.setAttribute("role", "status"); d.textContent = msg;
+    d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:60;background:#065f46;color:#fff;padding:10px 16px;border-radius:4px;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.25);max-width:calc(100% - 24px)";
+    document.body.appendChild(d); setTimeout(() => d.remove(), 3200); };
+  document.querySelectorAll("[data-toast]").forEach((el) => el.addEventListener("click", (e) => { e.preventDefault(); toast(el.dataset.toast); }));
 </script>
 </body>
 </html>

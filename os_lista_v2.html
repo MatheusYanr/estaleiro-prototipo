@@ -136,7 +136,7 @@
 </head>
 <body class="h-screen flex bg-slate-200 text-slate-800 text-[14px] font-sans antialiased">
 <!-- TEMPLATE comum: menu lateral. active = 'os' -->
-<aside id="sidebar" class="hidden md:flex w-64 md:w-56 shrink-0 bg-navy text-slate-100 text-[13px] flex-col fixed inset-y-0 left-0 z-30 md:static md:z-auto">
+<aside id="sidebar" class="hidden md:flex w-64 md:w-56 shrink-0 bg-navy text-slate-100 text-[13px] flex-col fixed inset-y-0 left-0 z-30 md:static md:z-auto overflow-y-auto">
   <div class="px-3 py-2.5 bg-navy-dark flex items-start justify-between gap-2">
     <div class="min-w-0">
       <div class="font-semibold leading-tight"><!-- {{ estaleiro.nome }} -->Estaleiro Exemplo Ltda</div>
@@ -146,21 +146,21 @@
     </div>
     <button type="button" id="btn-fecha-menu" class="md:hidden text-white text-lg leading-none px-1" aria-label="Fechar menu">×</button>
   </div>
+  <a href="inicio_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Início</a>
   <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Operação</div>
-  <a href="os_lista_v2.html" class="block px-3 py-1.5 bg-accent text-slate-900 font-semibold">Ordens de serviço</a>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Apontamento de horas</a>
+  <a href="os_lista_v2.html" class="block px-3 py-1.5 bg-accent text-slate-900 font-semibold" aria-current="page">Ordens de serviço</a>
+  <a href="horas_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Apontamento</a>
+  <a href="barcos_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Barcos (fichas e fotos)</a>
+  <a href="clientes_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Clientes</a>
+  <!-- ENC/APONTADOR: o bloco Financeiro, o Painel do dono e Configurações NÃO são gerados ({% if usuario.perfil in ['dono','admin'] %} no template, nunca CSS/JS; API também barra). -->
   <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Financeiro</div>
   <a href="despesas_lista_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a pagar</a>
   <a href="receber_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a receber</a>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Margem por OS</a>
-  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Cadastros</div>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Clientes</a>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Embarcações</a>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Funcionários</a>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Catálogo de serviços</a>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Fornecedores</a>
-  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Configuração</div>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Estaleiro e usuários</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Dono</div>
+  <a href="produtividade_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Produtividade das equipes</a>
+  <a href="equipes_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Equipes e funcionários</a>
+  <a href="config_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Configurações</a>
+  <a href="login.html" class="block px-3 py-1.5 mt-auto border-t border-white/10 hover:bg-navy-mid">Sair</a>
 </aside>
 <div id="sidebar-overlay" class="hidden fixed inset-0 bg-slate-900/40 z-20 md:hidden"></div>
 
@@ -170,6 +170,11 @@
     
     <h1 class="text-base sm:text-lg font-semibold mr-2">Ordens de serviço</h1>
     <div class="flex flex-col md:flex-row flex-wrap items-stretch md:items-center gap-2 flex-1 basis-full md:basis-auto">
+      <div class="flex w-full md:w-auto border border-slate-400 rounded-sm overflow-hidden" role="group" aria-label="Filtrar por tipo de OS" id="filtro-tipo">
+        <button type="button" class="seg-tipo flex-1 md:flex-none px-3 py-1.5 text-[13px] min-h-[44px] md:min-h-0 bg-navy text-white font-semibold" data-tipo="todas" aria-pressed="true">Todas</button>
+        <button type="button" class="seg-tipo flex-1 md:flex-none px-3 py-1.5 text-[13px] min-h-[44px] md:min-h-0 bg-white border-l border-slate-400" data-tipo="Reparo" aria-pressed="false">Reparo</button>
+        <button type="button" class="seg-tipo flex-1 md:flex-none px-3 py-1.5 text-[13px] min-h-[44px] md:min-h-0 bg-white border-l border-slate-400" data-tipo="Construção" aria-pressed="false">Construção</button>
+      </div>
       <input id="busca" type="search" class="inp w-full md:w-64" placeholder="Buscar nº, barco ou cliente…" autocomplete="off">
       <select id="filtro-estado" class="inp w-full md:w-auto" aria-label="Filtrar por estado">
         <option value="todas">Todos os estados</option>
@@ -189,8 +194,8 @@
       </select>
     </div>
     <div class="so-desktop hidden md:flex items-center gap-2 ml-auto">
-      <button type="button" class="btn">Imprimir lista</button>
-      <a href="#" onclick="alert('Tela em construção');return false;" class="btn btn-primario">Nova OS</a>
+      <button type="button" class="btn" onclick="window.print()">Imprimir lista</button>
+      <button type="button" class="btn btn-primario btn-nova-os">Nova OS</button>
     </div>
 
   </header>
@@ -198,7 +203,7 @@
   <div class="p-3 sm:p-4 space-y-3">
 
     <!-- TEMPLATE: os_lista.html
-         Contexto: lista_os, totais_por_estado, totais_atraso, usuario, estaleiro.
+         Contexto: lista_os (cada OS tem os.tipo = "reparo" | "construcao"), totais_por_estado, totais_atraso, usuario, estaleiro.
          ENC: NÃO GERAR (usar {% if usuario.perfil != "enc" %} no template, nunca CSS/JS; API também barra) .col-adm (Orçado, Custo real, Margem, Saldo a receber) e o card
               "A receber em atraso" (valores). No protótipo, o botão "Ver como Encarregado"
               simula isso; em produção o papel vem da sessão, não de um botão.
@@ -225,11 +230,11 @@
       </button>
       <button type="button" class="card-filtro text-left bg-white border border-slate-300 p-3 hover:border-navy" data-filtro="Aprovada">
         <div class="text-[11px] text-slate-500">Aprovada</div>
-        <b class="text-lg">1</b>
+        <b class="text-lg">2</b>
       </button>
       <button type="button" class="card-filtro text-left bg-white border border-slate-300 p-3 hover:border-navy" data-filtro="Em execução">
         <div class="text-[11px] text-slate-500">Em execução</div>
-        <b class="text-lg">4</b>
+        <b class="text-lg">5</b>
       </button>
       <button type="button" class="card-filtro text-left bg-white border border-slate-300 p-3 hover:border-navy" data-filtro="Serviço concluído">
         <div class="text-[11px] text-slate-500">Serviço concluído</div>
@@ -259,9 +264,20 @@
         </thead>
         <tbody>
           <!-- {% for os in lista_os %} -->
-          <tr class="cursor-pointer" data-numero="0152" data-entrada="2026-10-25" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0152 b/p dourado pesca exemplo ltda" data-atencao="2">
-            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0152</a></td>
-            <td>B/P Dourado</td>
+          <tr class="cursor-pointer" data-tipo="Construção" data-numero="0154" data-entrada="2026-10-26" data-estado="Aprovada" data-atraso="0" data-vencido="0" data-busca="0154 construção b/p estrela guia armador exemplo" data-atencao="4">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?os=0154">0154</a></td>
+            <td><span class="tag bg-teal-100 text-teal-800 border border-teal-300">Construção</span> Construção do B/P Estrela Guia</td>
+            <td>Armador Exemplo</td>
+            <td>26/10/2026</td>
+            <td><span class="tag bg-indigo-100 text-indigo-800">Aprovada</span></td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 1.380.000,00</td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 0,00</td>
+            <td class="text-right whitespace-nowrap col-adm ">—</td>
+            <td class="text-right whitespace-nowrap col-adm ">R$ 1.104.000,00</td>
+          </tr>
+          <tr class="cursor-pointer" data-tipo="Reparo" data-numero="0152" data-entrada="2026-10-25" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0152 b/p dourado pesca exemplo ltda" data-atencao="2">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?os=0152">0152</a></td>
+            <td><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span> B/P Dourado</td>
             <td>Pesca Exemplo Ltda</td>
             <td>25/10/2026</td>
             <td><span class="tag bg-blue-100 text-blue-800">Em execução</span></td>
@@ -270,9 +286,9 @@
             <td class="text-right whitespace-nowrap col-adm ">—</td>
             <td class="text-right whitespace-nowrap col-adm ">R$ 11.000,00</td>
           </tr>
-          <tr class="cursor-pointer" data-numero="0151" data-entrada="2026-10-24" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0151 b/p corvina josé exemplo" data-atencao="2">
-            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0151</a></td>
-            <td>B/P Corvina</td>
+          <tr class="cursor-pointer" data-tipo="Reparo" data-numero="0151" data-entrada="2026-10-24" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0151 b/p corvina josé exemplo" data-atencao="2">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?os=0151">0151</a></td>
+            <td><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span> B/P Corvina</td>
             <td>José Exemplo</td>
             <td>24/10/2026</td>
             <td><span class="tag bg-blue-100 text-blue-800">Em execução</span></td>
@@ -281,9 +297,9 @@
             <td class="text-right whitespace-nowrap col-adm ">—</td>
             <td class="text-right whitespace-nowrap col-adm ">R$ 15.500,00</td>
           </tr>
-          <tr class="cursor-pointer" data-numero="0150" data-entrada="2026-10-23" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0150 b/p atlântico armador exemplo" data-atencao="2">
-            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0150</a></td>
-            <td>B/P Atlântico</td>
+          <tr class="cursor-pointer" data-tipo="Reparo" data-numero="0150" data-entrada="2026-10-23" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0150 b/p atlântico armador exemplo" data-atencao="2">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?os=0150">0150</a></td>
+            <td><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span> B/P Atlântico</td>
             <td>Armador Exemplo</td>
             <td>23/10/2026</td>
             <td><span class="tag bg-blue-100 text-blue-800">Em execução</span></td>
@@ -292,9 +308,9 @@
             <td class="text-right whitespace-nowrap col-adm ">—</td>
             <td class="text-right whitespace-nowrap col-adm ">R$ 16.500,00</td>
           </tr>
-          <tr class="cursor-pointer" data-numero="0149" data-entrada="2026-10-22" data-estado="Aprovada" data-atraso="0" data-vencido="0" data-busca="0149 b/p horizonte maria exemplo" data-atencao="4">
-            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0149</a></td>
-            <td>B/P Horizonte</td>
+          <tr class="cursor-pointer" data-tipo="Reparo" data-numero="0149" data-entrada="2026-10-22" data-estado="Aprovada" data-atraso="0" data-vencido="0" data-busca="0149 b/p horizonte maria exemplo" data-atencao="4">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?os=0149">0149</a></td>
+            <td><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span> B/P Horizonte</td>
             <td>Maria Exemplo</td>
             <td>22/10/2026</td>
             <td><span class="tag bg-indigo-100 text-indigo-800">Aprovada</span></td>
@@ -303,9 +319,9 @@
             <td class="text-right whitespace-nowrap col-adm ">—</td>
             <td class="text-right whitespace-nowrap col-adm ">R$ 41.000,00</td>
           </tr>
-          <tr class="cursor-pointer" data-numero="0148" data-entrada="2026-10-21" data-estado="Orçamento enviado" data-atraso="0" data-vencido="0" data-busca="0148 b/p sereia pesca exemplo ltda" data-atencao="6">
-            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0148</a></td>
-            <td>B/P Sereia</td>
+          <tr class="cursor-pointer" data-tipo="Reparo" data-numero="0148" data-entrada="2026-10-21" data-estado="Orçamento enviado" data-atraso="0" data-vencido="0" data-busca="0148 b/p sereia pesca exemplo ltda" data-atencao="6">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?os=0148">0148</a></td>
+            <td><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span> B/P Sereia</td>
             <td>Pesca Exemplo Ltda</td>
             <td>21/10/2026</td>
             <td><span class="tag bg-amber-100 text-amber-800">Orçamento enviado</span></td>
@@ -314,9 +330,9 @@
             <td class="text-right whitespace-nowrap col-adm ">—</td>
             <td class="text-right whitespace-nowrap col-adm ">—</td>
           </tr>
-          <tr class="cursor-pointer" data-numero="0147" data-entrada="2026-10-20" data-estado="Orçamento enviado" data-atraso="0" data-vencido="0" data-busca="0147 b/p três marias joão exemplo" data-atencao="6">
-            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0147</a></td>
-            <td>B/P Três Marias</td>
+          <tr class="cursor-pointer" data-tipo="Reparo" data-numero="0147" data-entrada="2026-10-20" data-estado="Orçamento enviado" data-atraso="0" data-vencido="0" data-busca="0147 b/p três marias joão exemplo" data-atencao="6">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?os=0147">0147</a></td>
+            <td><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span> B/P Três Marias</td>
             <td>João Exemplo</td>
             <td>20/10/2026</td>
             <td><span class="tag bg-amber-100 text-amber-800">Orçamento enviado</span></td>
@@ -325,9 +341,9 @@
             <td class="text-right whitespace-nowrap col-adm ">—</td>
             <td class="text-right whitespace-nowrap col-adm ">—</td>
           </tr>
-          <tr class="cursor-pointer" data-numero="0146" data-entrada="2026-10-24" data-estado="Rascunho" data-atraso="0" data-vencido="0" data-busca="0146 b/p camarada josé exemplo" data-atencao="5">
-            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0146</a></td>
-            <td>B/P Camarada</td>
+          <tr class="cursor-pointer" data-tipo="Reparo" data-numero="0146" data-entrada="2026-10-24" data-estado="Rascunho" data-atraso="0" data-vencido="0" data-busca="0146 b/p camarada josé exemplo" data-atencao="5">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?os=0146">0146</a></td>
+            <td><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span> B/P Camarada</td>
             <td>José Exemplo</td>
             <td>24/10/2026</td>
             <td><span class="tag bg-slate-100 text-slate-700">Rascunho</span></td>
@@ -336,9 +352,20 @@
             <td class="text-right whitespace-nowrap col-adm ">—</td>
             <td class="text-right whitespace-nowrap col-adm ">—</td>
           </tr>
-          <tr class="cursor-pointer" data-numero="0144" data-entrada="2026-10-24" data-estado="Rascunho" data-atraso="0" data-vencido="0" data-busca="0144 b/p albatroz josé exemplo" data-atencao="5">
-            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0144</a></td>
-            <td>B/P Albatroz</td>
+          <tr class="cursor-pointer" data-tipo="Construção" data-numero="0145" data-entrada="2026-03-10" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0145 construção b/p mar azul ii armador exemplo" data-atencao="2">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?os=0145">0145</a></td>
+            <td><span class="tag bg-teal-100 text-teal-800 border border-teal-300">Construção</span> Construção do B/P Mar Azul II</td>
+            <td>Armador Exemplo</td>
+            <td>10/03/2026</td>
+            <td><span class="tag bg-blue-100 text-blue-800">Em execução</span></td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 1.150.000,00</td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 612.480,00</td>
+            <td class="text-right whitespace-nowrap col-adm ">—</td>
+            <td class="text-right whitespace-nowrap col-adm ">R$ 345.000,00</td>
+          </tr>
+          <tr class="cursor-pointer" data-tipo="Reparo" data-numero="0144" data-entrada="2026-10-24" data-estado="Rascunho" data-atraso="0" data-vencido="0" data-busca="0144 b/p albatroz josé exemplo" data-atencao="5">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?os=0144">0144</a></td>
+            <td><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span> B/P Albatroz</td>
             <td>José Exemplo</td>
             <td>24/10/2026</td>
             <td><span class="tag bg-slate-100 text-slate-700">Rascunho</span></td>
@@ -347,9 +374,9 @@
             <td class="text-right whitespace-nowrap col-adm ">—</td>
             <td class="text-right whitespace-nowrap col-adm ">—</td>
           </tr>
-          <tr class="cursor-pointer" data-numero="0143" data-entrada="2026-10-20" data-estado="Orçamento enviado" data-atraso="0" data-vencido="1" data-busca="0143 b/p santa clara armador exemplo" data-atencao="0">
-            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0143</a></td>
-            <td>B/P Santa Clara</td>
+          <tr class="cursor-pointer" data-tipo="Reparo" data-numero="0143" data-entrada="2026-10-20" data-estado="Orçamento enviado" data-atraso="0" data-vencido="1" data-busca="0143 b/p santa clara armador exemplo" data-atencao="0">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?os=0143">0143</a></td>
+            <td><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span> B/P Santa Clara</td>
             <td>Armador Exemplo</td>
             <td>20/10/2026</td>
             <td><span class="tag bg-amber-100 text-amber-800">Orçamento enviado</span> <span class="tag bg-red-100 text-red-700">Vencido</span></td>
@@ -358,20 +385,20 @@
             <td class="text-right whitespace-nowrap col-adm ">—</td>
             <td class="text-right whitespace-nowrap col-adm ">—</td>
           </tr>
-          <tr class="cursor-pointer" data-numero="0142" data-entrada="2026-10-02" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0142 b/p mar azul pesca exemplo ltda" data-atencao="2">
+          <tr class="cursor-pointer" data-tipo="Reparo" data-numero="0142" data-entrada="2026-10-02" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0142 b/p mar azul pesca exemplo ltda" data-atencao="2">
             <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0142</a></td>
-            <td>B/P Mar Azul</td>
+            <td><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span> B/P Mar Azul</td>
             <td>Pesca Exemplo Ltda</td>
             <td>02/10/2026</td>
             <td><span class="tag bg-blue-100 text-blue-800">Em execução</span></td>
             <td class="text-right whitespace-nowrap col-adm">R$ 48.500,00</td>
-            <td class="text-right whitespace-nowrap col-adm">R$ 21.310,40</td>
+            <td class="text-right whitespace-nowrap col-adm">R$ 14.289,00</td>
             <td class="text-right whitespace-nowrap col-adm ">—</td>
             <td class="text-right whitespace-nowrap col-adm ">R$ 28.050,00</td>
           </tr>
-          <tr class="cursor-pointer" data-numero="0141" data-entrada="2026-09-28" data-estado="Serviço concluído" data-atraso="1" data-vencido="0" data-busca="0141 b/p netuno ii joão exemplo" data-atencao="1">
-            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0141</a></td>
-            <td>B/P Netuno II</td>
+          <tr class="cursor-pointer" data-tipo="Reparo" data-numero="0141" data-entrada="2026-09-28" data-estado="Serviço concluído" data-atraso="1" data-vencido="0" data-busca="0141 b/p netuno ii joão exemplo" data-atencao="1">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?os=0141">0141</a></td>
+            <td><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span> B/P Netuno II</td>
             <td>João Exemplo</td>
             <td>28/09/2026</td>
             <td><span class="tag bg-violet-100 text-violet-800">Serviço concluído</span></td>
@@ -380,9 +407,9 @@
             <td class="text-right whitespace-nowrap col-adm text-emerald-700">R$ 16.020,00 (22%)</td>
             <td class="text-right whitespace-nowrap col-adm text-red-700 font-semibold">R$ 13.400,00</td>
           </tr>
-          <tr class="cursor-pointer" data-numero="0140" data-entrada="2026-09-15" data-estado="Fechada" data-atraso="0" data-vencido="0" data-busca="0140 b/p estrela do sul maria exemplo" data-atencao="6">
-            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0140</a></td>
-            <td>B/P Estrela do Sul</td>
+          <tr class="cursor-pointer" data-tipo="Reparo" data-numero="0140" data-entrada="2026-09-15" data-estado="Fechada" data-atraso="0" data-vencido="0" data-busca="0140 b/p estrela do sul maria exemplo" data-atencao="6">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?os=0140">0140</a></td>
+            <td><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span> B/P Estrela do Sul</td>
             <td>Maria Exemplo</td>
             <td>15/09/2026</td>
             <td><span class="tag bg-slate-700 text-white">Fechada</span></td>
@@ -391,9 +418,9 @@
             <td class="text-right whitespace-nowrap col-adm text-emerald-700">R$ 6.700,00 (34%)</td>
             <td class="text-right whitespace-nowrap col-adm ">R$ 0,00</td>
           </tr>
-          <tr class="cursor-pointer" data-numero="0139" data-entrada="2026-09-10" data-estado="Fechada" data-atraso="1" data-vencido="0" data-busca="0139 b/p gaivota pesca exemplo ltda" data-atencao="1">
-            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0139</a></td>
-            <td>B/P Gaivota</td>
+          <tr class="cursor-pointer" data-tipo="Reparo" data-numero="0139" data-entrada="2026-09-10" data-estado="Fechada" data-atraso="1" data-vencido="0" data-busca="0139 b/p gaivota pesca exemplo ltda" data-atencao="1">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?os=0139">0139</a></td>
+            <td><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span> B/P Gaivota</td>
             <td>Pesca Exemplo Ltda</td>
             <td>10/09/2026</td>
             <td><span class="tag bg-slate-700 text-white">Fechada</span> <span class="tag bg-red-100 text-red-700">Atípica</span></td>
@@ -402,9 +429,9 @@
             <td class="text-right whitespace-nowrap col-adm text-red-700">R$ −3.450,00</td>
             <td class="text-right whitespace-nowrap col-adm text-red-700 font-semibold">R$ 5.000,00</td>
           </tr>
-          <tr class="cursor-pointer" data-numero="0138" data-entrada="2026-09-01" data-estado="Cancelada" data-atraso="0" data-vencido="0" data-busca="0138 b/p tainha maria exemplo" data-atencao="6">
-            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0138</a></td>
-            <td>B/P Tainha</td>
+          <tr class="cursor-pointer" data-tipo="Reparo" data-numero="0138" data-entrada="2026-09-01" data-estado="Cancelada" data-atraso="0" data-vencido="0" data-busca="0138 b/p tainha maria exemplo" data-atencao="6">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?os=0138">0138</a></td>
+            <td><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span> B/P Tainha</td>
             <td>Maria Exemplo</td>
             <td>01/09/2026</td>
             <td><span class="tag bg-red-600 text-white">Cancelada</span></td>
@@ -422,9 +449,26 @@
 
     <!-- Cards (celular / tablet estreito) -->
     <div id="cards-os" class="md:hidden space-y-2">
-      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0152" data-entrada="2026-10-25" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0152 b/p dourado pesca exemplo ltda" data-atencao="2">
+      <a href="os_detalhe_v2.html?os=0154" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-tipo="Construção" data-numero="0154" data-entrada="2026-10-26" data-estado="Aprovada" data-atraso="0" data-vencido="0" data-busca="0154 construção b/p estrela guia armador exemplo" data-atencao="4">
         <div class="flex items-start justify-between gap-2">
           <div>
+            <div class="mb-0.5"><span class="tag bg-teal-100 text-teal-800 border border-teal-300">Construção</span></div>
+            <div class="font-semibold">OS 0154 · Construção do B/P Estrela Guia</div>
+            <div class="text-[12px] text-slate-600">Armador Exemplo · entrada 26/10/2026</div>
+          </div>
+          <div class="text-right"><span class="tag bg-indigo-100 text-indigo-800">Aprovada</span></div>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[12px] col-adm mt-2">
+          <div><dt class="text-slate-500">Orçado</dt><dd class="font-medium">R$ 1.380.000,00</dd></div>
+          <div><dt class="text-slate-500">Custo real</dt><dd class="font-medium">R$ 0,00</dd></div>
+          <div><dt class="text-slate-500">Margem de contribuição</dt><dd class="font-medium ">—</dd></div>
+          <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium ">R$ 1.104.000,00</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html?os=0152" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-tipo="Reparo" data-numero="0152" data-entrada="2026-10-25" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0152 b/p dourado pesca exemplo ltda" data-atencao="2">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="mb-0.5"><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span></div>
             <div class="font-semibold">OS 0152 · B/P Dourado</div>
             <div class="text-[12px] text-slate-600">Pesca Exemplo Ltda · entrada 25/10/2026</div>
           </div>
@@ -437,9 +481,10 @@
           <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium ">R$ 11.000,00</dd></div>
         </dl>
       </a>
-      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0151" data-entrada="2026-10-24" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0151 b/p corvina josé exemplo" data-atencao="2">
+      <a href="os_detalhe_v2.html?os=0151" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-tipo="Reparo" data-numero="0151" data-entrada="2026-10-24" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0151 b/p corvina josé exemplo" data-atencao="2">
         <div class="flex items-start justify-between gap-2">
           <div>
+            <div class="mb-0.5"><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span></div>
             <div class="font-semibold">OS 0151 · B/P Corvina</div>
             <div class="text-[12px] text-slate-600">José Exemplo · entrada 24/10/2026</div>
           </div>
@@ -452,9 +497,10 @@
           <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium ">R$ 15.500,00</dd></div>
         </dl>
       </a>
-      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0150" data-entrada="2026-10-23" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0150 b/p atlântico armador exemplo" data-atencao="2">
+      <a href="os_detalhe_v2.html?os=0150" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-tipo="Reparo" data-numero="0150" data-entrada="2026-10-23" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0150 b/p atlântico armador exemplo" data-atencao="2">
         <div class="flex items-start justify-between gap-2">
           <div>
+            <div class="mb-0.5"><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span></div>
             <div class="font-semibold">OS 0150 · B/P Atlântico</div>
             <div class="text-[12px] text-slate-600">Armador Exemplo · entrada 23/10/2026</div>
           </div>
@@ -467,9 +513,10 @@
           <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium ">R$ 16.500,00</dd></div>
         </dl>
       </a>
-      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0149" data-entrada="2026-10-22" data-estado="Aprovada" data-atraso="0" data-vencido="0" data-busca="0149 b/p horizonte maria exemplo" data-atencao="4">
+      <a href="os_detalhe_v2.html?os=0149" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-tipo="Reparo" data-numero="0149" data-entrada="2026-10-22" data-estado="Aprovada" data-atraso="0" data-vencido="0" data-busca="0149 b/p horizonte maria exemplo" data-atencao="4">
         <div class="flex items-start justify-between gap-2">
           <div>
+            <div class="mb-0.5"><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span></div>
             <div class="font-semibold">OS 0149 · B/P Horizonte</div>
             <div class="text-[12px] text-slate-600">Maria Exemplo · entrada 22/10/2026</div>
           </div>
@@ -482,9 +529,10 @@
           <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium ">R$ 41.000,00</dd></div>
         </dl>
       </a>
-      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0148" data-entrada="2026-10-21" data-estado="Orçamento enviado" data-atraso="0" data-vencido="0" data-busca="0148 b/p sereia pesca exemplo ltda" data-atencao="6">
+      <a href="os_detalhe_v2.html?os=0148" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-tipo="Reparo" data-numero="0148" data-entrada="2026-10-21" data-estado="Orçamento enviado" data-atraso="0" data-vencido="0" data-busca="0148 b/p sereia pesca exemplo ltda" data-atencao="6">
         <div class="flex items-start justify-between gap-2">
           <div>
+            <div class="mb-0.5"><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span></div>
             <div class="font-semibold">OS 0148 · B/P Sereia</div>
             <div class="text-[12px] text-slate-600">Pesca Exemplo Ltda · entrada 21/10/2026</div>
           </div>
@@ -497,9 +545,10 @@
           <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium ">—</dd></div>
         </dl>
       </a>
-      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0147" data-entrada="2026-10-20" data-estado="Orçamento enviado" data-atraso="0" data-vencido="0" data-busca="0147 b/p três marias joão exemplo" data-atencao="6">
+      <a href="os_detalhe_v2.html?os=0147" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-tipo="Reparo" data-numero="0147" data-entrada="2026-10-20" data-estado="Orçamento enviado" data-atraso="0" data-vencido="0" data-busca="0147 b/p três marias joão exemplo" data-atencao="6">
         <div class="flex items-start justify-between gap-2">
           <div>
+            <div class="mb-0.5"><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span></div>
             <div class="font-semibold">OS 0147 · B/P Três Marias</div>
             <div class="text-[12px] text-slate-600">João Exemplo · entrada 20/10/2026</div>
           </div>
@@ -512,9 +561,10 @@
           <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium ">—</dd></div>
         </dl>
       </a>
-      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0146" data-entrada="2026-10-24" data-estado="Rascunho" data-atraso="0" data-vencido="0" data-busca="0146 b/p camarada josé exemplo" data-atencao="5">
+      <a href="os_detalhe_v2.html?os=0146" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-tipo="Reparo" data-numero="0146" data-entrada="2026-10-24" data-estado="Rascunho" data-atraso="0" data-vencido="0" data-busca="0146 b/p camarada josé exemplo" data-atencao="5">
         <div class="flex items-start justify-between gap-2">
           <div>
+            <div class="mb-0.5"><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span></div>
             <div class="font-semibold">OS 0146 · B/P Camarada</div>
             <div class="text-[12px] text-slate-600">José Exemplo · entrada 24/10/2026</div>
           </div>
@@ -527,9 +577,26 @@
           <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium ">—</dd></div>
         </dl>
       </a>
-      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0144" data-entrada="2026-10-24" data-estado="Rascunho" data-atraso="0" data-vencido="0" data-busca="0144 b/p albatroz josé exemplo" data-atencao="5">
+      <a href="os_detalhe_v2.html?os=0145" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-tipo="Construção" data-numero="0145" data-entrada="2026-03-10" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0145 construção b/p mar azul ii armador exemplo" data-atencao="2">
         <div class="flex items-start justify-between gap-2">
           <div>
+            <div class="mb-0.5"><span class="tag bg-teal-100 text-teal-800 border border-teal-300">Construção</span></div>
+            <div class="font-semibold">OS 0145 · Construção do B/P Mar Azul II</div>
+            <div class="text-[12px] text-slate-600">Armador Exemplo · entrada 10/03/2026</div>
+          </div>
+          <div class="text-right"><span class="tag bg-blue-100 text-blue-800">Em execução</span></div>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[12px] col-adm mt-2">
+          <div><dt class="text-slate-500">Orçado</dt><dd class="font-medium">R$ 1.150.000,00</dd></div>
+          <div><dt class="text-slate-500">Custo real</dt><dd class="font-medium">R$ 612.480,00</dd></div>
+          <div><dt class="text-slate-500">Margem de contribuição</dt><dd class="font-medium ">—</dd></div>
+          <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium ">R$ 345.000,00</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html?os=0144" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-tipo="Reparo" data-numero="0144" data-entrada="2026-10-24" data-estado="Rascunho" data-atraso="0" data-vencido="0" data-busca="0144 b/p albatroz josé exemplo" data-atencao="5">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="mb-0.5"><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span></div>
             <div class="font-semibold">OS 0144 · B/P Albatroz</div>
             <div class="text-[12px] text-slate-600">José Exemplo · entrada 24/10/2026</div>
           </div>
@@ -542,9 +609,10 @@
           <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium ">—</dd></div>
         </dl>
       </a>
-      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0143" data-entrada="2026-10-20" data-estado="Orçamento enviado" data-atraso="0" data-vencido="1" data-busca="0143 b/p santa clara armador exemplo" data-atencao="0">
+      <a href="os_detalhe_v2.html?os=0143" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-tipo="Reparo" data-numero="0143" data-entrada="2026-10-20" data-estado="Orçamento enviado" data-atraso="0" data-vencido="1" data-busca="0143 b/p santa clara armador exemplo" data-atencao="0">
         <div class="flex items-start justify-between gap-2">
           <div>
+            <div class="mb-0.5"><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span></div>
             <div class="font-semibold">OS 0143 · B/P Santa Clara</div>
             <div class="text-[12px] text-slate-600">Armador Exemplo · entrada 20/10/2026</div>
           </div>
@@ -557,9 +625,10 @@
           <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium ">—</dd></div>
         </dl>
       </a>
-      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0142" data-entrada="2026-10-02" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0142 b/p mar azul pesca exemplo ltda" data-atencao="2">
+      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-tipo="Reparo" data-numero="0142" data-entrada="2026-10-02" data-estado="Em execução" data-atraso="0" data-vencido="0" data-busca="0142 b/p mar azul pesca exemplo ltda" data-atencao="2">
         <div class="flex items-start justify-between gap-2">
           <div>
+            <div class="mb-0.5"><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span></div>
             <div class="font-semibold">OS 0142 · B/P Mar Azul</div>
             <div class="text-[12px] text-slate-600">Pesca Exemplo Ltda · entrada 02/10/2026</div>
           </div>
@@ -567,14 +636,15 @@
         </div>
         <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[12px] col-adm mt-2">
           <div><dt class="text-slate-500">Orçado</dt><dd class="font-medium">R$ 48.500,00</dd></div>
-          <div><dt class="text-slate-500">Custo real</dt><dd class="font-medium">R$ 21.310,40</dd></div>
+          <div><dt class="text-slate-500">Custo real</dt><dd class="font-medium">R$ 14.289,00</dd></div>
           <div><dt class="text-slate-500">Margem de contribuição</dt><dd class="font-medium ">—</dd></div>
           <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium ">R$ 28.050,00</dd></div>
         </dl>
       </a>
-      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0141" data-entrada="2026-09-28" data-estado="Serviço concluído" data-atraso="1" data-vencido="0" data-busca="0141 b/p netuno ii joão exemplo" data-atencao="1">
+      <a href="os_detalhe_v2.html?os=0141" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-tipo="Reparo" data-numero="0141" data-entrada="2026-09-28" data-estado="Serviço concluído" data-atraso="1" data-vencido="0" data-busca="0141 b/p netuno ii joão exemplo" data-atencao="1">
         <div class="flex items-start justify-between gap-2">
           <div>
+            <div class="mb-0.5"><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span></div>
             <div class="font-semibold">OS 0141 · B/P Netuno II</div>
             <div class="text-[12px] text-slate-600">João Exemplo · entrada 28/09/2026</div>
           </div>
@@ -587,9 +657,10 @@
           <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium text-red-700 font-semibold">R$ 13.400,00</dd></div>
         </dl>
       </a>
-      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0140" data-entrada="2026-09-15" data-estado="Fechada" data-atraso="0" data-vencido="0" data-busca="0140 b/p estrela do sul maria exemplo" data-atencao="6">
+      <a href="os_detalhe_v2.html?os=0140" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-tipo="Reparo" data-numero="0140" data-entrada="2026-09-15" data-estado="Fechada" data-atraso="0" data-vencido="0" data-busca="0140 b/p estrela do sul maria exemplo" data-atencao="6">
         <div class="flex items-start justify-between gap-2">
           <div>
+            <div class="mb-0.5"><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span></div>
             <div class="font-semibold">OS 0140 · B/P Estrela do Sul</div>
             <div class="text-[12px] text-slate-600">Maria Exemplo · entrada 15/09/2026</div>
           </div>
@@ -602,9 +673,10 @@
           <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium ">R$ 0,00</dd></div>
         </dl>
       </a>
-      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0139" data-entrada="2026-09-10" data-estado="Fechada" data-atraso="1" data-vencido="0" data-busca="0139 b/p gaivota pesca exemplo ltda" data-atencao="1">
+      <a href="os_detalhe_v2.html?os=0139" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-tipo="Reparo" data-numero="0139" data-entrada="2026-09-10" data-estado="Fechada" data-atraso="1" data-vencido="0" data-busca="0139 b/p gaivota pesca exemplo ltda" data-atencao="1">
         <div class="flex items-start justify-between gap-2">
           <div>
+            <div class="mb-0.5"><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span></div>
             <div class="font-semibold">OS 0139 · B/P Gaivota</div>
             <div class="text-[12px] text-slate-600">Pesca Exemplo Ltda · entrada 10/09/2026</div>
           </div>
@@ -617,9 +689,10 @@
           <div><dt class="text-slate-500">Saldo a receber</dt><dd class="font-medium text-red-700 font-semibold">R$ 5.000,00</dd></div>
         </dl>
       </a>
-      <a href="os_detalhe_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-numero="0138" data-entrada="2026-09-01" data-estado="Cancelada" data-atraso="0" data-vencido="0" data-busca="0138 b/p tainha maria exemplo" data-atencao="6">
+      <a href="os_detalhe_v2.html?os=0138" class="block bg-white border border-slate-300 p-3 hover:border-navy os-card" data-tipo="Reparo" data-numero="0138" data-entrada="2026-09-01" data-estado="Cancelada" data-atraso="0" data-vencido="0" data-busca="0138 b/p tainha maria exemplo" data-atencao="6">
         <div class="flex items-start justify-between gap-2">
           <div>
+            <div class="mb-0.5"><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span></div>
             <div class="font-semibold">OS 0138 · B/P Tainha</div>
             <div class="text-[12px] text-slate-600">Maria Exemplo · entrada 01/09/2026</div>
           </div>
@@ -633,13 +706,69 @@
         </dl>
       </a>
     </div>
-    <p id="contador" class="text-[12px] text-slate-500">14 OS · mais recentes primeiro.</p>
+    <p id="contador" class="text-[12px] text-slate-500">16 OS · mais recentes primeiro.</p>
 
   </div>
 <div class="barra-acao-mobile">
-  <a href="#" onclick="alert('Tela em construção');return false;" class="btn btn-primario">Nova OS</a>
+  <button type="button" class="btn btn-primario btn-nova-os">Nova OS</button>
 </div>
 </main>
+
+<!--  Nova OS: primeiro o tipo (Reparo ou Construção), depois o mínimo para abrir como Rascunho.
+      Em Jinja: <form method="post" action="/os/nova"> + <input type="hidden" name="csrf_token" value="{{ csrf_token }}">  -->
+<dialog id="dlg-nova-os" class="dlg max-w-lg w-[calc(100%-2rem)] p-0 rounded-sm border border-slate-300 shadow-lg">
+  <form method="dialog" class="bg-white" id="form-nova-os">
+    <div class="px-4 py-3 border-b border-slate-200 font-semibold">Nova OS</div>
+    <div class="dlg-body px-4 py-3 space-y-3 text-[13px]">
+      <fieldset>
+        <legend class="lbl">Que tipo de obra é?</legend>
+        <div class="grid grid-cols-2 gap-2 mt-1">
+          <label class="tipo-op border-2 border-navy bg-navy-pale rounded-sm p-3 cursor-pointer min-h-[44px]">
+            <input type="radio" name="tipo" value="Reparo" class="sr-only" checked>
+            <span class="block font-semibold">Reparo</span>
+            <span class="block text-[12px] text-slate-600">Barco que já existe entra para conserto ou manutenção.</span>
+          </label>
+          <label class="tipo-op border-2 border-slate-300 rounded-sm p-3 cursor-pointer min-h-[44px]">
+            <input type="radio" name="tipo" value="Construção" class="sr-only">
+            <span class="block font-semibold">Construção</span>
+            <span class="block text-[12px] text-slate-600">Barco novo, construído do zero no estaleiro.</span>
+          </label>
+        </div>
+      </fieldset>
+      <label class="block">
+        <span class="lbl">Cliente (armador)</span>
+        <select class="inp w-full" name="cliente_id">
+          <option>Pesca Exemplo Ltda</option><option>Armador Exemplo</option><option>José Exemplo</option><option>Maria Exemplo</option><option>João Exemplo</option>
+        </select>
+      </label>
+      <label class="block campo-reparo">
+        <span class="lbl">Embarcação</span>
+        <select class="inp w-full" name="embarcacao_id">
+          <option>B/P Mar Azul</option><option>B/P Netuno II</option><option>B/P Dourado</option><option>B/P Corvina</option>
+        </select>
+      </label>
+      <label class="block campo-construcao hidden">
+        <span class="lbl">Nome do barco novo (pode ser provisório)</span>
+        <input class="inp w-full" name="nome_barco" placeholder="Ex.: B/P Estrela Guia">
+        <span class="block text-[12px] text-slate-500 mt-1">O barco é cadastrado junto com a OS. O título fica “Construção do &lt;nome&gt;”.</span>
+      </label>
+      <label class="block">
+        <span class="lbl campo-reparo">Problema relatado</span>
+        <span class="lbl campo-construcao hidden">Resumo da obra</span>
+        <textarea class="inp w-full" rows="2" name="descricao" placeholder="Ex.: infiltração no casco e troca do eixo"></textarea>
+      </label>
+      <label class="block">
+        <span class="lbl">Entrada no estaleiro</span>
+        <input class="inp w-full" type="date" name="data_entrada" value="2026-10-26">
+      </label>
+      <p class="text-[12px] text-slate-500">A OS abre como <strong>Rascunho</strong>. Os serviços (por equipe) e o orçamento entram depois, no detalhe da OS.</p>
+    </div>
+    <div class="dlg-acoes px-4 py-3 border-t border-slate-200 flex justify-end gap-2">
+      <button type="submit" value="cancel" class="btn">Voltar</button>
+      <button type="submit" value="ok" class="btn btn-primario" id="btn-criar-os">Abrir OS de reparo</button>
+    </div>
+  </form>
+</dialog>
 
 <script>
   (function () {
@@ -665,6 +794,7 @@
     if (overlay) overlay.addEventListener("click", fecharMenu);
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharMenu(); });
 
+    let tipoSel = "todas";
     const busca = document.getElementById("busca");
     const filtro = document.getElementById("filtro-estado");
     const ordem = document.getElementById("ordem");
@@ -681,7 +811,8 @@
       let okSit = sit === "todas" || el.dataset.estado === sit;
       if (sit === "A receber em atraso") okSit = el.dataset.atraso === "1";
       const okBusca = !q || (el.dataset.busca || "").includes(q);
-      return okSit && okBusca;
+      const okTipo = tipoSel === "todas" || el.dataset.tipo === tipoSel;
+      return okSit && okBusca && okTipo;
     }
     function chave(el, modo) {
       if (modo === "entrada") return el.dataset.entrada;
@@ -747,10 +878,47 @@
     }
     btnAdm.addEventListener("click", () => setPapel("adm"));
     btnEnc.addEventListener("click", () => setPapel("enc"));
+
+    document.querySelectorAll(".seg-tipo").forEach((b) => {
+      b.addEventListener("click", () => {
+        tipoSel = b.dataset.tipo;
+        document.querySelectorAll(".seg-tipo").forEach((x) => {
+          const on = x === b;
+          x.setAttribute("aria-pressed", on ? "true" : "false");
+          x.classList.toggle("bg-navy", on); x.classList.toggle("text-white", on); x.classList.toggle("font-semibold", on);
+          x.classList.toggle("bg-white", !on);
+        });
+        aplicar();
+      });
+    });
+    const dlgNova = document.getElementById("dlg-nova-os");
+    document.querySelectorAll(".btn-nova-os").forEach((b) => b.addEventListener("click", () => dlgNova.showModal()));
+    function atualizaTipoNova() {
+      const tipo = dlgNova.querySelector("input[name=tipo]:checked").value;
+      dlgNova.querySelectorAll(".tipo-op").forEach((l) => {
+        const on = l.querySelector("input").checked;
+        l.classList.toggle("border-navy", on); l.classList.toggle("bg-navy-pale", on); l.classList.toggle("border-slate-300", !on);
+      });
+      dlgNova.querySelectorAll(".campo-reparo").forEach((e) => e.classList.toggle("hidden", tipo !== "Reparo"));
+      dlgNova.querySelectorAll(".campo-construcao").forEach((e) => e.classList.toggle("hidden", tipo !== "Construção"));
+      document.getElementById("btn-criar-os").textContent = tipo === "Reparo" ? "Abrir OS de reparo" : "Abrir OS de construção";
+    }
+    dlgNova.querySelectorAll("input[name=tipo]").forEach((r) => r.addEventListener("change", atualizaTipoNova));
+    dlgNova.addEventListener("close", () => {
+      if (dlgNova.returnValue === "ok") alert("Protótipo: a OS seria aberta como Rascunho e você iria para o detalhe dela.");
+    });
+    if (new URLSearchParams(location.search).get("nova")) dlgNova.showModal();
     setPapel("adm");
     aplicar();
 
   })();
+</script>
+<script>
+  /* Protótipo: resultado plausível para ações sem tela própria. */
+  window.toast = window.toast || function (msg) { const d = document.createElement("div"); d.setAttribute("role", "status"); d.textContent = msg;
+    d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:60;background:#065f46;color:#fff;padding:10px 16px;border-radius:4px;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.25);max-width:calc(100% - 24px)";
+    document.body.appendChild(d); setTimeout(() => d.remove(), 3200); };
+  document.querySelectorAll("[data-toast]").forEach((el) => el.addEventListener("click", (e) => { e.preventDefault(); toast(el.dataset.toast); }));
 </script>
 </body>
 </html>

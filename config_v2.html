@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Configurações</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: "#24476b", dark: "#1b3654", mid: "#2f5a85", pale: "#e8eef5" },
+            accent: "#f2b134"
+          },
+          fontFamily: {
+            sans: ["Segoe UI", "system-ui", "Tahoma", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+    <style>
+    .btn { border: 1px solid #94a3b8; background: linear-gradient(#fff,#e6ecf2); padding: 6px 12px; border-radius: 3px; font-size: 13px; line-height: 1.2; }
+    .btn:hover { background: linear-gradient(#fff,#d9e1ea); }
+    .btn-primario { background: #24476b; color: #fff; border-color: #1b3654; font-weight: 600; }
+    .btn-primario:hover { background: #1b3654; }
+    .btn-perigo { background: #fff; color: #b91c1c; border-color: #fca5a5; }
+    .btn-perigo:hover { background: #fef2f2; }
+    .btn:disabled, .btn-primario:disabled { opacity: .4; cursor: not-allowed; }
+    .inp { border: 1px solid #9fb1c5; padding: 5px 8px; background: #fff; border-radius: 2px; font-size: 13px; }
+    .lbl { font-size: 11px; color: #475569; display: block; margin-bottom: 2px; }
+    .tag { padding: 1px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; white-space: nowrap; }
+    table.dados { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.dados th { background: #e8eef5; text-align: left; font-weight: 600; padding: 6px 8px; border: 1px solid #c7d2df; }
+    table.dados td { padding: 6px 8px; border: 1px solid #dde3ea; background: #fff; }
+    table.dados tbody tr:hover td { background: #fff8e1; }
+    table.dados tfoot td { background: #e8eef5; font-weight: 600; }
+    .tab-btn[aria-selected="true"] {
+      border-bottom-color: #24476b;
+      color: #1b3654;
+      font-weight: 600;
+      background: #f8fafc;
+    }
+    details.cat-custo > summary::-webkit-details-marker { display: none; }
+    details.cat-custo[open] .seta { transform: rotate(90deg); display: inline-block; }
+    details.cat-custo[open] { border-color: #24476b; }
+    dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+    dialog { border: 1px solid #cbd5e1; box-shadow: 0 10px 25px rgba(15,23,42,.2); }
+    
+    main, #app { min-width: 0; }
+    main > div, main > header { min-width: 0; max-width: 100%; }
+    .overflow-x-auto { min-width: 0; width: 100%; max-width: 100%; }
+    section, article, label, .item-despesa { min-width: 0; }
+    table.dados tr.selecionada td { background: #fde68a !important; }
+    
+    html { -webkit-text-size-adjust: 100%; }
+    #btn-abre-menu, #btn-fecha-menu {
+      min-height: 44px; min-width: 44px;
+      align-items: center; justify-content: center;
+    }
+    .so-desktop { }
+    .so-mobile { }
+    .card-filtro { min-height: 44px; }
+    .os-card, .titulo-card, .despesa-card { min-height: 44px; }
+    @media (max-width: 767px) {
+      .btn, .btn-primario, .btn-perigo, a.btn, a.btn-primario {
+        min-height: 44px; min-width: 44px; padding: 10px 14px; font-size: 14px;
+        align-items: center; justify-content: center;
+      }
+      .so-desktop { display: none !important; }
+      table.dados.resp { min-width: 0 !important; width: 100% !important; }
+      .inp { min-height: 44px; padding: 8px 10px; font-size: 16px; width: 100%; }
+      textarea.inp { min-height: 88px; font-size: 16px; }
+      .tab-btn {
+        min-height: 44px; padding-left: 16px; padding-right: 16px;
+        display: inline-flex; align-items: center; white-space: nowrap;
+      }
+      dialog.dlg {
+        width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+        margin: 0; border: none; border-radius: 0;
+      }
+      dialog.dlg form { min-height: 100%; display: flex; flex-direction: column; }
+      dialog.dlg .dlg-body { flex: 1; overflow-y: auto; }
+      dialog.dlg .dlg-acoes {
+        position: sticky; bottom: 0; background: #fff;
+        display: flex; gap: 8px;
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+      }
+      dialog.dlg .dlg-acoes .btn, dialog.dlg .dlg-acoes button {
+        flex: 1; justify-content: center;
+      }
+      .barra-acao-mobile {
+        display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+        background: #fff; border-top: 1px solid #cbd5e1;
+        padding: 8px 12px; padding-bottom: max(8px, env(safe-area-inset-bottom));
+        gap: 8px;
+      }
+      .barra-acao-mobile .btn,
+      .barra-acao-mobile .btn-primario,
+      .barra-acao-mobile a { flex: 1; }
+      body.menu-aberto { overflow: hidden; }
+      aside a {
+        min-height: 44px; display: flex; align-items: center;
+      }
+      table.dados.resp thead { display: none; }
+      table.dados.resp, table.dados.resp tbody, table.dados.resp tfoot { display: block; width: 100%; }
+      table.dados.resp tr {
+        display: block; border: 1px solid #c7d2df; margin: 0 0 8px 0; background: #fff;
+      }
+      table.dados.resp td, table.dados.resp tfoot td {
+        display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        border: none; border-bottom: 1px solid #e2e8f0; padding: 10px 12px;
+        min-height: 44px; text-align: left !important; background: inherit;
+      }
+      table.dados.resp td:last-child, table.dados.resp tfoot td:last-child { border-bottom: none; }
+      table.dados.resp td::before, table.dados.resp tfoot td::before {
+        content: attr(data-label); font-size: 11px; color: #475569; font-weight: 600;
+        flex: 0 0 42%; max-width: 42%;
+      }
+      table.dados.resp td[data-label=""]::before,
+      table.dados.resp td:not([data-label])::before { content: none; flex: 0; max-width: none; }
+      table.dados.resp tfoot td { background: #e8eef5; font-weight: 600; }
+      table.dados.resp tfoot tr { margin-bottom: 0; }
+    }
+    @media (min-width: 768px) {
+      .barra-acao-mobile, .so-mobile, #btn-abre-menu { display: none !important; }
+      aside a { min-height: 0; display: block; }
+    }
+    @media print {
+      aside, .no-print, .barra-acao-mobile { display: none !important; }
+      main { overflow: visible !important; }
+    }
+  
+    .chip { border: 1px solid #94a3b8; background: #fff; border-radius: 9999px; padding: 6px 14px; font-size: 13px; min-height: 40px; white-space: nowrap; }
+    .chip[aria-pressed="true"] { background: #24476b; color: #fff; border-color: #1b3654; font-weight: 600; }
+    .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 84px; z-index: 50; background: #065f46; color: #fff; padding: 10px 16px; border-radius: 4px; font-size: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.25); max-width: calc(100% - 24px); }
+    @media (min-width: 768px) { .toast { bottom: 24px; } }
+    input[type=file].foto { font-size: 13px; max-width: 100%; }
+  </style>
+</head>
+<body class="h-screen flex bg-slate-200 text-slate-800 text-[14px] font-sans antialiased">
+<aside id="sidebar" class="hidden md:flex w-64 md:w-56 shrink-0 bg-navy text-slate-100 text-[13px] flex-col fixed inset-y-0 left-0 z-30 md:static md:z-auto overflow-y-auto">
+  <div class="px-3 py-2.5 bg-navy-dark flex items-start justify-between gap-2">
+    <div class="min-w-0">
+      <div class="font-semibold leading-tight"><!-- {{ estaleiro.nome }} -->Estaleiro Exemplo Ltda</div>
+      <div class="text-[11px] font-normal text-slate-300 mt-0.5">
+        <!-- {{ usuario.nome }} ({{ usuario.papel_rotulo }}) -->Ana (Adm)
+      </div>
+    </div>
+    <button type="button" id="btn-fecha-menu" class="md:hidden text-white text-lg leading-none px-1" aria-label="Fechar menu">×</button>
+  </div>
+  <a href="inicio_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Início</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Operação</div>
+  <a href="os_lista_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Ordens de serviço</a>
+  <a href="horas_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Apontamento</a>
+  <a href="barcos_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Barcos (fichas e fotos)</a>
+  <a href="clientes_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Clientes</a>
+  <!-- ENC/APONTADOR: o bloco Financeiro, o Painel do dono e Configurações NÃO são gerados ({% if usuario.perfil in ['dono','admin'] %} no template, nunca CSS/JS; API também barra). -->
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Financeiro</div>
+  <a href="despesas_lista_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a pagar</a>
+  <a href="receber_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a receber</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Dono</div>
+  <a href="produtividade_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Produtividade das equipes</a>
+  <a href="equipes_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Equipes e funcionários</a>
+  <a href="config_v2.html" class="block px-3 py-1.5 bg-accent text-slate-900 font-semibold" aria-current="page">Configurações</a>
+  <a href="login.html" class="block px-3 py-1.5 mt-auto border-t border-white/10 hover:bg-navy-mid">Sair</a>
+</aside>
+<div id="sidebar-overlay" class="hidden fixed inset-0 bg-slate-900/40 z-20 md:hidden"></div>
+<main id="app" class="flex-1 flex flex-col min-w-0 overflow-y-auto pb-[4.5rem] md:pb-0">
+  <header class="bg-white border-b border-slate-300 px-3 sm:px-4 py-2.5 flex flex-wrap items-center gap-2 no-print">
+    <button type="button" id="btn-abre-menu" class="so-mobile md:hidden shrink-0 border border-slate-400 rounded text-[15px] px-2" aria-label="Abrir menu">☰ Menu</button>
+    <div class="min-w-0 flex-1"><h1 class="text-base sm:text-lg font-semibold leading-tight">Configurações</h1><p class="text-[12px] text-slate-500">Usuários e perfis · estaleiro · armazenamento e backup</p></div>
+  </header>
+  <div class="p-3 sm:p-4 space-y-3">
+
+    <!-- TEMPLATE config.html — SÓ DONO/ADMIN (não gerar para os outros perfis; API também barra). Toda troca de perfil fica registrada (quem, quando). -->
+    <section class="bg-white border border-slate-300">
+      <div class="px-3 py-2 border-b border-slate-200 bg-slate-50 flex flex-wrap justify-between items-center gap-2"><h2 class="font-semibold">Usuários</h2><button type="button" id="btn-convidar" class="btn btn-primario">+ Convidar usuário</button></div>
+      <div class="overflow-x-auto"><table class="dados resp md:min-w-[700px]"><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Último acesso</th></tr></thead><tbody id="tb-usu"><tr><td data-label="Nome" class="font-medium">Carlos Exemplo</td><td data-label="E-mail">carlos@estaleiroexemplo.com.br</td><td data-label="Perfil"><select class="inp perfil" aria-label="Perfil de Carlos Exemplo"><option selected>Dono/Admin</option><option>Escritório</option><option>Apontador</option><option>Encarregado</option></select></td><td data-label="Último acesso">hoje 07:58</td></tr><tr><td data-label="Nome" class="font-medium">Ana Exemplo</td><td data-label="E-mail">ana@estaleiroexemplo.com.br</td><td data-label="Perfil"><select class="inp perfil" aria-label="Perfil de Ana Exemplo"><option>Dono/Admin</option><option selected>Escritório</option><option>Apontador</option><option>Encarregado</option></select></td><td data-label="Último acesso">hoje 08:40</td></tr><tr><td data-label="Nome" class="font-medium">Yan (Apontador)</td><td data-label="E-mail">yan@estaleiroexemplo.com.br</td><td data-label="Perfil"><select class="inp perfil" aria-label="Perfil de Yan (Apontador)"><option>Dono/Admin</option><option>Escritório</option><option selected>Apontador</option><option>Encarregado</option></select></td><td data-label="Último acesso">hoje 08:12</td></tr><tr><td data-label="Nome" class="font-medium">Rui Exemplo</td><td data-label="E-mail">rui@estaleiroexemplo.com.br</td><td data-label="Perfil"><select class="inp perfil" aria-label="Perfil de Rui Exemplo"><option>Dono/Admin</option><option>Escritório</option><option>Apontador</option><option selected>Encarregado</option></select></td><td data-label="Último acesso">ontem 17:05</td></tr></tbody></table></div>
+    </section>
+    <section class="bg-white border border-slate-300">
+      <div class="px-3 py-2 border-b border-slate-200 bg-slate-50"><h2 class="font-semibold">O que cada perfil vê e faz</h2><p class="text-[12px] text-slate-600">O que não é permitido nem aparece na tela; o servidor também recusa.</p></div>
+      <div class="overflow-x-auto"><table class="dados resp md:min-w-[760px]"><thead><tr><th>Função</th><th class="text-center">Dono/Admin</th><th class="text-center">Escritório</th><th class="text-center">Apontador</th><th class="text-center">Encarregado</th></tr></thead><tbody><tr><td data-label="" class="font-medium">Ordens de serviço (ver e abrir)</td><td class="text-center" data-label="Dono/Admin">✅</td><td class="text-center" data-label="Escritório">✅</td><td class="text-center" data-label="Apontador"><span class="text-[12px]">ver</span></td><td class="text-center" data-label="Encarregado"><span class="text-[12px]">ver</span></td></tr><tr><td data-label="" class="font-medium">Valores em R$ (custo, margem, preço)</td><td class="text-center" data-label="Dono/Admin">✅</td><td class="text-center" data-label="Escritório">✅</td><td class="text-center text-slate-400" data-label="Apontador">—</td><td class="text-center text-slate-400" data-label="Encarregado">—</td></tr><tr><td data-label="" class="font-medium">Lançar despesa / contas a pagar</td><td class="text-center" data-label="Dono/Admin">✅</td><td class="text-center" data-label="Escritório">✅</td><td class="text-center text-slate-400" data-label="Apontador">—</td><td class="text-center text-slate-400" data-label="Encarregado">—</td></tr><tr><td data-label="" class="font-medium">Contas a receber e baixa</td><td class="text-center" data-label="Dono/Admin">✅</td><td class="text-center" data-label="Escritório">✅</td><td class="text-center text-slate-400" data-label="Apontador">—</td><td class="text-center text-slate-400" data-label="Encarregado">—</td></tr><tr><td data-label="" class="font-medium">Estorno de recebimento</td><td class="text-center" data-label="Dono/Admin">✅</td><td class="text-center text-slate-400" data-label="Escritório">—</td><td class="text-center text-slate-400" data-label="Apontador">—</td><td class="text-center text-slate-400" data-label="Encarregado">—</td></tr><tr><td data-label="" class="font-medium">Apontamento em lote</td><td class="text-center" data-label="Dono/Admin">✅</td><td class="text-center text-slate-400" data-label="Escritório">—</td><td class="text-center" data-label="Apontador">✅</td><td class="text-center" data-label="Encarregado">✅</td></tr><tr><td data-label="" class="font-medium">Editar apontamento de outro dia</td><td class="text-center" data-label="Dono/Admin">✅</td><td class="text-center text-slate-400" data-label="Escritório">—</td><td class="text-center" data-label="Apontador"><span class="text-[12px]">só os seus, no dia</span></td><td class="text-center text-slate-400" data-label="Encarregado">—</td></tr><tr><td data-label="" class="font-medium">Painel de produtividade</td><td class="text-center" data-label="Dono/Admin">✅</td><td class="text-center text-slate-400" data-label="Escritório">—</td><td class="text-center text-slate-400" data-label="Apontador">—</td><td class="text-center text-slate-400" data-label="Encarregado">—</td></tr><tr><td data-label="" class="font-medium">Equipes, funcionários e fatores</td><td class="text-center" data-label="Dono/Admin">✅</td><td class="text-center text-slate-400" data-label="Escritório">—</td><td class="text-center text-slate-400" data-label="Apontador">—</td><td class="text-center text-slate-400" data-label="Encarregado">—</td></tr><tr><td data-label="" class="font-medium">Barcos e clientes (cadastro)</td><td class="text-center" data-label="Dono/Admin">✅</td><td class="text-center" data-label="Escritório">✅</td><td class="text-center" data-label="Apontador"><span class="text-[12px]">ver</span></td><td class="text-center" data-label="Encarregado"><span class="text-[12px]">ver</span></td></tr><tr><td data-label="" class="font-medium">Fotos e documentos (enviar)</td><td class="text-center" data-label="Dono/Admin">✅</td><td class="text-center" data-label="Escritório">✅</td><td class="text-center" data-label="Apontador">✅</td><td class="text-center" data-label="Encarregado">✅</td></tr><tr><td data-label="" class="font-medium">Baixar tudo do barco (.zip)</td><td class="text-center" data-label="Dono/Admin">✅</td><td class="text-center text-slate-400" data-label="Escritório">—</td><td class="text-center text-slate-400" data-label="Apontador">—</td><td class="text-center text-slate-400" data-label="Encarregado">—</td></tr><tr><td data-label="" class="font-medium">Configurações e usuários</td><td class="text-center" data-label="Dono/Admin">✅</td><td class="text-center text-slate-400" data-label="Escritório">—</td><td class="text-center text-slate-400" data-label="Apontador">—</td><td class="text-center text-slate-400" data-label="Encarregado">—</td></tr></tbody></table></div>
+    </section>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <section class="bg-white border border-slate-300">
+        <div class="px-3 py-2 border-b border-slate-200 bg-slate-50"><h2 class="font-semibold">Dados do estaleiro</h2></div>
+        <div class="p-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="block sm:col-span-2"><span class="lbl">Razão social</span><input class="inp w-full" value="Estaleiro Exemplo Ltda"></label>
+          <label class="block"><span class="lbl">CNPJ (destinatário das NF-e)</span><input class="inp w-full" value="33.444.555/0001-66"></label>
+          <label class="block"><span class="lbl">Cidade</span><input class="inp w-full" value="Navegantes/SC"></label>
+          <label class="block"><span class="lbl">Jornada padrão (h/dia)</span><input class="inp w-full text-right" inputmode="decimal" value="8"></label>
+          <label class="block"><span class="lbl">Avisar dia acima de (h)</span><input class="inp w-full text-right" inputmode="decimal" value="10"></label>
+          <div class="sm:col-span-2 flex justify-end"><button type="button" class="btn btn-primario" id="btn-salvar-est">Salvar dados</button></div>
+        </div>
+      </section>
+      <section class="bg-white border border-slate-300">
+        <div class="px-3 py-2 border-b border-slate-200 bg-slate-50"><h2 class="font-semibold">Armazenamento e backup</h2></div>
+        <div class="p-3 space-y-3 text-[13px]">
+          <div><div class="flex justify-between"><span>Espaço usado (fotos e documentos)</span><strong>3,2 GB de 10 GB</strong></div>
+            <div class="h-2 bg-slate-200 rounded-full overflow-hidden mt-1"><div class="h-full bg-navy" style="width:32%"></div></div>
+            <p class="text-[12px] text-slate-500 mt-1">Fotos são reduzidas no envio (cerca de 1600 px) e perdem a localização (GPS). Limite de 15 MB por arquivo.</p></div>
+          <div class="border border-emerald-300 bg-emerald-50 p-2"><div class="font-semibold text-emerald-800">Backup automático ✓</div>
+            <div>Último: 26/10/2026 às 03:00 · banco + arquivos, criptografado, em outro provedor.</div>
+            <div>Último teste de restauração: 05/10/2026 ✓ (mensal)</div></div>
+          <div class="flex flex-wrap gap-2"><button type="button" class="btn" id="btn-backup">Fazer backup agora</button><button type="button" class="btn" id="btn-export">Exportar tudo do estaleiro</button></div>
+          <p class="text-[12px] text-slate-500">Exportações ficam registradas (quem, quando) e o link expira em 4 horas.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<dialog id="dlg" class="dlg max-w-md w-[calc(100%-2rem)] p-0 rounded-sm border border-slate-300 shadow-lg">
+  <form method="dialog" class="bg-white">
+    <div class="px-4 py-3 border-b border-slate-200 font-semibold">Convidar usuário</div>
+    <div class="dlg-body px-4 py-3 space-y-3 text-[13px]">
+      <label class="block"><span class="lbl">Nome</span><input id="u-nome" class="inp w-full"></label>
+      <label class="block"><span class="lbl">E-mail</span><input id="u-email" class="inp w-full" type="email"></label>
+      <label class="block"><span class="lbl">Perfil</span><select id="u-perfil" class="inp w-full"><option>Escritório</option><option>Apontador</option><option>Encarregado</option><option>Dono/Admin</option></select></label>
+      <p class="text-[12px] text-slate-500">A pessoa recebe um link para criar a senha (vale 24 h).</p>
+    </div>
+    <div class="dlg-acoes px-4 py-3 border-t border-slate-200 flex justify-end gap-2"><button type="submit" value="cancel" class="btn">Voltar</button><button type="submit" value="ok" class="btn btn-primario">Enviar convite</button></div>
+  </form>
+</dialog>
+<script>
+  (function () {
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("sidebar-overlay");
+    function fecharMenu() { sidebar.classList.add("hidden"); sidebar.classList.remove("flex"); overlay.classList.add("hidden"); document.body.classList.remove("menu-aberto"); }
+    function abrirMenu() { sidebar.classList.remove("hidden"); sidebar.classList.add("flex"); overlay.classList.remove("hidden"); document.body.classList.add("menu-aberto"); }
+    document.getElementById("btn-abre-menu").addEventListener("click", abrirMenu);
+    document.getElementById("btn-fecha-menu").addEventListener("click", fecharMenu);
+    overlay.addEventListener("click", fecharMenu);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharMenu(); });
+  })();
+  window.brl = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  window.num = (n, d = 1) => Number(n).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  window.lerNum = (s) => parseFloat(String(s || "").replace(/\./g, "").replace(",", ".")) || 0;
+  window.toast = (msg) => { const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); };
+</script>
+<script src="prototipo_dados.js"></script>
+<script>
+
+(function () {
+  const dlg = document.getElementById("dlg");
+  document.getElementById("btn-convidar").addEventListener("click", () => dlg.showModal());
+  dlg.addEventListener("close", () => { if (dlg.returnValue !== "ok") return;
+    const n = document.getElementById("u-nome").value || "Novo usuário", e = document.getElementById("u-email").value || "novo@estaleiroexemplo.com.br", p = document.getElementById("u-perfil").value;
+    document.getElementById("tb-usu").insertAdjacentHTML("beforeend", `<tr><td data-label="Nome" class="font-medium">${n}</td><td data-label="E-mail">${e}</td><td data-label="Perfil">${p}</td><td data-label="Último acesso"><span class="tag bg-amber-100 text-amber-800">convite enviado</span></td></tr>`);
+    toast("Convite enviado para " + e + "."); });
+  document.querySelectorAll(".perfil").forEach((s) => s.addEventListener("change", () => toast("Perfil alterado para " + s.value + ". A troca fica registrada.")));
+  document.getElementById("btn-salvar-est").addEventListener("click", () => toast("Dados do estaleiro salvos."));
+  document.getElementById("btn-backup").addEventListener("click", (ev) => { ev.target.disabled = true; ev.target.textContent = "Fazendo backup…"; setTimeout(() => { ev.target.disabled = false; ev.target.textContent = "Fazer backup agora"; toast("Backup concluído e salvo na nuvem ✓"); }, 1200); });
+  document.getElementById("btn-export").addEventListener("click", () => toast("Exportação iniciada. O link chega no seu e-mail e vale 4 horas."));
+})();
+
+</script>
+</body>
+</html>

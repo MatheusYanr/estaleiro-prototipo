@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Equipes e funcionários</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: "#24476b", dark: "#1b3654", mid: "#2f5a85", pale: "#e8eef5" },
+            accent: "#f2b134"
+          },
+          fontFamily: {
+            sans: ["Segoe UI", "system-ui", "Tahoma", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+    <style>
+    .btn { border: 1px solid #94a3b8; background: linear-gradient(#fff,#e6ecf2); padding: 6px 12px; border-radius: 3px; font-size: 13px; line-height: 1.2; }
+    .btn:hover { background: linear-gradient(#fff,#d9e1ea); }
+    .btn-primario { background: #24476b; color: #fff; border-color: #1b3654; font-weight: 600; }
+    .btn-primario:hover { background: #1b3654; }
+    .btn-perigo { background: #fff; color: #b91c1c; border-color: #fca5a5; }
+    .btn-perigo:hover { background: #fef2f2; }
+    .btn:disabled, .btn-primario:disabled { opacity: .4; cursor: not-allowed; }
+    .inp { border: 1px solid #9fb1c5; padding: 5px 8px; background: #fff; border-radius: 2px; font-size: 13px; }
+    .lbl { font-size: 11px; color: #475569; display: block; margin-bottom: 2px; }
+    .tag { padding: 1px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; white-space: nowrap; }
+    table.dados { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.dados th { background: #e8eef5; text-align: left; font-weight: 600; padding: 6px 8px; border: 1px solid #c7d2df; }
+    table.dados td { padding: 6px 8px; border: 1px solid #dde3ea; background: #fff; }
+    table.dados tbody tr:hover td { background: #fff8e1; }
+    table.dados tfoot td { background: #e8eef5; font-weight: 600; }
+    .tab-btn[aria-selected="true"] {
+      border-bottom-color: #24476b;
+      color: #1b3654;
+      font-weight: 600;
+      background: #f8fafc;
+    }
+    details.cat-custo > summary::-webkit-details-marker { display: none; }
+    details.cat-custo[open] .seta { transform: rotate(90deg); display: inline-block; }
+    details.cat-custo[open] { border-color: #24476b; }
+    dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+    dialog { border: 1px solid #cbd5e1; box-shadow: 0 10px 25px rgba(15,23,42,.2); }
+    
+    main, #app { min-width: 0; }
+    main > div, main > header { min-width: 0; max-width: 100%; }
+    .overflow-x-auto { min-width: 0; width: 100%; max-width: 100%; }
+    section, article, label, .item-despesa { min-width: 0; }
+    table.dados tr.selecionada td { background: #fde68a !important; }
+    
+    html { -webkit-text-size-adjust: 100%; }
+    #btn-abre-menu, #btn-fecha-menu {
+      min-height: 44px; min-width: 44px;
+      align-items: center; justify-content: center;
+    }
+    .so-desktop { }
+    .so-mobile { }
+    .card-filtro { min-height: 44px; }
+    .os-card, .titulo-card, .despesa-card { min-height: 44px; }
+    @media (max-width: 767px) {
+      .btn, .btn-primario, .btn-perigo, a.btn, a.btn-primario {
+        min-height: 44px; min-width: 44px; padding: 10px 14px; font-size: 14px;
+        align-items: center; justify-content: center;
+      }
+      .so-desktop { display: none !important; }
+      table.dados.resp { min-width: 0 !important; width: 100% !important; }
+      .inp { min-height: 44px; padding: 8px 10px; font-size: 16px; width: 100%; }
+      textarea.inp { min-height: 88px; font-size: 16px; }
+      .tab-btn {
+        min-height: 44px; padding-left: 16px; padding-right: 16px;
+        display: inline-flex; align-items: center; white-space: nowrap;
+      }
+      dialog.dlg {
+        width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+        margin: 0; border: none; border-radius: 0;
+      }
+      dialog.dlg form { min-height: 100%; display: flex; flex-direction: column; }
+      dialog.dlg .dlg-body { flex: 1; overflow-y: auto; }
+      dialog.dlg .dlg-acoes {
+        position: sticky; bottom: 0; background: #fff;
+        display: flex; gap: 8px;
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+      }
+      dialog.dlg .dlg-acoes .btn, dialog.dlg .dlg-acoes button {
+        flex: 1; justify-content: center;
+      }
+      .barra-acao-mobile {
+        display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+        background: #fff; border-top: 1px solid #cbd5e1;
+        padding: 8px 12px; padding-bottom: max(8px, env(safe-area-inset-bottom));
+        gap: 8px;
+      }
+      .barra-acao-mobile .btn,
+      .barra-acao-mobile .btn-primario,
+      .barra-acao-mobile a { flex: 1; }
+      body.menu-aberto { overflow: hidden; }
+      aside a {
+        min-height: 44px; display: flex; align-items: center;
+      }
+      table.dados.resp thead { display: none; }
+      table.dados.resp, table.dados.resp tbody, table.dados.resp tfoot { display: block; width: 100%; }
+      table.dados.resp tr {
+        display: block; border: 1px solid #c7d2df; margin: 0 0 8px 0; background: #fff;
+      }
+      table.dados.resp td, table.dados.resp tfoot td {
+        display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        border: none; border-bottom: 1px solid #e2e8f0; padding: 10px 12px;
+        min-height: 44px; text-align: left !important; background: inherit;
+      }
+      table.dados.resp td:last-child, table.dados.resp tfoot td:last-child { border-bottom: none; }
+      table.dados.resp td::before, table.dados.resp tfoot td::before {
+        content: attr(data-label); font-size: 11px; color: #475569; font-weight: 600;
+        flex: 0 0 42%; max-width: 42%;
+      }
+      table.dados.resp td[data-label=""]::before,
+      table.dados.resp td:not([data-label])::before { content: none; flex: 0; max-width: none; }
+      table.dados.resp tfoot td { background: #e8eef5; font-weight: 600; }
+      table.dados.resp tfoot tr { margin-bottom: 0; }
+    }
+    @media (min-width: 768px) {
+      .barra-acao-mobile, .so-mobile, #btn-abre-menu { display: none !important; }
+      aside a { min-height: 0; display: block; }
+    }
+    @media print {
+      aside, .no-print, .barra-acao-mobile { display: none !important; }
+      main { overflow: visible !important; }
+    }
+  
+    .chip { border: 1px solid #94a3b8; background: #fff; border-radius: 9999px; padding: 6px 14px; font-size: 13px; min-height: 40px; white-space: nowrap; }
+    .chip[aria-pressed="true"] { background: #24476b; color: #fff; border-color: #1b3654; font-weight: 600; }
+    .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 84px; z-index: 50; background: #065f46; color: #fff; padding: 10px 16px; border-radius: 4px; font-size: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.25); max-width: calc(100% - 24px); }
+    @media (min-width: 768px) { .toast { bottom: 24px; } }
+    input[type=file].foto { font-size: 13px; max-width: 100%; }
+  </style>
+</head>
+<body class="h-screen flex bg-slate-200 text-slate-800 text-[14px] font-sans antialiased">
+<aside id="sidebar" class="hidden md:flex w-64 md:w-56 shrink-0 bg-navy text-slate-100 text-[13px] flex-col fixed inset-y-0 left-0 z-30 md:static md:z-auto overflow-y-auto">
+  <div class="px-3 py-2.5 bg-navy-dark flex items-start justify-between gap-2">
+    <div class="min-w-0">
+      <div class="font-semibold leading-tight"><!-- {{ estaleiro.nome }} -->Estaleiro Exemplo Ltda</div>
+      <div class="text-[11px] font-normal text-slate-300 mt-0.5">
+        <!-- {{ usuario.nome }} ({{ usuario.papel_rotulo }}) -->Ana (Adm)
+      </div>
+    </div>
+    <button type="button" id="btn-fecha-menu" class="md:hidden text-white text-lg leading-none px-1" aria-label="Fechar menu">×</button>
+  </div>
+  <a href="inicio_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Início</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Operação</div>
+  <a href="os_lista_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Ordens de serviço</a>
+  <a href="horas_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Apontamento</a>
+  <a href="barcos_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Barcos (fichas e fotos)</a>
+  <a href="clientes_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Clientes</a>
+  <!-- ENC/APONTADOR: o bloco Financeiro, o Painel do dono e Configurações NÃO são gerados ({% if usuario.perfil in ['dono','admin'] %} no template, nunca CSS/JS; API também barra). -->
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Financeiro</div>
+  <a href="despesas_lista_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a pagar</a>
+  <a href="receber_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a receber</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Dono</div>
+  <a href="produtividade_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Produtividade das equipes</a>
+  <a href="equipes_v2.html" class="block px-3 py-1.5 bg-accent text-slate-900 font-semibold" aria-current="page">Equipes e funcionários</a>
+  <a href="config_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Configurações</a>
+  <a href="login.html" class="block px-3 py-1.5 mt-auto border-t border-white/10 hover:bg-navy-mid">Sair</a>
+</aside>
+<div id="sidebar-overlay" class="hidden fixed inset-0 bg-slate-900/40 z-20 md:hidden"></div>
+<main id="app" class="flex-1 flex flex-col min-w-0 overflow-y-auto pb-[4.5rem] md:pb-0">
+  <header class="bg-white border-b border-slate-300 px-3 sm:px-4 py-2.5 flex flex-wrap items-center gap-2 no-print">
+    <button type="button" id="btn-abre-menu" class="so-mobile md:hidden shrink-0 border border-slate-400 rounded text-[15px] px-2" aria-label="Abrir menu">☰ Menu</button>
+    <div class="min-w-0 flex-1">
+      <h1 class="text-base sm:text-lg font-semibold leading-tight">Equipes e funcionários</h1>
+      <p class="text-[12px] text-slate-500">Só o dono · o que cada equipe mede no apontamento</p>
+    </div>
+    <div class="flex border border-slate-400 rounded-sm overflow-hidden basis-full md:basis-auto" role="tablist">
+      <button type="button" class="aba flex-1 px-3 text-[13px] min-h-[44px] md:min-h-[32px] bg-navy text-white font-semibold" data-aba="equipes" aria-selected="true">Equipes</button>
+      <button type="button" class="aba flex-1 px-3 text-[13px] min-h-[44px] md:min-h-[32px] bg-white border-l border-slate-400" data-aba="funcionarios" aria-selected="false">Funcionários</button>
+    </div>
+  </header>
+  <div class="p-3 sm:p-4 space-y-3">
+
+    <!-- TEMPLATE equipes.html — SÓ DONO/ADMIN (não gerar para os outros perfis; API também barra).
+         Tabelas: EQUIPES (nome, custo_hora, unidade_extra kg|m|m²|un|nulo, presenca_diaria), FUNCIONARIOS (pessoas),
+         MEMBROS (vínculo funcionário↔equipe), ATRIBUTOS (por equipe), ATRIBUTO_OPCOES (nome, fator).
+         Regras: unidade_extra não muda se a equipe já tem APONTAMENTOS; mudar fator vale só daqui pra frente
+         (APONTAMENTOS.fator_gravado guarda o fator do dia). -->
+    <div id="painel-equipes" class="grid grid-cols-1 lg:grid-cols-3 gap-3 items-start">
+      <section class="bg-white border border-slate-300">
+        <div class="px-3 py-2 border-b border-slate-200 bg-slate-50 flex justify-between items-center gap-2"><h2 class="font-semibold">Equipes</h2><button type="button" id="btn-nova-eq" class="btn">+ Nova equipe</button></div>
+        <ul id="lista-eq" class="divide-y divide-slate-200"></ul>
+      </section>
+      <section class="lg:col-span-2 bg-white border border-slate-300" id="editor">
+        <div class="px-3 py-2 border-b border-slate-200 bg-slate-50"><h2 class="font-semibold" id="ed-titulo">Editar equipe</h2></div>
+        <div class="p-3 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="block"><span class="lbl">Nome da equipe (é também a categoria dos serviços da OS)</span><input id="ed-nome" class="inp w-full"></label>
+            <label class="block"><span class="lbl">Custo por hora (R$) · usado na mão de obra da OS</span><input id="ed-custo" class="inp w-full text-right" inputmode="decimal"></label>
+          </div>
+          <div>
+            <label class="block max-w-sm"><span class="lbl">O que medir além das horas</span>
+              <select id="ed-unidade" class="inp w-full"><option value="">Só horas</option><option value="kg">Quilos (kg)</option><option value="m">Metros (m)</option><option value="m²">Metros quadrados (m²)</option><option value="un">Unidades (un)</option></select></label>
+            <p id="ed-unidade-trava" class="hidden text-[12px] text-slate-600 mt-1">🔒 não dá para trocar: já tem lançamentos com esta unidade.</p>
+            <label class="mt-2 flex items-center gap-2 text-[13px] min-h-[44px] md:min-h-0"><input type="checkbox" id="ed-diaria" class="w-5 h-5"> Trabalha todo dia (avisar dia útil sem apontamento)</label>
+          </div>
+          <div>
+            <div class="flex justify-between items-center gap-2"><span class="font-semibold text-[13px]">Membros</span><span class="text-[12px] text-slate-500">marque quem faz parte</span></div>
+            <div id="ed-membros" class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 mt-1"></div>
+          </div>
+          <div>
+            <div class="flex justify-between items-center gap-2"><span class="font-semibold text-[13px]">Atributos (opcionais)</span><button type="button" id="btn-add-atr" class="btn">+ Atributo</button></div>
+            <p class="text-[12px] text-slate-500">Ex.: na solda, a posição muda a dificuldade. Cada opção tem um fator que ajusta a produção.</p>
+            <div id="ed-atributos" class="space-y-2 mt-2"></div>
+          </div>
+          <div class="hidden md:flex justify-end gap-2 border-t border-slate-200 pt-3"><button type="button" class="btn btn-primario btn-salvar-eq">Salvar equipe</button></div>
+        </div>
+      </section>
+    </div>
+    <section id="painel-funcionarios" class="hidden bg-white border border-slate-300">
+      <div class="px-3 py-2 border-b border-slate-200 bg-slate-50 flex flex-wrap justify-between items-center gap-2">
+        <div><h2 class="font-semibold">Funcionários</h2><p class="text-[12px] text-slate-500">Só o necessário: nome, função e equipes. Sem CPF aqui.</p></div>
+        <button type="button" id="btn-novo-func" class="btn btn-primario">+ Novo funcionário</button>
+      </div>
+      <div class="overflow-x-auto"><table class="dados resp md:min-w-[640px]"><thead><tr><th>Nome</th><th>Função</th><th>Equipes</th><th>Situação</th></tr></thead><tbody id="tb-func"></tbody></table></div>
+    </section>
+
+  </div>
+<div class="barra-acao-mobile">
+<button type="button" class="btn btn-primario btn-salvar-eq" id="barra-salvar">Salvar equipe</button>
+</div>
+</main>
+
+<dialog id="dlg-func" class="dlg max-w-md w-[calc(100%-2rem)] p-0 rounded-sm border border-slate-300 shadow-lg">
+  <form method="dialog" class="bg-white">
+    <div class="px-4 py-3 border-b border-slate-200 font-semibold">Novo funcionário</div>
+    <div class="dlg-body px-4 py-3 space-y-3 text-[13px]">
+      <label class="block"><span class="lbl">Nome</span><input id="nf-nome" class="inp w-full" placeholder="Ex.: Fulano Exemplo"></label>
+      <label class="block"><span class="lbl">Função</span><input id="nf-funcao" class="inp w-full" placeholder="Ex.: Soldador"></label>
+      <div><span class="lbl">Equipes</span><div id="nf-equipes" class="grid grid-cols-2 gap-1"></div></div>
+      <p class="text-[12px] text-slate-500">Os funcionários são informados de que horas e produção são registradas pelo apontador.</p>
+    </div>
+    <div class="dlg-acoes px-4 py-3 border-t border-slate-200 flex justify-end gap-2"><button type="submit" value="cancel" class="btn">Voltar</button><button type="submit" value="ok" class="btn btn-primario">Cadastrar</button></div>
+  </form>
+</dialog>
+<script>
+  (function () {
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("sidebar-overlay");
+    function fecharMenu() { sidebar.classList.add("hidden"); sidebar.classList.remove("flex"); overlay.classList.add("hidden"); document.body.classList.remove("menu-aberto"); }
+    function abrirMenu() { sidebar.classList.remove("hidden"); sidebar.classList.add("flex"); overlay.classList.remove("hidden"); document.body.classList.add("menu-aberto"); }
+    document.getElementById("btn-abre-menu").addEventListener("click", abrirMenu);
+    document.getElementById("btn-fecha-menu").addEventListener("click", fecharMenu);
+    overlay.addEventListener("click", fecharMenu);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharMenu(); });
+  })();
+  window.brl = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  window.num = (n, d = 1) => Number(n).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  window.lerNum = (s) => parseFloat(String(s || "").replace(/\./g, "").replace(",", ".")) || 0;
+  window.toast = (msg) => { const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); };
+</script>
+<script src="prototipo_dados.js"></script>
+<script>
+
+(function () {
+  const COM_LANC = new Set(APONTAMENTOS.map((a) => a.e).concat(LANCADOS_HOJE.map((a) => a.e)));
+  let atual = new URLSearchParams(location.search).get("equipe") || "solda";
+  function lista() {
+    document.getElementById("lista-eq").innerHTML = Object.entries(EQUIPES).map(([k, e]) => `<li><button type="button" data-eq="${k}" class="w-full text-left px-3 py-2.5 min-h-[44px] hover:bg-amber-50 ${k === atual ? "bg-navy-pale border-l-4 border-navy" : ""}">
+      <div class="font-semibold">${e.nome}</div><div class="text-[12px] text-slate-500">${e.membros.length} membro(s) · horas${e.unidade ? " + " + e.unidade.sigla : ""}${e.atributos.length ? " · " + e.atributos.map((a) => a.rotulo).join(", ") : ""}</div></button></li>`).join("");
+  }
+  function opcaoRow(n, f) { return `<div class="flex gap-2 items-center op"><input class="inp flex-1 min-w-0 op-nome" value="${n}" aria-label="Opção"><span class="text-[12px] text-slate-500">fator</span><input class="inp w-20 text-right op-fator" inputmode="decimal" value="${num(f)}" aria-label="Fator"><button type="button" class="btn btn-perigo op-del" aria-label="Remover opção">×</button></div>`; }
+  function atrBloco(a) {
+    return `<div class="border border-slate-300 p-2 space-y-2 atr"><div class="flex gap-2 items-center"><input class="inp flex-1 min-w-0" value="${a.rotulo}" aria-label="Nome do atributo"><button type="button" class="btn btn-perigo atr-del">Remover</button></div>
+      <div class="space-y-1 ops">${a.opcoes.map(([n, f]) => opcaoRow(n, f)).join("")}</div>
+      <button type="button" class="btn op-add">+ Opção</button>
+      <p class="text-[12px] text-amber-800">Fatores de <strong>EXEMPLO</strong>, não oficiais. Ajuste com a sua experiência.</p>
+      <p class="aviso-fator hidden text-[12px] text-violet-800 bg-violet-50 border border-violet-200 px-2 py-1">Vale só para os próximos lançamentos; o histórico mantém o fator do dia.</p></div>`;
+  }
+  function editor() {
+    const e = EQUIPES[atual];
+    document.getElementById("ed-titulo").textContent = "Editar equipe · " + e.nome;
+    document.getElementById("ed-nome").value = e.nome;
+    document.getElementById("ed-custo").value = brl(e.custoHora || 0);
+    const u = document.getElementById("ed-unidade"); u.value = e.unidade ? e.unidade.sigla : "";
+    const trava = COM_LANC.has(atual); u.disabled = trava; document.getElementById("ed-unidade-trava").classList.toggle("hidden", !trava);
+    document.getElementById("ed-diaria").checked = !!e.presencaDiaria;
+    document.getElementById("ed-membros").innerHTML = FUNCIONARIOS.map(([n, f]) => `<label class="flex items-center gap-2 min-h-[40px] text-[13px]"><input type="checkbox" class="w-5 h-5" ${e.membros.includes(n) ? "checked" : ""}> ${n} <span class="text-slate-400 text-[12px]">${f}</span></label>`).join("");
+    document.getElementById("ed-atributos").innerHTML = e.atributos.length ? e.atributos.map(atrBloco).join("") : `<p class="text-[13px] text-slate-500 sem-atr">Sem atributos: o apontamento pede só ${e.unidade ? "horas e " + e.unidade.sigla : "horas"}.</p>`;
+    lista();
+  }
+  document.getElementById("lista-eq").addEventListener("click", (ev) => { const b = ev.target.closest("[data-eq]"); if (b) { atual = b.dataset.eq; editor(); if (innerWidth < 1024) document.getElementById("editor").scrollIntoView({ behavior: "smooth" }); } });
+  const atrs = document.getElementById("ed-atributos");
+  atrs.addEventListener("input", (ev) => { if (ev.target.classList.contains("op-fator")) ev.target.closest(".atr").querySelector(".aviso-fator").classList.remove("hidden"); });
+  atrs.addEventListener("click", (ev) => {
+    if (ev.target.classList.contains("op-add")) ev.target.previousElementSibling.insertAdjacentHTML("beforeend", opcaoRow("", 1));
+    if (ev.target.classList.contains("op-del")) ev.target.closest(".op").remove();
+    if (ev.target.classList.contains("atr-del")) ev.target.closest(".atr").remove();
+  });
+  document.getElementById("btn-add-atr").addEventListener("click", () => { const s = atrs.querySelector(".sem-atr"); if (s) s.remove(); atrs.insertAdjacentHTML("beforeend", atrBloco({ rotulo: "Novo atributo", opcoes: [["Opção 1", 1]] })); });
+  document.getElementById("btn-nova-eq").addEventListener("click", () => {
+    const k = "nova" + Date.now(); EQUIPES[k] = { nome: "Nova equipe", custoHora: 0, unidade: null, atributos: [], membros: [] }; atual = k; editor();
+    document.getElementById("ed-nome").focus();
+  });
+  document.querySelectorAll(".btn-salvar-eq").forEach((b) => b.addEventListener("click", () => {
+    EQUIPES[atual].nome = document.getElementById("ed-nome").value || EQUIPES[atual].nome; lista();
+    toast("Equipe salva. Fatores novos valem a partir do próximo lançamento.");
+  }));
+  // funcionários
+  function tbFunc() {
+    document.getElementById("tb-func").innerHTML = FUNCIONARIOS.map(([n, f]) => `<tr><td data-label="Nome" class="font-medium">${n}</td><td data-label="Função">${f}</td><td data-label="Equipes">${Object.values(EQUIPES).filter((e) => e.membros.includes(n)).map((e) => e.nome).join(", ") || "—"}</td><td data-label="Situação"><span class="tag bg-emerald-100 text-emerald-800">Ativo</span></td></tr>`).join("");
+  }
+  const dlg = document.getElementById("dlg-func");
+  document.getElementById("nf-equipes").innerHTML = Object.entries(EQUIPES).map(([k, e]) => `<label class="flex items-center gap-2 min-h-[40px]"><input type="checkbox" value="${k}" class="w-5 h-5"> ${e.nome}</label>`).join("");
+  document.getElementById("btn-novo-func").addEventListener("click", () => dlg.showModal());
+  dlg.addEventListener("close", () => {
+    if (dlg.returnValue !== "ok") return;
+    const n = document.getElementById("nf-nome").value.trim() || "Novo Funcionário Exemplo";
+    FUNCIONARIOS.push([n, document.getElementById("nf-funcao").value.trim() || "—"]);
+    dlg.querySelectorAll("#nf-equipes input:checked").forEach((c) => EQUIPES[c.value].membros.push(n));
+    tbFunc(); toast(n + " cadastrado.");
+  });
+  document.querySelectorAll(".aba").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".aba").forEach((x) => { const on = x === b; x.setAttribute("aria-selected", on); x.classList.toggle("bg-navy", on); x.classList.toggle("text-white", on); x.classList.toggle("font-semibold", on); x.classList.toggle("bg-white", !on); });
+    const f = b.dataset.aba === "funcionarios";
+    document.getElementById("painel-equipes").classList.toggle("hidden", f);
+    document.getElementById("painel-funcionarios").classList.toggle("hidden", !f);
+    document.getElementById("barra-salvar").classList.toggle("invisible", f);
+  }));
+  if (new URLSearchParams(location.search).get("aba") === "funcionarios") document.querySelector('.aba[data-aba="funcionarios"]').click();
+  editor(); tbFunc();
+})();
+
+</script>
+</body>
+</html>

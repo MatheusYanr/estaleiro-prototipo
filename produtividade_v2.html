@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Produtividade das equipes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: "#24476b", dark: "#1b3654", mid: "#2f5a85", pale: "#e8eef5" },
+            accent: "#f2b134"
+          },
+          fontFamily: {
+            sans: ["Segoe UI", "system-ui", "Tahoma", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+    <style>
+    .btn { border: 1px solid #94a3b8; background: linear-gradient(#fff,#e6ecf2); padding: 6px 12px; border-radius: 3px; font-size: 13px; line-height: 1.2; }
+    .btn:hover { background: linear-gradient(#fff,#d9e1ea); }
+    .btn-primario { background: #24476b; color: #fff; border-color: #1b3654; font-weight: 600; }
+    .btn-primario:hover { background: #1b3654; }
+    .btn-perigo { background: #fff; color: #b91c1c; border-color: #fca5a5; }
+    .btn-perigo:hover { background: #fef2f2; }
+    .btn:disabled, .btn-primario:disabled { opacity: .4; cursor: not-allowed; }
+    .inp { border: 1px solid #9fb1c5; padding: 5px 8px; background: #fff; border-radius: 2px; font-size: 13px; }
+    .lbl { font-size: 11px; color: #475569; display: block; margin-bottom: 2px; }
+    .tag { padding: 1px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; white-space: nowrap; }
+    table.dados { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.dados th { background: #e8eef5; text-align: left; font-weight: 600; padding: 6px 8px; border: 1px solid #c7d2df; }
+    table.dados td { padding: 6px 8px; border: 1px solid #dde3ea; background: #fff; }
+    table.dados tbody tr:hover td { background: #fff8e1; }
+    table.dados tfoot td { background: #e8eef5; font-weight: 600; }
+    .tab-btn[aria-selected="true"] {
+      border-bottom-color: #24476b;
+      color: #1b3654;
+      font-weight: 600;
+      background: #f8fafc;
+    }
+    details.cat-custo > summary::-webkit-details-marker { display: none; }
+    details.cat-custo[open] .seta { transform: rotate(90deg); display: inline-block; }
+    details.cat-custo[open] { border-color: #24476b; }
+    dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+    dialog { border: 1px solid #cbd5e1; box-shadow: 0 10px 25px rgba(15,23,42,.2); }
+    
+    main, #app { min-width: 0; }
+    main > div, main > header { min-width: 0; max-width: 100%; }
+    .overflow-x-auto { min-width: 0; width: 100%; max-width: 100%; }
+    section, article, label, .item-despesa { min-width: 0; }
+    table.dados tr.selecionada td { background: #fde68a !important; }
+    
+    html { -webkit-text-size-adjust: 100%; }
+    #btn-abre-menu, #btn-fecha-menu {
+      min-height: 44px; min-width: 44px;
+      align-items: center; justify-content: center;
+    }
+    .so-desktop { }
+    .so-mobile { }
+    .card-filtro { min-height: 44px; }
+    .os-card, .titulo-card, .despesa-card { min-height: 44px; }
+    @media (max-width: 767px) {
+      .btn, .btn-primario, .btn-perigo, a.btn, a.btn-primario {
+        min-height: 44px; min-width: 44px; padding: 10px 14px; font-size: 14px;
+        align-items: center; justify-content: center;
+      }
+      .so-desktop { display: none !important; }
+      table.dados.resp { min-width: 0 !important; width: 100% !important; }
+      .inp { min-height: 44px; padding: 8px 10px; font-size: 16px; width: 100%; }
+      textarea.inp { min-height: 88px; font-size: 16px; }
+      .tab-btn {
+        min-height: 44px; padding-left: 16px; padding-right: 16px;
+        display: inline-flex; align-items: center; white-space: nowrap;
+      }
+      dialog.dlg {
+        width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+        margin: 0; border: none; border-radius: 0;
+      }
+      dialog.dlg form { min-height: 100%; display: flex; flex-direction: column; }
+      dialog.dlg .dlg-body { flex: 1; overflow-y: auto; }
+      dialog.dlg .dlg-acoes {
+        position: sticky; bottom: 0; background: #fff;
+        display: flex; gap: 8px;
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+      }
+      dialog.dlg .dlg-acoes .btn, dialog.dlg .dlg-acoes button {
+        flex: 1; justify-content: center;
+      }
+      .barra-acao-mobile {
+        display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+        background: #fff; border-top: 1px solid #cbd5e1;
+        padding: 8px 12px; padding-bottom: max(8px, env(safe-area-inset-bottom));
+        gap: 8px;
+      }
+      .barra-acao-mobile .btn,
+      .barra-acao-mobile .btn-primario,
+      .barra-acao-mobile a { flex: 1; }
+      body.menu-aberto { overflow: hidden; }
+      aside a {
+        min-height: 44px; display: flex; align-items: center;
+      }
+      table.dados.resp thead { display: none; }
+      table.dados.resp, table.dados.resp tbody, table.dados.resp tfoot { display: block; width: 100%; }
+      table.dados.resp tr {
+        display: block; border: 1px solid #c7d2df; margin: 0 0 8px 0; background: #fff;
+      }
+      table.dados.resp td, table.dados.resp tfoot td {
+        display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        border: none; border-bottom: 1px solid #e2e8f0; padding: 10px 12px;
+        min-height: 44px; text-align: left !important; background: inherit;
+      }
+      table.dados.resp td:last-child, table.dados.resp tfoot td:last-child { border-bottom: none; }
+      table.dados.resp td::before, table.dados.resp tfoot td::before {
+        content: attr(data-label); font-size: 11px; color: #475569; font-weight: 600;
+        flex: 0 0 42%; max-width: 42%;
+      }
+      table.dados.resp td[data-label=""]::before,
+      table.dados.resp td:not([data-label])::before { content: none; flex: 0; max-width: none; }
+      table.dados.resp tfoot td { background: #e8eef5; font-weight: 600; }
+      table.dados.resp tfoot tr { margin-bottom: 0; }
+    }
+    @media (min-width: 768px) {
+      .barra-acao-mobile, .so-mobile, #btn-abre-menu { display: none !important; }
+      aside a { min-height: 0; display: block; }
+    }
+    @media print {
+      aside, .no-print, .barra-acao-mobile { display: none !important; }
+      main { overflow: visible !important; }
+    }
+  
+    .chip { border: 1px solid #94a3b8; background: #fff; border-radius: 9999px; padding: 6px 14px; font-size: 13px; min-height: 40px; white-space: nowrap; }
+    .chip[aria-pressed="true"] { background: #24476b; color: #fff; border-color: #1b3654; font-weight: 600; }
+    .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 84px; z-index: 50; background: #065f46; color: #fff; padding: 10px 16px; border-radius: 4px; font-size: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.25); max-width: calc(100% - 24px); }
+    @media (min-width: 768px) { .toast { bottom: 24px; } }
+    input[type=file].foto { font-size: 13px; max-width: 100%; }
+  </style>
+</head>
+<body class="h-screen flex bg-slate-200 text-slate-800 text-[14px] font-sans antialiased">
+<aside id="sidebar" class="hidden md:flex w-64 md:w-56 shrink-0 bg-navy text-slate-100 text-[13px] flex-col fixed inset-y-0 left-0 z-30 md:static md:z-auto overflow-y-auto">
+  <div class="px-3 py-2.5 bg-navy-dark flex items-start justify-between gap-2">
+    <div class="min-w-0">
+      <div class="font-semibold leading-tight"><!-- {{ estaleiro.nome }} -->Estaleiro Exemplo Ltda</div>
+      <div class="text-[11px] font-normal text-slate-300 mt-0.5">
+        <!-- {{ usuario.nome }} ({{ usuario.papel_rotulo }}) -->Ana (Adm)
+      </div>
+    </div>
+    <button type="button" id="btn-fecha-menu" class="md:hidden text-white text-lg leading-none px-1" aria-label="Fechar menu">×</button>
+  </div>
+  <a href="inicio_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Início</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Operação</div>
+  <a href="os_lista_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Ordens de serviço</a>
+  <a href="horas_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Apontamento</a>
+  <a href="barcos_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Barcos (fichas e fotos)</a>
+  <a href="clientes_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Clientes</a>
+  <!-- ENC/APONTADOR: o bloco Financeiro, o Painel do dono e Configurações NÃO são gerados ({% if usuario.perfil in ['dono','admin'] %} no template, nunca CSS/JS; API também barra). -->
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Financeiro</div>
+  <a href="despesas_lista_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a pagar</a>
+  <a href="receber_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a receber</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Dono</div>
+  <a href="produtividade_v2.html" class="block px-3 py-1.5 bg-accent text-slate-900 font-semibold" aria-current="page">Produtividade das equipes</a>
+  <a href="equipes_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Equipes e funcionários</a>
+  <a href="config_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Configurações</a>
+  <a href="login.html" class="block px-3 py-1.5 mt-auto border-t border-white/10 hover:bg-navy-mid">Sair</a>
+</aside>
+<div id="sidebar-overlay" class="hidden fixed inset-0 bg-slate-900/40 z-20 md:hidden"></div>
+<main id="app" class="flex-1 flex flex-col min-w-0 overflow-y-auto pb-[4.5rem] md:pb-0">
+  <header class="bg-white border-b border-slate-300 px-3 sm:px-4 py-2.5 flex flex-wrap items-center gap-2 no-print">
+    <button type="button" id="btn-abre-menu" class="so-mobile md:hidden shrink-0 border border-slate-400 rounded text-[15px] px-2" aria-label="Abrir menu">☰ Menu</button>
+    <div class="min-w-0 flex-1">
+      <h1 class="text-base sm:text-lg font-semibold leading-tight">Produtividade das equipes</h1>
+      <p class="text-[12px] text-slate-500">Painel do dono · semana de 19/10 a 24/10/2026</p>
+    </div>
+  </header>
+  <div class="p-3 sm:p-4 space-y-3">
+
+    <!-- TEMPLATE produtividade.html — SÓ DONO/ADMIN. Para Enc, Apontador e Escritório a rota NÃO é gerada nem listada no menu
+         ({% if usuario.perfil in ['dono','admin'] %} no template, nunca CSS/JS; API também barra com 403).
+         Produção ajustada = soma(quantidade × fator_gravado) ÷ soma(horas) — consulta, não coluna. Ordem SEMPRE alfabética. -->
+    <div class="bg-sky-50 border border-sky-300 text-sky-950 px-3 py-2 text-[13px] rounded-sm" role="note">
+      <strong>Dado de desempenho de pessoas.</strong> Só o dono vê esta tela. Serve para conferir e conversar, não para punir sem ouvir.
+      Os funcionários são informados de que as horas e a produção deles são registradas. <span class="text-[12px] text-sky-800">(Texto final depende do parecer do advogado.)</span>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <div id="sel-equipe" class="flex gap-2 overflow-x-auto pb-1 w-full md:w-auto"></div>
+      <label class="flex items-center gap-2 ml-auto w-full md:w-auto"><span class="lbl mb-0">Semana</span>
+        <select id="sel-semana" class="inp w-full md:w-auto"><option>19/10 a 24/10/2026</option><option>12/10 a 17/10/2026</option></select></label>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 items-start">
+      <section class="lg:col-span-2 bg-white border border-slate-300">
+        <div class="px-3 py-2 border-b border-slate-200 bg-slate-50 flex flex-wrap justify-between gap-2">
+          <h2 class="font-semibold" id="tit">Por pessoa</h2><span class="text-[12px] text-slate-500">ordem alfabética · sem ranking</span>
+        </div>
+        <div id="pessoas" class="divide-y divide-slate-200"></div>
+        <div class="px-3 py-2 border-t border-slate-200 bg-slate-50 text-[13px]" id="totais"></div>
+      </section>
+      <aside class="bg-white border border-slate-300 p-3 text-[13px] space-y-2 lg:sticky lg:top-3" id="criterio" aria-label="Como o cálculo é feito"></aside>
+    </div>
+    <section class="bg-white border border-slate-300">
+      <div class="px-3 py-2 border-b border-slate-200 bg-slate-50"><h2 class="font-semibold">Por serviço</h2></div>
+      <div id="servicos" class="divide-y divide-slate-200"></div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+  (function () {
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("sidebar-overlay");
+    function fecharMenu() { sidebar.classList.add("hidden"); sidebar.classList.remove("flex"); overlay.classList.add("hidden"); document.body.classList.remove("menu-aberto"); }
+    function abrirMenu() { sidebar.classList.remove("hidden"); sidebar.classList.add("flex"); overlay.classList.remove("hidden"); document.body.classList.add("menu-aberto"); }
+    document.getElementById("btn-abre-menu").addEventListener("click", abrirMenu);
+    document.getElementById("btn-fecha-menu").addEventListener("click", fecharMenu);
+    overlay.addEventListener("click", fecharMenu);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharMenu(); });
+  })();
+  window.brl = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  window.num = (n, d = 1) => Number(n).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  window.lerNum = (s) => parseFloat(String(s || "").replace(/\./g, "").replace(",", ".")) || 0;
+  window.toast = (msg) => { const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); };
+</script>
+<script src="prototipo_dados.js"></script>
+<script>
+
+(function () {
+  let eq = new URLSearchParams(location.search).get("equipe") || "solda";
+  const sel = document.getElementById("sel-equipe");
+  Object.entries(EQUIPES).forEach(([k, e]) => sel.insertAdjacentHTML("beforeend", `<button type="button" class="chip" data-eq="${k}">${e.nome}</button>`));
+  sel.addEventListener("click", (ev) => { const c = ev.target.closest(".chip"); if (c) { eq = c.dataset.eq; render(); } });
+  document.getElementById("sel-semana").addEventListener("change", (ev) => { if (ev.target.selectedIndex === 1) toast("Protótipo: só a semana de 19/10 tem dados de exemplo."); ev.target.selectedIndex = 0; });
+  const fator = (e, at) => { const a = e.atributos[0]; if (!a || !at) return 1; const o = a.opcoes.find(([n]) => n === at); return o ? o[1] : 1; };
+  function render() {
+    const e = EQUIPES[eq];
+    sel.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.eq === eq));
+    const L = APONTAMENTOS.filter((a) => a.e === eq);
+    const pessoas = [...e.membros].sort((a, b) => a.localeCompare(b, "pt-BR"));
+    const dados = pessoas.map((p) => {
+      const meus = L.filter((a) => a.p === p);
+      const h = meus.reduce((s, a) => s + a.h, 0);
+      const q = meus.reduce((s, a) => s + (a.q || 0), 0);
+      const qa = meus.reduce((s, a) => s + (a.q || 0) * fator(e, a.at), 0);
+      const dias10 = DIAS_SEMANA.filter((_, i) => meus.filter((a) => a.d === i).reduce((s, a) => s + a.h, 0) > 10).length;
+      const porAt = {}; meus.forEach((a) => { if (a.at) porAt[a.at] = (porAt[a.at] || 0) + (a.q || 0); });
+      return { p, h, q, qa, taxa: e.unidade && h > 0 && q > 0 ? qa / h : null, dias10, porAt, n: meus.length };
+    });
+    const taxas = dados.map((d) => d.taxa).filter((x) => x != null).sort((a, b) => a - b);
+    const med = taxas.length ? taxas[Math.floor(taxas.length / 2)] : null;
+    const maxT = Math.max(0.0001, ...taxas), maxH = Math.max(1, ...dados.map((d) => d.h));
+    document.getElementById("tit").textContent = `Por pessoa · ${e.nome}`;
+    document.getElementById("pessoas").innerHTML = dados.map((d) => {
+      const conf = [];
+      if (d.taxa != null && med && d.taxa > med * 1.6) conf.push("produção por hora bem acima do resto da equipe (muita quantidade para poucas horas?)");
+      if (d.taxa != null && med && d.taxa < med * 0.5) conf.push("produção por hora bem abaixo do resto da equipe (muitas horas para pouca quantidade?)");
+      if (d.dias10) conf.push(`${d.dias10} dia(s) com mais de 10 h`);
+      let medida;
+      if (!d.n || d.h === 0) medida = `<span class="tag bg-slate-100 text-slate-600">sem medida</span> <span class="text-[12px] text-slate-500">sem horas na semana</span>`;
+      else if (!e.unidade) medida = `<div class="h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-navy" style="width:${Math.round(d.h / maxH * 100)}%"></div></div>`;
+      else if (d.taxa == null) medida = `<span class="tag bg-slate-100 text-slate-600">sem medida</span> <span class="text-[12px] text-slate-500">horas sem quantidade lançada</span>`;
+      else medida = `<div class="flex items-center gap-2"><div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-navy" style="width:${Math.round(d.taxa / maxT * 100)}%"></div></div><span class="text-[12px] whitespace-nowrap">${num(d.taxa, 2)} ${e.unidade.sigla} aj./h</span></div>`;
+      return `<div class="px-3 py-3 ${conf.length ? "bg-amber-50" : ""}">
+        <div class="flex flex-wrap justify-between gap-2"><span class="font-semibold">${d.p}</span>
+          <span class="text-[13px]"><strong>${num(d.h)} h</strong>${e.unidade ? ` · ${num(d.q)} ${e.unidade.sigla}${e.atributos.length ? ` · ${num(d.qa)} ${e.unidade.sigla} ajustado` : ""}` : ""}</span></div>
+        ${Object.keys(d.porAt).length ? `<div class="text-[12px] text-slate-500">${Object.entries(d.porAt).map(([k, v]) => `${k} ${num(v)} ${e.unidade.sigla}`).join(" · ")}</div>` : ""}
+        <div class="mt-1.5">${medida}</div>
+        ${conf.map((c) => `<div class="mt-1 text-[12px] text-amber-900">🔎 <strong>Vale conferir:</strong> ${c}. Converse com o apontador e com a pessoa.</div>`).join("")}
+      </div>`;
+    }).join("");
+    const H = dados.reduce((s, d) => s + d.h, 0), Q = dados.reduce((s, d) => s + d.q, 0);
+    document.getElementById("totais").innerHTML = `Equipe: <strong>${num(H)} h</strong>${e.unidade ? ` · <strong>${num(Q)} ${e.unidade.sigla}</strong> (totais separados: horas nunca somam com ${e.unidade.sigla})` : ""}`;
+    const a = e.atributos[0];
+    document.getElementById("criterio").innerHTML = `<h2 class="font-semibold">Como esta tela calcula</h2>` + (e.unidade ? `
+      <p><strong>Produção ajustada por hora</strong> = soma de (${e.unidade.sigla} × fator) ÷ soma das horas.</p>
+      ${a ? `<p>O fator vem da ${a.rotulo.toLowerCase()} lançada em cada apontamento e é <strong>gravado no dia</strong> (mudar o fator depois não reescreve o passado).</p>
+      <table class="dados text-[12px]"><thead><tr><th>${a.rotulo}</th><th class="text-right">Fator</th></tr></thead><tbody>${a.opcoes.map(([n, f]) => `<tr><td>${n}</td><td class="text-right">${num(f)}</td></tr>`).join("")}</tbody></table>
+      <p class="text-[12px] text-amber-800">Fatores de <strong>EXEMPLO</strong>, não oficiais. O dono ajusta em <a class="underline" href="equipes_v2.html?equipe=${eq}">Equipes</a>.</p>` : `<p>Esta equipe não tem atributo: fator 1,0.</p>`}`
+      : `<p>Esta equipe mede só <strong>horas</strong> (sem quantidade). A tela mostra horas por pessoa e por serviço, sem fator.</p>`) + `
+      <p><strong>“Sem medida”</strong>: aparece quando faltam horas ou quantidade. Não vira zero.</p>
+      <p><strong>“Vale conferir”</strong>: diferença grande em relação ao resto da equipe, ou dia com mais de 10 h. É um aviso para olhar, não uma acusação.</p>
+      <p class="text-[12px] text-slate-500">Sem ranking: a lista é sempre em ordem alfabética.</p>`;
+    const sv = {};
+    L.forEach((x) => { const k = x.os + "|" + x.s; sv[k] = sv[k] || { h: 0, q: 0, p: {} }; sv[k].h += x.h; sv[k].q += x.q || 0; sv[k].p[x.p] = (sv[k].p[x.p] || 0) + x.h; });
+    document.getElementById("servicos").innerHTML = Object.keys(sv).length ? Object.entries(sv).sort().map(([k, v]) => { const [os, s] = k.split("|"); return `<div class="px-3 py-2.5"><div class="flex flex-wrap justify-between gap-2"><span><strong>${s}</strong> <span class="text-[12px] text-slate-500">OS ${os}</span></span><span class="text-[13px]"><strong>${num(v.h)} h</strong>${e.unidade ? ` · ${num(v.q)} ${e.unidade.sigla}` : ""}</span></div><div class="text-[12px] text-slate-500">${Object.entries(v.p).sort((a, b) => a[0].localeCompare(b[0])).map(([p, h]) => `${p} ${num(h)} h`).join(" · ")}</div></div>`; }).join("") : `<p class="px-3 py-4 text-slate-500 text-[13px]">Nenhum apontamento desta equipe na semana.</p>`;
+  }
+  render();
+})();
+
+</script>
+</body>
+</html>

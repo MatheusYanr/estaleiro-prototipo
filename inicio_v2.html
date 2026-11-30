@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Início</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: "#24476b", dark: "#1b3654", mid: "#2f5a85", pale: "#e8eef5" },
+            accent: "#f2b134"
+          },
+          fontFamily: {
+            sans: ["Segoe UI", "system-ui", "Tahoma", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+    <style>
+    .btn { border: 1px solid #94a3b8; background: linear-gradient(#fff,#e6ecf2); padding: 6px 12px; border-radius: 3px; font-size: 13px; line-height: 1.2; }
+    .btn:hover { background: linear-gradient(#fff,#d9e1ea); }
+    .btn-primario { background: #24476b; color: #fff; border-color: #1b3654; font-weight: 600; }
+    .btn-primario:hover { background: #1b3654; }
+    .btn-perigo { background: #fff; color: #b91c1c; border-color: #fca5a5; }
+    .btn-perigo:hover { background: #fef2f2; }
+    .btn:disabled, .btn-primario:disabled { opacity: .4; cursor: not-allowed; }
+    .inp { border: 1px solid #9fb1c5; padding: 5px 8px; background: #fff; border-radius: 2px; font-size: 13px; }
+    .lbl { font-size: 11px; color: #475569; display: block; margin-bottom: 2px; }
+    .tag { padding: 1px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; white-space: nowrap; }
+    table.dados { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.dados th { background: #e8eef5; text-align: left; font-weight: 600; padding: 6px 8px; border: 1px solid #c7d2df; }
+    table.dados td { padding: 6px 8px; border: 1px solid #dde3ea; background: #fff; }
+    table.dados tbody tr:hover td { background: #fff8e1; }
+    table.dados tfoot td { background: #e8eef5; font-weight: 600; }
+    .tab-btn[aria-selected="true"] {
+      border-bottom-color: #24476b;
+      color: #1b3654;
+      font-weight: 600;
+      background: #f8fafc;
+    }
+    details.cat-custo > summary::-webkit-details-marker { display: none; }
+    details.cat-custo[open] .seta { transform: rotate(90deg); display: inline-block; }
+    details.cat-custo[open] { border-color: #24476b; }
+    dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+    dialog { border: 1px solid #cbd5e1; box-shadow: 0 10px 25px rgba(15,23,42,.2); }
+    
+    main, #app { min-width: 0; }
+    main > div, main > header { min-width: 0; max-width: 100%; }
+    .overflow-x-auto { min-width: 0; width: 100%; max-width: 100%; }
+    section, article, label, .item-despesa { min-width: 0; }
+    table.dados tr.selecionada td { background: #fde68a !important; }
+    
+    html { -webkit-text-size-adjust: 100%; }
+    #btn-abre-menu, #btn-fecha-menu {
+      min-height: 44px; min-width: 44px;
+      align-items: center; justify-content: center;
+    }
+    .so-desktop { }
+    .so-mobile { }
+    .card-filtro { min-height: 44px; }
+    .os-card, .titulo-card, .despesa-card { min-height: 44px; }
+    @media (max-width: 767px) {
+      .btn, .btn-primario, .btn-perigo, a.btn, a.btn-primario {
+        min-height: 44px; min-width: 44px; padding: 10px 14px; font-size: 14px;
+        align-items: center; justify-content: center;
+      }
+      .so-desktop { display: none !important; }
+      table.dados.resp { min-width: 0 !important; width: 100% !important; }
+      .inp { min-height: 44px; padding: 8px 10px; font-size: 16px; width: 100%; }
+      textarea.inp { min-height: 88px; font-size: 16px; }
+      .tab-btn {
+        min-height: 44px; padding-left: 16px; padding-right: 16px;
+        display: inline-flex; align-items: center; white-space: nowrap;
+      }
+      dialog.dlg {
+        width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+        margin: 0; border: none; border-radius: 0;
+      }
+      dialog.dlg form { min-height: 100%; display: flex; flex-direction: column; }
+      dialog.dlg .dlg-body { flex: 1; overflow-y: auto; }
+      dialog.dlg .dlg-acoes {
+        position: sticky; bottom: 0; background: #fff;
+        display: flex; gap: 8px;
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+      }
+      dialog.dlg .dlg-acoes .btn, dialog.dlg .dlg-acoes button {
+        flex: 1; justify-content: center;
+      }
+      .barra-acao-mobile {
+        display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+        background: #fff; border-top: 1px solid #cbd5e1;
+        padding: 8px 12px; padding-bottom: max(8px, env(safe-area-inset-bottom));
+        gap: 8px;
+      }
+      .barra-acao-mobile .btn,
+      .barra-acao-mobile .btn-primario,
+      .barra-acao-mobile a { flex: 1; }
+      body.menu-aberto { overflow: hidden; }
+      aside a {
+        min-height: 44px; display: flex; align-items: center;
+      }
+      table.dados.resp thead { display: none; }
+      table.dados.resp, table.dados.resp tbody, table.dados.resp tfoot { display: block; width: 100%; }
+      table.dados.resp tr {
+        display: block; border: 1px solid #c7d2df; margin: 0 0 8px 0; background: #fff;
+      }
+      table.dados.resp td, table.dados.resp tfoot td {
+        display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        border: none; border-bottom: 1px solid #e2e8f0; padding: 10px 12px;
+        min-height: 44px; text-align: left !important; background: inherit;
+      }
+      table.dados.resp td:last-child, table.dados.resp tfoot td:last-child { border-bottom: none; }
+      table.dados.resp td::before, table.dados.resp tfoot td::before {
+        content: attr(data-label); font-size: 11px; color: #475569; font-weight: 600;
+        flex: 0 0 42%; max-width: 42%;
+      }
+      table.dados.resp td[data-label=""]::before,
+      table.dados.resp td:not([data-label])::before { content: none; flex: 0; max-width: none; }
+      table.dados.resp tfoot td { background: #e8eef5; font-weight: 600; }
+      table.dados.resp tfoot tr { margin-bottom: 0; }
+    }
+    @media (min-width: 768px) {
+      .barra-acao-mobile, .so-mobile, #btn-abre-menu { display: none !important; }
+      aside a { min-height: 0; display: block; }
+    }
+    @media print {
+      aside, .no-print, .barra-acao-mobile { display: none !important; }
+      main { overflow: visible !important; }
+    }
+  
+    .chip { border: 1px solid #94a3b8; background: #fff; border-radius: 9999px; padding: 6px 14px; font-size: 13px; min-height: 40px; white-space: nowrap; }
+    .chip[aria-pressed="true"] { background: #24476b; color: #fff; border-color: #1b3654; font-weight: 600; }
+    .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 84px; z-index: 50; background: #065f46; color: #fff; padding: 10px 16px; border-radius: 4px; font-size: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.25); max-width: calc(100% - 24px); }
+    @media (min-width: 768px) { .toast { bottom: 24px; } }
+    input[type=file].foto { font-size: 13px; max-width: 100%; }
+  </style>
+</head>
+<body class="h-screen flex bg-slate-200 text-slate-800 text-[14px] font-sans antialiased">
+<aside id="sidebar" class="hidden md:flex w-64 md:w-56 shrink-0 bg-navy text-slate-100 text-[13px] flex-col fixed inset-y-0 left-0 z-30 md:static md:z-auto overflow-y-auto">
+  <div class="px-3 py-2.5 bg-navy-dark flex items-start justify-between gap-2">
+    <div class="min-w-0">
+      <div class="font-semibold leading-tight"><!-- {{ estaleiro.nome }} -->Estaleiro Exemplo Ltda</div>
+      <div class="text-[11px] font-normal text-slate-300 mt-0.5">
+        <!-- {{ usuario.nome }} ({{ usuario.papel_rotulo }}) -->Ana (Adm)
+      </div>
+    </div>
+    <button type="button" id="btn-fecha-menu" class="md:hidden text-white text-lg leading-none px-1" aria-label="Fechar menu">×</button>
+  </div>
+  <a href="inicio_v2.html" class="block px-3 py-1.5 bg-accent text-slate-900 font-semibold" aria-current="page">Início</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Operação</div>
+  <a href="os_lista_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Ordens de serviço</a>
+  <a href="horas_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Apontamento</a>
+  <a href="barcos_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Barcos (fichas e fotos)</a>
+  <a href="clientes_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Clientes</a>
+  <!-- ENC/APONTADOR: o bloco Financeiro, o Painel do dono e Configurações NÃO são gerados ({% if usuario.perfil in ['dono','admin'] %} no template, nunca CSS/JS; API também barra). -->
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Financeiro</div>
+  <a href="despesas_lista_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a pagar</a>
+  <a href="receber_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a receber</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Dono</div>
+  <a href="produtividade_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Produtividade das equipes</a>
+  <a href="equipes_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Equipes e funcionários</a>
+  <a href="config_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Configurações</a>
+  <a href="login.html" class="block px-3 py-1.5 mt-auto border-t border-white/10 hover:bg-navy-mid">Sair</a>
+</aside>
+<div id="sidebar-overlay" class="hidden fixed inset-0 bg-slate-900/40 z-20 md:hidden"></div>
+<main id="app" class="flex-1 flex flex-col min-w-0 overflow-y-auto pb-[4.5rem] md:pb-0">
+  <header class="bg-white border-b border-slate-300 px-3 sm:px-4 py-2.5 flex flex-wrap items-center gap-2 no-print">
+    <button type="button" id="btn-abre-menu" class="so-mobile md:hidden shrink-0 border border-slate-400 rounded text-[15px] px-2" aria-label="Abrir menu">☰ Menu</button>
+    <div class="min-w-0 flex-1"><h1 class="text-base sm:text-lg font-semibold leading-tight">Bom dia, Carlos</h1><p class="text-[12px] text-slate-500">Segunda, 26/10/2026 · Estaleiro Exemplo Ltda</p></div>
+  </header>
+  <div class="p-3 sm:p-4 space-y-3">
+
+    <!-- TEMPLATE inicio.html (visão Dono/Admin). ENC/APONTADOR: NÃO gerar os cards com R$ ({% if usuario.perfil in ['dono','admin'] %}, nunca CSS/JS; API também barra). -->
+    <section class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+      <a href="os_lista_v2.html?nova=1" class="flex flex-col items-center justify-center gap-1 bg-white border border-slate-300 hover:border-navy p-3 min-h-[76px] text-center text-[13px] font-medium"><span class="text-2xl">➕</span>Nova OS</a>
+      <a href="horas_v2.html" class="flex flex-col items-center justify-center gap-1 bg-white border border-slate-300 hover:border-navy p-3 min-h-[76px] text-center text-[13px] font-medium"><span class="text-2xl">⏱</span>Apontar</a>
+      <a href="despesa_v2.html" class="flex flex-col items-center justify-center gap-1 bg-white border border-slate-300 hover:border-navy p-3 min-h-[76px] text-center text-[13px] font-medium"><span class="text-2xl">🧾</span>Lançar despesa</a>
+      <a href="receber_v2.html" class="flex flex-col items-center justify-center gap-1 bg-white border border-slate-300 hover:border-navy p-3 min-h-[76px] text-center text-[13px] font-medium"><span class="text-2xl">💰</span>Recebimento</a>
+      <a href="barco_v2.html?id=mar-azul&aba=docs" class="flex flex-col items-center justify-center gap-1 bg-white border border-slate-300 hover:border-navy p-3 min-h-[76px] text-center text-[13px] font-medium"><span class="text-2xl">📷</span>Foto no barco</a>
+      <a href="barcos_v2.html" class="flex flex-col items-center justify-center gap-1 bg-white border border-slate-300 hover:border-navy p-3 min-h-[76px] text-center text-[13px] font-medium"><span class="text-2xl">🔎</span>Buscar</a>
+    </section>
+    <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">
+      <a href="os_lista_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy min-h-[44px]"><div class="text-[11px] text-slate-500">OS abertas</div><div class="text-lg font-semibold ">13</div><div class="text-[12px] text-slate-600">5 em execução · 2 aprovadas · 3 orçamentos enviados (1 vencido) · 2 rascunhos · 1 concluída</div></a>
+      <a href="despesas_lista_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy min-h-[44px]"><div class="text-[11px] text-slate-500">A pagar esta semana</div><div class="text-lg font-semibold ">R$ 7.800,00</div><div class="text-[12px] text-slate-600">e R$ 3.420,00 já vencidos</div></a>
+      <a href="receber_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy min-h-[44px]"><div class="text-[11px] text-slate-500">A receber em atraso</div><div class="text-lg font-semibold text-red-700">R$ 18.400,00</div><div class="text-[12px] text-slate-600">2 parcelas · OS 0141 e 0139</div></a>
+      <a href="horas_v2.html" class="block bg-white border border-slate-300 p-3 hover:border-navy min-h-[44px]"><div class="text-[11px] text-slate-500">Apontamentos de hoje</div><div class="text-lg font-semibold ">7,0 h</div><div class="text-[12px] text-slate-600">2 lançamentos · Yan (Apontador) · último às 08:12</div></a>
+    </section>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <section class="bg-white border border-slate-300">
+        <div class="px-3 py-2 border-b border-slate-200 bg-slate-50 flex justify-between items-center"><h2 class="font-semibold">Obras em andamento</h2><a class="text-[13px] text-navy underline" href="os_lista_v2.html">ver todas</a></div>
+        <ul class="divide-y divide-slate-200 text-[13px]">
+          <li><a class="block px-3 py-2.5 hover:bg-amber-50" href="os_detalhe_v2.html?os=0145"><span class="tag bg-teal-100 text-teal-800">Construção</span> <strong>OS 0145 · Construção do B/P Mar Azul II</strong><div class="text-[12px] text-slate-500">Armador Exemplo · custo até agora R$ 612.480,00 de R$ 1.150.000,00 orçado</div></a></li>
+          <li><a class="block px-3 py-2.5 hover:bg-amber-50" href="os_detalhe_v2.html"><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span> <strong>OS 0142 · B/P Mar Azul</strong><div class="text-[12px] text-slate-500">Pesca Exemplo Ltda · R$ 14.289,00 gastos (42% do previsto) · Elétrica › Fixação de painel solar R$ 475,00</div></a></li>
+          <li><a class="block px-3 py-2.5 hover:bg-amber-50" href="os_detalhe_v2.html?os=0152"><span class="tag bg-slate-100 text-slate-700 border border-slate-300">Reparo</span> <strong>OS 0152 · B/P Dourado</strong><div class="text-[12px] text-slate-500">Pesca Exemplo Ltda · R$ 4.100,00 gastos de R$ 22.000,00</div></a></li>
+        </ul>
+      </section>
+      <section class="bg-white border border-slate-300">
+        <div class="px-3 py-2 border-b border-slate-200 bg-slate-50"><h2 class="font-semibold">Precisa da sua atenção</h2></div>
+        <ul class="divide-y divide-slate-200 text-[13px]">
+          <li><a class="block px-3 py-2.5 hover:bg-amber-50" href="os_detalhe_v2.html">⚠ Aditivo A2 da OS 0142 (R$ 1.950,00) sem aceite do cliente</a></li>
+          <li><a class="block px-3 py-2.5 hover:bg-amber-50" href="horas_v2.html">🔎 Rafael Exemplo sem apontamento na quinta (22/10) · Marcos com 12 h na quarta</a></li>
+          <li><a class="block px-3 py-2.5 hover:bg-amber-50" href="produtividade_v2.html">🔎 Solda: 2 pessoas com “vale conferir” na semana</a></li>
+          <li><a class="block px-3 py-2.5 hover:bg-amber-50" href="os_lista_v2.html">⏳ Orçamento da OS 0143 (B/P Santa Clara) passou da validade</a></li>
+          <li><a class="block px-3 py-2.5 hover:bg-amber-50" href="config_v2.html">☁ Backup de hoje: salvo às 03:00 ✓</a></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+  (function () {
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("sidebar-overlay");
+    function fecharMenu() { sidebar.classList.add("hidden"); sidebar.classList.remove("flex"); overlay.classList.add("hidden"); document.body.classList.remove("menu-aberto"); }
+    function abrirMenu() { sidebar.classList.remove("hidden"); sidebar.classList.add("flex"); overlay.classList.remove("hidden"); document.body.classList.add("menu-aberto"); }
+    document.getElementById("btn-abre-menu").addEventListener("click", abrirMenu);
+    document.getElementById("btn-fecha-menu").addEventListener("click", fecharMenu);
+    overlay.addEventListener("click", fecharMenu);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharMenu(); });
+  })();
+  window.brl = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  window.num = (n, d = 1) => Number(n).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  window.lerNum = (s) => parseFloat(String(s || "").replace(/\./g, "").replace(",", ".")) || 0;
+  window.toast = (msg) => { const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); };
+</script>
+<script src="prototipo_dados.js"></script>
+<script>
+
+</script>
+</body>
+</html>

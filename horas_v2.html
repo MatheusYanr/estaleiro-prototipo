@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Apontamento</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: "#24476b", dark: "#1b3654", mid: "#2f5a85", pale: "#e8eef5" },
+            accent: "#f2b134"
+          },
+          fontFamily: {
+            sans: ["Segoe UI", "system-ui", "Tahoma", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+    <style>
+    .btn { border: 1px solid #94a3b8; background: linear-gradient(#fff,#e6ecf2); padding: 6px 12px; border-radius: 3px; font-size: 13px; line-height: 1.2; }
+    .btn:hover { background: linear-gradient(#fff,#d9e1ea); }
+    .btn-primario { background: #24476b; color: #fff; border-color: #1b3654; font-weight: 600; }
+    .btn-primario:hover { background: #1b3654; }
+    .btn-perigo { background: #fff; color: #b91c1c; border-color: #fca5a5; }
+    .btn-perigo:hover { background: #fef2f2; }
+    .btn:disabled, .btn-primario:disabled { opacity: .4; cursor: not-allowed; }
+    .inp { border: 1px solid #9fb1c5; padding: 5px 8px; background: #fff; border-radius: 2px; font-size: 13px; }
+    .lbl { font-size: 11px; color: #475569; display: block; margin-bottom: 2px; }
+    .tag { padding: 1px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; white-space: nowrap; }
+    table.dados { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.dados th { background: #e8eef5; text-align: left; font-weight: 600; padding: 6px 8px; border: 1px solid #c7d2df; }
+    table.dados td { padding: 6px 8px; border: 1px solid #dde3ea; background: #fff; }
+    table.dados tbody tr:hover td { background: #fff8e1; }
+    table.dados tfoot td { background: #e8eef5; font-weight: 600; }
+    .tab-btn[aria-selected="true"] {
+      border-bottom-color: #24476b;
+      color: #1b3654;
+      font-weight: 600;
+      background: #f8fafc;
+    }
+    details.cat-custo > summary::-webkit-details-marker { display: none; }
+    details.cat-custo[open] .seta { transform: rotate(90deg); display: inline-block; }
+    details.cat-custo[open] { border-color: #24476b; }
+    dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+    dialog { border: 1px solid #cbd5e1; box-shadow: 0 10px 25px rgba(15,23,42,.2); }
+    
+    main, #app { min-width: 0; }
+    main > div, main > header { min-width: 0; max-width: 100%; }
+    .overflow-x-auto { min-width: 0; width: 100%; max-width: 100%; }
+    section, article, label, .item-despesa { min-width: 0; }
+    table.dados tr.selecionada td { background: #fde68a !important; }
+    
+    html { -webkit-text-size-adjust: 100%; }
+    #btn-abre-menu, #btn-fecha-menu {
+      min-height: 44px; min-width: 44px;
+      align-items: center; justify-content: center;
+    }
+    .so-desktop { }
+    .so-mobile { }
+    .card-filtro { min-height: 44px; }
+    .os-card, .titulo-card, .despesa-card { min-height: 44px; }
+    @media (max-width: 767px) {
+      .btn, .btn-primario, .btn-perigo, a.btn, a.btn-primario {
+        min-height: 44px; min-width: 44px; padding: 10px 14px; font-size: 14px;
+        align-items: center; justify-content: center;
+      }
+      .so-desktop { display: none !important; }
+      table.dados.resp { min-width: 0 !important; width: 100% !important; }
+      .inp { min-height: 44px; padding: 8px 10px; font-size: 16px; width: 100%; }
+      textarea.inp { min-height: 88px; font-size: 16px; }
+      .tab-btn {
+        min-height: 44px; padding-left: 16px; padding-right: 16px;
+        display: inline-flex; align-items: center; white-space: nowrap;
+      }
+      dialog.dlg {
+        width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+        margin: 0; border: none; border-radius: 0;
+      }
+      dialog.dlg form { min-height: 100%; display: flex; flex-direction: column; }
+      dialog.dlg .dlg-body { flex: 1; overflow-y: auto; }
+      dialog.dlg .dlg-acoes {
+        position: sticky; bottom: 0; background: #fff;
+        display: flex; gap: 8px;
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+      }
+      dialog.dlg .dlg-acoes .btn, dialog.dlg .dlg-acoes button {
+        flex: 1; justify-content: center;
+      }
+      .barra-acao-mobile {
+        display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+        background: #fff; border-top: 1px solid #cbd5e1;
+        padding: 8px 12px; padding-bottom: max(8px, env(safe-area-inset-bottom));
+        gap: 8px;
+      }
+      .barra-acao-mobile .btn,
+      .barra-acao-mobile .btn-primario,
+      .barra-acao-mobile a { flex: 1; }
+      body.menu-aberto { overflow: hidden; }
+      aside a {
+        min-height: 44px; display: flex; align-items: center;
+      }
+      table.dados.resp thead { display: none; }
+      table.dados.resp, table.dados.resp tbody, table.dados.resp tfoot { display: block; width: 100%; }
+      table.dados.resp tr {
+        display: block; border: 1px solid #c7d2df; margin: 0 0 8px 0; background: #fff;
+      }
+      table.dados.resp td, table.dados.resp tfoot td {
+        display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        border: none; border-bottom: 1px solid #e2e8f0; padding: 10px 12px;
+        min-height: 44px; text-align: left !important; background: inherit;
+      }
+      table.dados.resp td:last-child, table.dados.resp tfoot td:last-child { border-bottom: none; }
+      table.dados.resp td::before, table.dados.resp tfoot td::before {
+        content: attr(data-label); font-size: 11px; color: #475569; font-weight: 600;
+        flex: 0 0 42%; max-width: 42%;
+      }
+      table.dados.resp td[data-label=""]::before,
+      table.dados.resp td:not([data-label])::before { content: none; flex: 0; max-width: none; }
+      table.dados.resp tfoot td { background: #e8eef5; font-weight: 600; }
+      table.dados.resp tfoot tr { margin-bottom: 0; }
+    }
+    @media (min-width: 768px) {
+      .barra-acao-mobile, .so-mobile, #btn-abre-menu { display: none !important; }
+      aside a { min-height: 0; display: block; }
+    }
+    @media print {
+      aside, .no-print, .barra-acao-mobile { display: none !important; }
+      main { overflow: visible !important; }
+    }
+  
+    .chip { border: 1px solid #94a3b8; background: #fff; border-radius: 9999px; padding: 6px 14px; font-size: 13px; min-height: 40px; white-space: nowrap; }
+    .chip[aria-pressed="true"] { background: #24476b; color: #fff; border-color: #1b3654; font-weight: 600; }
+    .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 84px; z-index: 50; background: #065f46; color: #fff; padding: 10px 16px; border-radius: 4px; font-size: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.25); max-width: calc(100% - 24px); }
+    @media (min-width: 768px) { .toast { bottom: 24px; } }
+    input[type=file].foto { font-size: 13px; max-width: 100%; }
+  </style>
+</head>
+<body class="h-screen flex bg-slate-200 text-slate-800 text-[14px] font-sans antialiased">
+<aside id="sidebar" class="hidden md:flex w-64 md:w-56 shrink-0 bg-navy text-slate-100 text-[13px] flex-col fixed inset-y-0 left-0 z-30 md:static md:z-auto overflow-y-auto">
+  <div class="px-3 py-2.5 bg-navy-dark flex items-start justify-between gap-2">
+    <div class="min-w-0">
+      <div class="font-semibold leading-tight"><!-- {{ estaleiro.nome }} -->Estaleiro Exemplo Ltda</div>
+      <div class="text-[11px] font-normal text-slate-300 mt-0.5">
+        <!-- {{ usuario.nome }} ({{ usuario.papel_rotulo }}) -->Ana (Adm)
+      </div>
+    </div>
+    <button type="button" id="btn-fecha-menu" class="md:hidden text-white text-lg leading-none px-1" aria-label="Fechar menu">×</button>
+  </div>
+  <a href="inicio_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Início</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Operação</div>
+  <a href="os_lista_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Ordens de serviço</a>
+  <a href="horas_v2.html" class="block px-3 py-1.5 bg-accent text-slate-900 font-semibold" aria-current="page">Apontamento</a>
+  <a href="barcos_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Barcos (fichas e fotos)</a>
+  <a href="clientes_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Clientes</a>
+  <!-- ENC/APONTADOR: o bloco Financeiro, o Painel do dono e Configurações NÃO são gerados ({% if usuario.perfil in ['dono','admin'] %} no template, nunca CSS/JS; API também barra). -->
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Financeiro</div>
+  <a href="despesas_lista_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a pagar</a>
+  <a href="receber_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a receber</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Dono</div>
+  <a href="produtividade_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Produtividade das equipes</a>
+  <a href="equipes_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Equipes e funcionários</a>
+  <a href="config_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Configurações</a>
+  <a href="login.html" class="block px-3 py-1.5 mt-auto border-t border-white/10 hover:bg-navy-mid">Sair</a>
+</aside>
+<div id="sidebar-overlay" class="hidden fixed inset-0 bg-slate-900/40 z-20 md:hidden"></div>
+<main id="app" class="flex-1 flex flex-col min-w-0 overflow-y-auto pb-[4.5rem] md:pb-0">
+  <header class="bg-white border-b border-slate-300 px-3 sm:px-4 py-2.5 flex flex-wrap items-center gap-2 no-print">
+    <button type="button" id="btn-abre-menu" class="so-mobile md:hidden shrink-0 border border-slate-400 rounded text-[15px] px-2" aria-label="Abrir menu">☰ Menu</button>
+    <div class="min-w-0 flex-1">
+      <h1 class="text-base sm:text-lg font-semibold leading-tight">Apontamento</h1>
+      <p class="text-[12px] text-slate-500">Lançamento em lote pelo apontador · você: <strong>Yan (Apontador)</strong></p>
+    </div>
+    <a href="produtividade_v2.html" class="btn so-desktop">Ver produtividade (dono)</a>
+  </header>
+  <div class="p-3 sm:p-4 space-y-3">
+
+    <!-- TEMPLATE horas.html (APONTAMENTO_LOTES + APONTAMENTOS). Mesma tela para TODAS as equipes: os campos vêm da config da equipe
+         (EQUIPES.unidade_extra e ATRIBUTOS/ATRIBUTO_OPCOES). Quem lança é o APONTADOR, nunca o peão.
+         Nenhum valor em R$ nesta tela (Enc e Apontador nunca veem custo; API também barra).
+         Ao salvar: grava 1 lote + N apontamentos, cada um com fator_gravado (cópia do fator do dia), criado_por e criado_em;
+         edição grava editado_por/editado_em. Servidor recusa: horas > 24 no dia por pessoa, opção de atributo de outra equipe,
+         lote repetido (chave de idempotência do formulário).
+         Form: <input type="hidden" name="csrf_token" value="{{ csrf_token }}"> -->
+    <section class="bg-white border border-slate-300 p-3 space-y-3">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <label class="block"><span class="lbl">Data</span><input id="f-data" type="date" class="inp w-full" value="2026-10-26"></label>
+        <label class="block"><span class="lbl">1. OS</span><select id="f-os" class="inp w-full"></select></label>
+        <label class="block"><span class="lbl">2. Serviço</span><select id="f-servico" class="inp w-full"></select></label>
+      </div>
+      <div>
+        <span class="lbl">3. Equipe <span class="text-slate-400">(vem do serviço; troque se precisar)</span></span>
+        <div id="f-equipes" class="flex gap-2 overflow-x-auto pb-1"></div>
+        <p id="aviso-equipe" class="hidden text-[12px] text-amber-800 mt-1"></p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-3">
+        <div class="flex border border-slate-400 rounded-sm overflow-hidden" role="group" aria-label="Como lançar o tempo">
+          <button type="button" class="modo-h px-3 text-[13px] min-h-[44px] md:min-h-[32px] bg-navy text-white font-semibold" data-modo="horas" aria-pressed="true">Horas</button>
+          <button type="button" class="modo-h px-3 text-[13px] min-h-[44px] md:min-h-[32px] bg-white border-l border-slate-400" data-modo="ini" aria-pressed="false">Início e fim</button>
+        </div>
+        <div class="flex items-center gap-1">
+          <input id="h-todos" class="inp w-20 text-right" inputmode="decimal" placeholder="8" aria-label="Horas para todos">
+          <button type="button" id="btn-todos" class="btn">Mesmas horas p/ todos</button>
+        </div>
+        <button type="button" id="btn-repetir" class="btn">↻ Repetir último lançamento</button>
+      </div>
+      <p id="txt-repetir" class="text-[12px] text-slate-500"></p>
+    </section>
+
+    <section class="bg-white border border-slate-300">
+      <div class="px-3 py-2 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-semibold" id="tit-membros">Membros da equipe</h2>
+        <span id="contador" class="text-[12px] text-slate-600"></span>
+      </div>
+      <div id="membros" class="divide-y divide-slate-200"></div>
+      <p class="px-3 py-2 text-[12px] text-slate-500 border-t border-slate-200">Quem não trabalhou fica em branco e é ignorado. A foto é opcional e <strong>vai para a ficha do barco</strong>, com o selo “do apontamento”.</p>
+      <div class="hidden md:flex justify-end gap-2 px-3 py-3 border-t border-slate-200">
+        <button type="button" class="btn btn-primario btn-salvar" disabled>Salvar lançamentos</button>
+      </div>
+    </section>
+
+    <section class="bg-white border border-slate-300">
+      <div class="px-3 py-2 border-b border-slate-200 bg-slate-50"><h2 class="font-semibold">Lançados hoje · quem apontou e quando</h2></div>
+      <ul id="hoje" class="divide-y divide-slate-200 text-[13px]"></ul>
+    </section>
+
+    <!-- Conferência da semana: Adm/Dono e Enc veem; o Apontador vê só os lançamentos dele. -->
+    <section class="bg-white border border-slate-300">
+      <div class="px-3 py-2 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-semibold">Conferência da semana · 19/10 a 24/10/2026</h2>
+          <p class="text-[12px] text-slate-600"><span class="inline-block w-3 h-3 align-middle bg-red-100 border border-red-300"></span> sem apontamento (equipes de presença diária) · <span class="inline-block w-3 h-3 align-middle bg-amber-100 border border-amber-400"></span> acima de 10 h · <sup class="font-bold text-violet-700">E</sup> lançado pelo encarregado</p>
+        </div>
+        <div class="flex border border-slate-400 rounded-sm overflow-hidden" role="tablist">
+          <button type="button" class="aba-sem px-3 text-[13px] min-h-[44px] md:min-h-[32px] bg-navy text-white font-semibold" data-aba="pessoa" aria-selected="true">Por pessoa</button>
+          <button type="button" class="aba-sem px-3 text-[13px] min-h-[44px] md:min-h-[32px] bg-white border-l border-slate-400" data-aba="servico" aria-selected="false">Por serviço</button>
+        </div>
+      </div>
+      <div id="sem-pessoa" class="p-3 space-y-2"></div>
+      <div id="sem-servico" class="p-3 space-y-2 hidden"></div>
+    </section>
+
+  </div>
+<div class="barra-acao-mobile">
+<button type="button" class="btn btn-primario btn-salvar" disabled>Salvar lançamentos</button>
+</div>
+</main>
+
+<dialog id="dlg-confirma" class="dlg max-w-md w-[calc(100%-2rem)] p-0 rounded-sm border border-slate-300 shadow-lg">
+  <form method="dialog" class="bg-white">
+    <div class="px-4 py-3 border-b border-slate-200 font-semibold">Salvar estes lançamentos?</div>
+    <div class="dlg-body px-4 py-3 text-[13px] space-y-2" id="conf-corpo"></div>
+    <div class="dlg-acoes px-4 py-3 border-t border-slate-200 flex justify-end gap-2">
+      <button type="submit" value="cancel" class="btn">Voltar</button>
+      <button type="submit" value="ok" class="btn btn-primario" id="btn-conf-ok">Salvar</button>
+    </div>
+  </form>
+</dialog>
+<script>
+  (function () {
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("sidebar-overlay");
+    function fecharMenu() { sidebar.classList.add("hidden"); sidebar.classList.remove("flex"); overlay.classList.add("hidden"); document.body.classList.remove("menu-aberto"); }
+    function abrirMenu() { sidebar.classList.remove("hidden"); sidebar.classList.add("flex"); overlay.classList.remove("hidden"); document.body.classList.add("menu-aberto"); }
+    document.getElementById("btn-abre-menu").addEventListener("click", abrirMenu);
+    document.getElementById("btn-fecha-menu").addEventListener("click", fecharMenu);
+    overlay.addEventListener("click", fecharMenu);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharMenu(); });
+  })();
+  window.brl = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  window.num = (n, d = 1) => Number(n).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  window.lerNum = (s) => parseFloat(String(s || "").replace(/\./g, "").replace(",", ".")) || 0;
+  window.toast = (msg) => { const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); };
+</script>
+<script src="prototipo_dados.js"></script>
+<script>
+
+(function () {
+  const params = new URLSearchParams(location.search);
+  const fOS = document.getElementById("f-os"), fSv = document.getElementById("f-servico"), fEq = document.getElementById("f-equipes");
+  let equipe = null, modo = "horas", valores = {};
+  Object.entries(OS_ABERTAS).forEach(([k, o]) => fOS.insertAdjacentHTML("beforeend", `<option value="${k}">${o.titulo} · ${o.tipo}</option>`));
+  fOS.value = OS_ABERTAS[params.get("os")] ? params.get("os") : "0145";
+  Object.entries(EQUIPES).forEach(([k, e]) => fEq.insertAdjacentHTML("beforeend", `<button type="button" class="chip" data-eq="${k}" aria-pressed="false">${e.nome}</button>`));
+  function carregaServicos() {
+    fSv.innerHTML = OS_ABERTAS[fOS.value].servicos.map(([s, e]) => `<option value="${s}" data-eq="${e}">${s} (${EQUIPES[e].nome})</option>`).join("");
+    const pedido = params.get("servico");
+    if (pedido && [...fSv.options].some((o) => o.value === pedido)) fSv.value = pedido;
+    escolheEquipe(fSv.selectedOptions[0].dataset.eq);
+  }
+  function escolheEquipe(k) {
+    equipe = k; valores = {};
+    fEq.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.eq === k ? "true" : "false"));
+    const sug = fSv.selectedOptions[0].dataset.eq;
+    const av = document.getElementById("aviso-equipe");
+    av.classList.toggle("hidden", sug === k);
+    av.textContent = sug === k ? "" : `Este serviço é da equipe ${EQUIPES[sug].nome}. Você está lançando para ${EQUIPES[k].nome} (ajuda de outra equipe).`;
+    render();
+  }
+  function horasDoDiaEmOutras(p) {
+    return LANCADOS_HOJE.filter((l) => l.p === p && l.e !== equipe);
+  }
+  function lerHoras(m) {
+    const v = valores[m] || {};
+    if (modo === "ini") {
+      if (!v.ini || !v.fim) return 0;
+      const [a, b] = [v.ini, v.fim].map((x) => { const [h, mi] = x.split(":").map(Number); return h + mi / 60; });
+      return Math.max(0, b - a);
+    }
+    return lerNum(v.h);
+  }
+  function render() {
+    const e = EQUIPES[equipe];
+    document.getElementById("tit-membros").textContent = `Membros da equipe ${e.nome} (${e.membros.length})`;
+    const box = document.getElementById("membros");
+    box.innerHTML = e.membros.map((m, i) => {
+      const v = valores[m] || {};
+      const qtd = e.unidade ? `<label class="block"><span class="lbl">${e.unidade.rotulo} (${e.unidade.sigla})</span><input class="inp w-full text-right f-q" data-m="${m}" inputmode="decimal" placeholder="0" value="${v.q || ""}"></label>` : "";
+      const atr = e.atributos.map((a) => `<label class="block"><span class="lbl">${a.rotulo}</span><select class="inp w-full f-a" data-m="${m}"><option value="">—</option>${a.opcoes.map(([o]) => `<option ${v.a === o ? "selected" : ""}>${o}</option>`).join("")}</select></label>`).join("");
+      const tempo = modo === "horas"
+        ? `<label class="block"><span class="lbl">Horas</span><input class="inp w-full text-right f-h" data-m="${m}" inputmode="decimal" placeholder="0" value="${v.h || ""}"></label>`
+        : `<div class="grid grid-cols-2 gap-2"><label class="block"><span class="lbl">Início</span><input type="time" class="inp w-full f-ini" data-m="${m}" value="${v.ini || ""}"></label><label class="block"><span class="lbl">Fim</span><input type="time" class="inp w-full f-fim" data-m="${m}" value="${v.fim || ""}"></label></div>`;
+      const cols = 1 + (e.unidade ? 1 : 0) + e.atributos.length;
+      return `<div class="px-3 py-3 linha" data-m="${m}">
+        <div class="flex items-center justify-between gap-2 mb-2"><span class="font-semibold">${m}</span><span class="alerta text-[12px]"></span></div>
+        <div class="grid grid-cols-1 ${cols > 1 ? "sm:grid-cols-" + Math.min(cols, 3) : ""} gap-2">${tempo}${qtd}${atr}</div>
+        <label class="mt-2 inline-flex items-center gap-2 text-[13px] text-navy cursor-pointer min-h-[44px] md:min-h-0"><span class="btn">📷 Foto</span><input type="file" class="sr-only foto" accept="image/*" capture="environment"><span class="foto-nome text-slate-500">opcional · vai para a ficha do barco</span></label>
+      </div>`;
+    }).join("");
+    box.querySelectorAll("input,select").forEach((el) => el.addEventListener("input", ler));
+    box.querySelectorAll(".foto").forEach((el) => el.addEventListener("change", () => { el.parentElement.querySelector(".foto-nome").textContent = (el.files[0] ? el.files[0].name : "foto") + " · vai para a ficha do barco ✓"; }));
+    atualiza();
+  }
+  function ler(ev) {
+    const el = ev.target, m = el.dataset.m; if (!m) return;
+    valores[m] = valores[m] || {};
+    if (el.classList.contains("f-h")) valores[m].h = el.value;
+    if (el.classList.contains("f-q")) valores[m].q = el.value;
+    if (el.classList.contains("f-a")) valores[m].a = el.value;
+    if (el.classList.contains("f-ini")) valores[m].ini = el.value;
+    if (el.classList.contains("f-fim")) valores[m].fim = el.value;
+    atualiza();
+  }
+  let bloqueia = false;
+  function atualiza() {
+    const e = EQUIPES[equipe]; let n = 0; bloqueia = false;
+    document.querySelectorAll("#membros .linha").forEach((row) => {
+      const m = row.dataset.m, h = lerHoras(m), outras = horasDoDiaEmOutras(m);
+      const totalDia = h + outras.reduce((a, l) => a + l.h, 0);
+      const al = row.querySelector(".alerta"); let html = "";
+      if (h > 0) n++;
+      if (outras.length) html += `<span class="tag bg-violet-100 text-violet-800">já tem ${num(outras.reduce((a, l) => a + l.h, 0))} h hoje em ${outras.map((l) => EQUIPES[l.e].nome).join(", ")}</span> `;
+      if (totalDia > 24) { html += `<span class="tag bg-red-600 text-white">${num(totalDia)} h no dia: passa de 24 h</span>`; bloqueia = true; }
+      else if (totalDia > 10) html += `<span class="tag bg-amber-100 text-amber-800">${num(totalDia)} h no dia: acima de 10 h, confira</span>`;
+      else if (h > 0 && modo === "ini") html += `<span class="text-slate-500">${num(h)} h</span>`;
+      al.innerHTML = html;
+    });
+    document.getElementById("contador").textContent = `${n} de ${e.membros.length} com horas`;
+    document.querySelectorAll(".btn-salvar").forEach((b) => { b.disabled = n === 0 || bloqueia; b.textContent = bloqueia ? "Corrija as horas" : n ? `Salvar ${n} lançamento${n > 1 ? "s" : ""}` : "Salvar lançamentos"; });
+    const ult = ultimo();
+    document.getElementById("txt-repetir").textContent = ult.length ? `Último da equipe ${e.nome}: ${DIAS_SEMANA[ult[0].d]} · ${ult[0].s} (OS ${ult[0].os}) · ${ult.length} pessoa(s).` : `Sem lançamento anterior da equipe ${e.nome} nesta semana.`;
+    document.getElementById("btn-repetir").disabled = !ult.length;
+  }
+  function ultimo() {
+    const L = APONTAMENTOS.filter((a) => a.e === equipe);
+    if (!L.length) return [];
+    const d = Math.max(...L.map((a) => a.d));
+    return L.filter((a) => a.d === d);
+  }
+  document.getElementById("btn-repetir").addEventListener("click", () => {
+    const ult = ultimo(); if (!ult.length) return;
+    if (OS_ABERTAS[ult[0].os]) { fOS.value = ult[0].os; fSv.innerHTML = OS_ABERTAS[fOS.value].servicos.map(([s, e]) => `<option value="${s}" data-eq="${e}">${s} (${EQUIPES[e].nome})</option>`).join(""); fSv.value = ult[0].s; }
+    const eq = equipe; valores = {};
+    modo = "horas"; marcaModo();
+    ult.forEach((a) => { valores[a.p] = { h: String(a.h).replace(".", ","), q: a.q != null ? String(a.q).replace(".", ",") : "", a: a.at || "" }; });
+    equipe = eq; const keep = valores; render(); valores = keep; render();
+    toast("Último lançamento copiado. Confira e salve.");
+  });
+  document.getElementById("btn-todos").addEventListener("click", () => {
+    const h = document.getElementById("h-todos").value || "8";
+    if (modo !== "horas") { modo = "horas"; marcaModo(); }
+    EQUIPES[equipe].membros.forEach((m) => { valores[m] = valores[m] || {}; valores[m].h = h; });
+    render();
+  });
+  function marcaModo() {
+    document.querySelectorAll(".modo-h").forEach((x) => { const on = x.dataset.modo === modo; x.setAttribute("aria-pressed", on); x.classList.toggle("bg-navy", on); x.classList.toggle("text-white", on); x.classList.toggle("font-semibold", on); x.classList.toggle("bg-white", !on); });
+  }
+  document.querySelectorAll(".modo-h").forEach((b) => b.addEventListener("click", () => { modo = b.dataset.modo; marcaModo(); render(); }));
+  fOS.addEventListener("change", carregaServicos);
+  fSv.addEventListener("change", () => escolheEquipe(fSv.selectedOptions[0].dataset.eq));
+  fEq.addEventListener("click", (ev) => { const c = ev.target.closest(".chip"); if (c) escolheEquipe(c.dataset.eq); });
+
+  // salvar
+  const dlg = document.getElementById("dlg-confirma");
+  document.querySelectorAll(".btn-salvar").forEach((b) => b.addEventListener("click", () => {
+    const e = EQUIPES[equipe];
+    const linhas = e.membros.filter((m) => lerHoras(m) > 0).map((m) => {
+      const v = valores[m] || {}; const op = e.atributos[0] && v.a ? e.atributos[0].opcoes.find(([o]) => o === v.a) : null;
+      return `<li>${m}: <strong>${num(lerHoras(m))} h</strong>${e.unidade && v.q ? ` · ${v.q} ${e.unidade.sigla}` : ""}${v.a ? ` · ${v.a}${op ? ` (fator gravado ${num(op[1])})` : ""}` : ""}</li>`;
+    });
+    const qt = e.unidade ? e.membros.reduce((a, m) => a + lerNum((valores[m] || {}).q), 0) : 0;
+    document.getElementById("conf-corpo").innerHTML = `<p>${new Date(document.getElementById("f-data").value + "T12:00").toLocaleDateString("pt-BR")} · OS ${fOS.value} · ${fSv.value} · equipe ${e.nome}</p><ul class="list-disc pl-5">${linhas.join("")}</ul>
+      <p class="text-slate-600">Total: ${num(e.membros.reduce((a, m) => a + lerHoras(m), 0))} h${e.unidade ? ` · ${num(qt)} ${e.unidade.sigla} (somado à parte, nunca junto com horas)` : ""}.</p>
+      <p class="text-[12px] text-slate-500">Fica registrado: lançado por Yan (Apontador) agora.</p>`;
+    dlg.showModal();
+  }));
+  dlg.addEventListener("close", () => {
+    if (dlg.returnValue !== "ok") return;
+    const btns = document.querySelectorAll(".btn-salvar");
+    btns.forEach((b) => { b.disabled = true; b.textContent = "Salvando…"; });
+    setTimeout(() => {
+      const e = EQUIPES[equipe], agora = new Date();
+      const hora = agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      e.membros.filter((m) => lerHoras(m) > 0).forEach((m) => {
+        const v = valores[m] || {};
+        LANCADOS_HOJE.unshift({ p: m, e: equipe, os: fOS.value, s: fSv.value, h: lerHoras(m), q: v.q ? lerNum(v.q) : null, at: v.a || null, quem: "Yan (Apontador)", quando: "26/10/2026 " + hora });
+      });
+      valores = {}; render(); renderHoje();
+      toast("Lançamentos salvos. Registrado: Yan (Apontador), " + hora + ".");
+    }, 900);
+  });
+  function renderHoje() {
+    document.getElementById("hoje").innerHTML = LANCADOS_HOJE.map((l) => `<li class="px-3 py-2.5">
+      <div class="flex flex-wrap justify-between gap-x-3"><span><strong>${l.p}</strong> · ${EQUIPES[l.e].nome} › ${l.s} (OS ${l.os})</span><span class="font-semibold whitespace-nowrap">${num(l.h)} h${l.q != null && EQUIPES[l.e].unidade ? ` · ${num(l.q)} ${EQUIPES[l.e].unidade.sigla}` : ""}${l.at ? ` · ${l.at}` : ""}</span></div>
+      <div class="text-[12px] text-slate-500">lançado por ${l.quem} em ${l.quando}${l.editado ? ` · <span class="text-violet-700">editado por ${l.editado}</span>` : ""}</div></li>`).join("");
+  }
+  // conferência da semana
+  function renderSemana() {
+    const pessoas = {};
+    APONTAMENTOS.forEach((a) => { const k = a.p + "|" + a.e; (pessoas[k] = pessoas[k] || []).push(a); });
+    const html = Object.keys(pessoas).sort().map((k) => {
+      const [p, e] = k.split("|"), L = pessoas[k], eq = EQUIPES[e];
+      let tot = 0, qt = 0;
+      const dias = DIAS_SEMANA.map((d, i) => {
+        const doDia = L.filter((a) => a.d === i), h = doDia.reduce((s, a) => s + a.h, 0); tot += h; qt += doDia.reduce((s, a) => s + (a.q || 0), 0);
+        const enc = doDia.some((a) => a.quem.includes("Enc"));
+        let cls = "bg-white border-slate-200", txt = h ? num(h) : "—";
+        if (!h && eq.presencaDiaria && i < 5) cls = "bg-red-100 border-red-300 text-red-800";
+        else if (!h) cls = "bg-slate-50 border-slate-200 text-slate-400";
+        if (h > 10) cls = "bg-amber-100 border-amber-400 text-amber-900 font-semibold";
+        return `<div class="border ${cls} text-center py-1 rounded-sm" title="${d}"><div class="text-[10px] text-slate-500">${d.slice(0, 3)}</div><div class="text-[13px]">${txt}${enc ? '<sup class="font-bold text-violet-700">E</sup>' : ""}</div></div>`;
+      }).join("");
+      return `<div class="border border-slate-200 p-2"><div class="flex flex-wrap justify-between gap-2 mb-1.5"><span class="font-semibold">${p} <span class="font-normal text-slate-500 text-[12px]">${eq.nome}</span></span>
+        <span class="text-[13px]">Total <strong>${num(tot)} h</strong>${eq.unidade ? ` · <strong>${num(qt)} ${eq.unidade.sigla}</strong>` : ""}</span></div>
+        <div class="grid grid-cols-6 gap-1">${dias}</div></div>`;
+    }).join("");
+    document.getElementById("sem-pessoa").innerHTML = html;
+    const sv = {};
+    APONTAMENTOS.forEach((a) => { const k = a.os + "|" + a.s + "|" + a.e; sv[k] = sv[k] || { h: 0, q: 0, p: new Set() }; sv[k].h += a.h; sv[k].q += a.q || 0; sv[k].p.add(a.p); });
+    document.getElementById("sem-servico").innerHTML = Object.entries(sv).sort().map(([k, v]) => {
+      const [os, s, e] = k.split("|"), eq = EQUIPES[e];
+      return `<div class="border border-slate-200 p-2 flex flex-wrap justify-between gap-2"><div><div class="font-semibold">${s}</div><div class="text-[12px] text-slate-500">OS ${os} · ${eq.nome} · ${v.p.size} pessoa(s)</div></div>
+        <div class="text-right text-[13px]"><div><strong>${num(v.h)} h</strong></div>${eq.unidade ? `<div><strong>${num(v.q)} ${eq.unidade.sigla}</strong></div>` : ""}</div></div>`;
+    }).join("") + `<p class="text-[12px] text-slate-500">Horas e quantidades (kg, m²) têm totais separados; nunca se somam.</p>`;
+  }
+  document.querySelectorAll(".aba-sem").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".aba-sem").forEach((x) => { const on = x === b; x.setAttribute("aria-selected", on); x.classList.toggle("bg-navy", on); x.classList.toggle("text-white", on); x.classList.toggle("font-semibold", on); x.classList.toggle("bg-white", !on); });
+    document.getElementById("sem-pessoa").classList.toggle("hidden", b.dataset.aba !== "pessoa");
+    document.getElementById("sem-servico").classList.toggle("hidden", b.dataset.aba !== "servico");
+  }));
+  carregaServicos(); renderHoje(); renderSemana();
+})();
+
+</script>
+</body>
+</html>

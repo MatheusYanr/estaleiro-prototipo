@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ficha do barco</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: "#24476b", dark: "#1b3654", mid: "#2f5a85", pale: "#e8eef5" },
+            accent: "#f2b134"
+          },
+          fontFamily: {
+            sans: ["Segoe UI", "system-ui", "Tahoma", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+    <style>
+    .btn { border: 1px solid #94a3b8; background: linear-gradient(#fff,#e6ecf2); padding: 6px 12px; border-radius: 3px; font-size: 13px; line-height: 1.2; }
+    .btn:hover { background: linear-gradient(#fff,#d9e1ea); }
+    .btn-primario { background: #24476b; color: #fff; border-color: #1b3654; font-weight: 600; }
+    .btn-primario:hover { background: #1b3654; }
+    .btn-perigo { background: #fff; color: #b91c1c; border-color: #fca5a5; }
+    .btn-perigo:hover { background: #fef2f2; }
+    .btn:disabled, .btn-primario:disabled { opacity: .4; cursor: not-allowed; }
+    .inp { border: 1px solid #9fb1c5; padding: 5px 8px; background: #fff; border-radius: 2px; font-size: 13px; }
+    .lbl { font-size: 11px; color: #475569; display: block; margin-bottom: 2px; }
+    .tag { padding: 1px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; white-space: nowrap; }
+    table.dados { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.dados th { background: #e8eef5; text-align: left; font-weight: 600; padding: 6px 8px; border: 1px solid #c7d2df; }
+    table.dados td { padding: 6px 8px; border: 1px solid #dde3ea; background: #fff; }
+    table.dados tbody tr:hover td { background: #fff8e1; }
+    table.dados tfoot td { background: #e8eef5; font-weight: 600; }
+    .tab-btn[aria-selected="true"] {
+      border-bottom-color: #24476b;
+      color: #1b3654;
+      font-weight: 600;
+      background: #f8fafc;
+    }
+    details.cat-custo > summary::-webkit-details-marker { display: none; }
+    details.cat-custo[open] .seta { transform: rotate(90deg); display: inline-block; }
+    details.cat-custo[open] { border-color: #24476b; }
+    dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+    dialog { border: 1px solid #cbd5e1; box-shadow: 0 10px 25px rgba(15,23,42,.2); }
+    
+    main, #app { min-width: 0; }
+    main > div, main > header { min-width: 0; max-width: 100%; }
+    .overflow-x-auto { min-width: 0; width: 100%; max-width: 100%; }
+    section, article, label, .item-despesa { min-width: 0; }
+    table.dados tr.selecionada td { background: #fde68a !important; }
+    
+    html { -webkit-text-size-adjust: 100%; }
+    #btn-abre-menu, #btn-fecha-menu {
+      min-height: 44px; min-width: 44px;
+      align-items: center; justify-content: center;
+    }
+    .so-desktop { }
+    .so-mobile { }
+    .card-filtro { min-height: 44px; }
+    .os-card, .titulo-card, .despesa-card { min-height: 44px; }
+    @media (max-width: 767px) {
+      .btn, .btn-primario, .btn-perigo, a.btn, a.btn-primario {
+        min-height: 44px; min-width: 44px; padding: 10px 14px; font-size: 14px;
+        align-items: center; justify-content: center;
+      }
+      .so-desktop { display: none !important; }
+      table.dados.resp { min-width: 0 !important; width: 100% !important; }
+      .inp { min-height: 44px; padding: 8px 10px; font-size: 16px; width: 100%; }
+      textarea.inp { min-height: 88px; font-size: 16px; }
+      .tab-btn {
+        min-height: 44px; padding-left: 16px; padding-right: 16px;
+        display: inline-flex; align-items: center; white-space: nowrap;
+      }
+      dialog.dlg {
+        width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+        margin: 0; border: none; border-radius: 0;
+      }
+      dialog.dlg form { min-height: 100%; display: flex; flex-direction: column; }
+      dialog.dlg .dlg-body { flex: 1; overflow-y: auto; }
+      dialog.dlg .dlg-acoes {
+        position: sticky; bottom: 0; background: #fff;
+        display: flex; gap: 8px;
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+      }
+      dialog.dlg .dlg-acoes .btn, dialog.dlg .dlg-acoes button {
+        flex: 1; justify-content: center;
+      }
+      .barra-acao-mobile {
+        display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+        background: #fff; border-top: 1px solid #cbd5e1;
+        padding: 8px 12px; padding-bottom: max(8px, env(safe-area-inset-bottom));
+        gap: 8px;
+      }
+      .barra-acao-mobile .btn,
+      .barra-acao-mobile .btn-primario,
+      .barra-acao-mobile a { flex: 1; }
+      body.menu-aberto { overflow: hidden; }
+      aside a {
+        min-height: 44px; display: flex; align-items: center;
+      }
+      table.dados.resp thead { display: none; }
+      table.dados.resp, table.dados.resp tbody, table.dados.resp tfoot { display: block; width: 100%; }
+      table.dados.resp tr {
+        display: block; border: 1px solid #c7d2df; margin: 0 0 8px 0; background: #fff;
+      }
+      table.dados.resp td, table.dados.resp tfoot td {
+        display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        border: none; border-bottom: 1px solid #e2e8f0; padding: 10px 12px;
+        min-height: 44px; text-align: left !important; background: inherit;
+      }
+      table.dados.resp td:last-child, table.dados.resp tfoot td:last-child { border-bottom: none; }
+      table.dados.resp td::before, table.dados.resp tfoot td::before {
+        content: attr(data-label); font-size: 11px; color: #475569; font-weight: 600;
+        flex: 0 0 42%; max-width: 42%;
+      }
+      table.dados.resp td[data-label=""]::before,
+      table.dados.resp td:not([data-label])::before { content: none; flex: 0; max-width: none; }
+      table.dados.resp tfoot td { background: #e8eef5; font-weight: 600; }
+      table.dados.resp tfoot tr { margin-bottom: 0; }
+    }
+    @media (min-width: 768px) {
+      .barra-acao-mobile, .so-mobile, #btn-abre-menu { display: none !important; }
+      aside a { min-height: 0; display: block; }
+    }
+    @media print {
+      aside, .no-print, .barra-acao-mobile { display: none !important; }
+      main { overflow: visible !important; }
+    }
+  
+    .chip { border: 1px solid #94a3b8; background: #fff; border-radius: 9999px; padding: 6px 14px; font-size: 13px; min-height: 40px; white-space: nowrap; }
+    .chip[aria-pressed="true"] { background: #24476b; color: #fff; border-color: #1b3654; font-weight: 600; }
+    .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 84px; z-index: 50; background: #065f46; color: #fff; padding: 10px 16px; border-radius: 4px; font-size: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.25); max-width: calc(100% - 24px); }
+    @media (min-width: 768px) { .toast { bottom: 24px; } }
+    input[type=file].foto { font-size: 13px; max-width: 100%; }
+  </style>
+</head>
+<body class="h-screen flex bg-slate-200 text-slate-800 text-[14px] font-sans antialiased">
+<aside id="sidebar" class="hidden md:flex w-64 md:w-56 shrink-0 bg-navy text-slate-100 text-[13px] flex-col fixed inset-y-0 left-0 z-30 md:static md:z-auto overflow-y-auto">
+  <div class="px-3 py-2.5 bg-navy-dark flex items-start justify-between gap-2">
+    <div class="min-w-0">
+      <div class="font-semibold leading-tight"><!-- {{ estaleiro.nome }} -->Estaleiro Exemplo Ltda</div>
+      <div class="text-[11px] font-normal text-slate-300 mt-0.5">
+        <!-- {{ usuario.nome }} ({{ usuario.papel_rotulo }}) -->Ana (Adm)
+      </div>
+    </div>
+    <button type="button" id="btn-fecha-menu" class="md:hidden text-white text-lg leading-none px-1" aria-label="Fechar menu">×</button>
+  </div>
+  <a href="inicio_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Início</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Operação</div>
+  <a href="os_lista_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Ordens de serviço</a>
+  <a href="horas_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Apontamento</a>
+  <a href="barcos_v2.html" class="block px-3 py-1.5 bg-accent text-slate-900 font-semibold" aria-current="page">Barcos (fichas e fotos)</a>
+  <a href="clientes_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Clientes</a>
+  <!-- ENC/APONTADOR: o bloco Financeiro, o Painel do dono e Configurações NÃO são gerados ({% if usuario.perfil in ['dono','admin'] %} no template, nunca CSS/JS; API também barra). -->
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Financeiro</div>
+  <a href="despesas_lista_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a pagar</a>
+  <a href="receber_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a receber</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Dono</div>
+  <a href="produtividade_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Produtividade das equipes</a>
+  <a href="equipes_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Equipes e funcionários</a>
+  <a href="config_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Configurações</a>
+  <a href="login.html" class="block px-3 py-1.5 mt-auto border-t border-white/10 hover:bg-navy-mid">Sair</a>
+</aside>
+<div id="sidebar-overlay" class="hidden fixed inset-0 bg-slate-900/40 z-20 md:hidden"></div>
+<main id="app" class="flex-1 flex flex-col min-w-0 overflow-y-auto pb-[4.5rem] md:pb-0">
+  <header class="bg-white border-b border-slate-300 px-3 sm:px-4 py-2.5 flex flex-wrap items-center gap-2 no-print">
+    <button type="button" id="btn-abre-menu" class="so-mobile md:hidden shrink-0 border border-slate-400 rounded text-[15px] px-2" aria-label="Abrir menu">☰ Menu</button>
+    <a href="barcos_v2.html" class="text-navy hover:underline text-[13px] shrink-0">← Barcos</a>
+    <div class="min-w-0 basis-full md:basis-auto md:flex-1">
+      <h1 class="text-base sm:text-lg font-semibold leading-tight" id="b-titulo">Barco</h1>
+      <p class="text-[12px] text-slate-500" id="b-sub"></p>
+    </div>
+    <div class="flex border-b border-slate-300 overflow-x-auto basis-full text-[13px]" role="tablist">
+      <button type="button" class="tab-btn shrink-0 px-4 py-2 border-b-2 border-transparent" role="tab" aria-selected="true" data-aba="resumo">Resumo</button>
+      <button type="button" class="tab-btn shrink-0 px-4 py-2 border-b-2 border-transparent" role="tab" aria-selected="false" data-aba="tempo">Linha do tempo</button>
+      <button type="button" class="tab-btn shrink-0 px-4 py-2 border-b-2 border-transparent" role="tab" aria-selected="false" data-aba="docs">Documentos e fotos</button>
+    </div>
+  </header>
+  <div class="p-3 sm:p-4 space-y-3">
+
+    <!-- TEMPLATE barco.html · BARCOS + OS do barco + DOCUMENTOS (barco_id obrigatório; os_id e servico_id opcionais;
+         tipo; origem upload|apontamento; criado_em; autor; status_backup; chave_storage em bucket privado) + OS_EVENTOS (linha do tempo).
+         Arquivos: só imagem/PDF, limite de tamanho, foto reduzida (~1600 px) e EXIF/GPS removido no servidor; acesso por link temporário
+         conferindo o estaleiro. Zip: só Dono/Admin (não gerar o botão para os outros perfis), roda em segundo plano, link expira, geração registrada. -->
+    <div id="aviso-id" class="hidden bg-amber-50 border border-amber-300 text-amber-900 px-3 py-2 text-[13px]">Protótipo: este barco não tem ficha de exemplo. Mostrando o B/P Mar Azul.</div>
+    <div id="aba-resumo" class="space-y-3">
+      <section class="bg-white border border-slate-300 p-3 grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-2" id="tie"></section>
+      <section class="bg-white border border-slate-300">
+        <div class="px-3 py-2 border-b border-slate-200 bg-slate-50 flex justify-between items-center gap-2"><h2 class="font-semibold">OS deste barco</h2><a href="os_lista_v2.html" class="btn">Ver todas as OS</a></div>
+        <ul id="lista-os" class="divide-y divide-slate-200"></ul>
+      </section>
+    </div>
+    <div id="aba-tempo" class="hidden space-y-3"></div>
+    <div id="aba-docs" class="hidden space-y-3">
+      <section class="bg-emerald-50 border border-emerald-300 px-3 py-2 text-[13px] flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span class="font-semibold text-emerald-800">Salvo na nuvem ✓</span>
+        <span class="text-slate-700">Último backup: 26/10/2026 às 03:00</span>
+        <span class="text-slate-700">Espaço do estaleiro: 3,2 GB de 10 GB</span>
+        <span class="flex-1 h-1.5 bg-emerald-200 rounded-full overflow-hidden min-w-[80px]"><span class="block h-full bg-emerald-600" style="width:32%"></span></span>
+      </section>
+      <section class="bg-white border border-slate-300 p-3 space-y-2">
+        <div class="flex flex-wrap gap-2 items-center">
+          <label class="btn btn-primario cursor-pointer inline-flex items-center gap-2">📷 Tirar foto ou enviar arquivo<input id="upload" type="file" class="sr-only" accept="image/*,application/pdf" capture="environment"></label>
+          <button type="button" id="btn-zip" class="btn">⬇ Baixar tudo deste barco (.zip)</button>
+        </div>
+        <p class="text-[12px] text-slate-500">Só foto ou PDF, até 15 MB. A foto é reduzida automaticamente e a localização (GPS) é apagada. A data entra sozinha.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+          <label class="block"><span class="lbl">Tipo</span><select id="f-tipo" class="inp w-full"><option value="">Todos</option><option>Foto</option><option>Nota fiscal</option><option>Documento do barco/TIE</option><option>Orçamento</option><option>Outro</option></select></label>
+          <label class="block"><span class="lbl">OS</span><select id="f-os" class="inp w-full"></select></label>
+          <label class="block"><span class="lbl">Período</span><select id="f-per" class="inp w-full"><option value="">Qualquer data</option><option value="2026-10">Outubro/2026</option><option value="2026">2026</option><option value="2025">2025</option></select></label>
+        </div>
+      </section>
+      <div id="grade" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2"></div>
+    </div>
+  </div>
+<div class="barra-acao-mobile">
+<label class="btn btn-primario cursor-pointer inline-flex items-center justify-center">📷 Foto / arquivo<input id="upload-m" type="file" class="sr-only" accept="image/*,application/pdf" capture="environment"></label>
+</div>
+</main>
+
+<dialog id="dlg-up" class="dlg max-w-md w-[calc(100%-2rem)] p-0 rounded-sm border border-slate-300 shadow-lg">
+  <form method="dialog" class="bg-white">
+    <div class="px-4 py-3 border-b border-slate-200 font-semibold">Guardar na ficha do barco</div>
+    <div class="dlg-body px-4 py-3 space-y-3 text-[13px]">
+      <p id="up-nome" class="text-slate-600"></p>
+      <label class="block"><span class="lbl">Tipo</span><select id="up-tipo" class="inp w-full"><option>Foto</option><option>Nota fiscal</option><option>Documento do barco/TIE</option><option>Orçamento</option><option>Outro</option></select></label>
+      <label class="block"><span class="lbl">OS (opcional)</span><select id="up-os" class="inp w-full"></select></label>
+      <label class="block"><span class="lbl">Serviço (opcional)</span><select id="up-sv" class="inp w-full"><option value="">—</option></select></label>
+      <p class="text-[12px] text-slate-500">Data: hoje, automática. Autor: você.</p>
+    </div>
+    <div class="dlg-acoes px-4 py-3 border-t border-slate-200 flex justify-end gap-2"><button type="submit" value="cancel" class="btn">Voltar</button><button type="submit" value="ok" class="btn btn-primario">Guardar</button></div>
+  </form>
+</dialog>
+<dialog id="dlg-ver" class="dlg max-w-lg w-[calc(100%-2rem)] p-0 rounded-sm border border-slate-300 shadow-lg">
+  <form method="dialog" class="bg-white">
+    <div class="px-4 py-3 border-b border-slate-200 font-semibold" id="ver-tit">Arquivo</div>
+    <div class="dlg-body px-4 py-3 text-[13px] space-y-2" id="ver-corpo"></div>
+    <div class="dlg-acoes px-4 py-3 border-t border-slate-200 flex justify-end gap-2"><button type="submit" class="btn">Fechar</button></div>
+  </form>
+</dialog>
+<script>
+  (function () {
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("sidebar-overlay");
+    function fecharMenu() { sidebar.classList.add("hidden"); sidebar.classList.remove("flex"); overlay.classList.add("hidden"); document.body.classList.remove("menu-aberto"); }
+    function abrirMenu() { sidebar.classList.remove("hidden"); sidebar.classList.add("flex"); overlay.classList.remove("hidden"); document.body.classList.add("menu-aberto"); }
+    document.getElementById("btn-abre-menu").addEventListener("click", abrirMenu);
+    document.getElementById("btn-fecha-menu").addEventListener("click", fecharMenu);
+    overlay.addEventListener("click", fecharMenu);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharMenu(); });
+  })();
+  window.brl = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  window.num = (n, d = 1) => Number(n).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  window.lerNum = (s) => parseFloat(String(s || "").replace(/\./g, "").replace(",", ".")) || 0;
+  window.toast = (msg) => { const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); };
+</script>
+<script src="prototipo_dados.js"></script>
+<script>
+
+(function () {
+  const P = new URLSearchParams(location.search);
+  let b = BARCOS.find((x) => x.id === (P.get("id") || "mar-azul"));
+  if (!b) { b = BARCOS[0]; document.getElementById("aviso-id").classList.remove("hidden"); }
+  const c = CLIENTES.find((x) => x.id === b.cliente);
+  const oss = OS_DO_BARCO[b.id] || [];
+  const dt = (s) => s.split("-").reverse().join("/");
+  document.title = b.nome + " · Ficha do barco";
+  document.getElementById("b-titulo").textContent = b.nome;
+  document.getElementById("b-sub").innerHTML = `Cliente: <a class="text-navy underline" href="clientes_v2.html">${c.nome}</a> · Barco de pesca${b.obs ? " · " + b.obs : ""}`;
+  const campo = (l, v, extra = "") => `<div><div class="text-[11px] text-slate-500">${l}</div><div class="${extra}">${v}</div></div>`;
+  document.getElementById("tie").innerHTML = campo("Nº de inscrição (TIE)", b.inscricao) + campo("Porto", b.porto) + campo("Comprimento", num(b.comp) + " m") + campo("Arqueação bruta (AB)", b.ab)
+    + campo("Material do casco", b.casco) + campo("Ano", b.ano) + campo("Porte (calculado)", PORTE(b.ab), "font-semibold") + campo("Faixa (calculada)", FAIXA(b.comp), "font-semibold")
+    + `<div class="col-span-2 lg:col-span-4 text-[12px] text-amber-800">Porte e faixa usam critério de <strong>EXEMPLO</strong>, a confirmar com o documento da Marinha.</div>`
+    + campo("Categoria Marinha", '<span class="text-slate-500">em breve</span>');
+  const linkOS = (o) => ["0142", "0145", "0154"].includes(o.n) ? `os_detalhe_v2.html${o.n === "0142" ? "" : "?os=" + o.n}` : null;
+  document.getElementById("lista-os").innerHTML = oss.length ? oss.map((o) => { const l = linkOS(o);
+    const inner = `<div class="flex flex-wrap justify-between gap-2"><span><strong>OS ${o.n}</strong> <span class="tag ${o.tipo === "Construção" ? "bg-teal-100 text-teal-800" : "bg-slate-100 text-slate-700"}">${o.tipo}</span> <span class="tag ${o.estado === "Fechada" ? "bg-slate-700 text-white" : "bg-blue-100 text-blue-800"}">${o.estado}</span></span><span class="text-[13px]">custo ${o.custo}</span></div><div class="text-[12px] text-slate-500">${o.resumo} · entrada ${o.entrada}</div>`;
+    return `<li>${l ? `<a href="${l}" class="block px-3 py-2.5 hover:bg-amber-50">${inner}</a>` : `<button type="button" class="w-full text-left px-3 py-2.5 hover:bg-amber-50 os-fechada" data-n="${o.n}">${inner}</button>`}</li>`; }).join("")
+    : `<li class="px-3 py-4 text-slate-500 text-[13px]">Nenhuma OS ainda. <a class="underline text-navy" href="os_lista_v2.html">Abrir uma OS</a></li>`;
+  document.querySelectorAll(".os-fechada").forEach((x) => x.addEventListener("click", () => { const o = oss.find((y) => y.n === x.dataset.n); abrirVer(`OS ${o.n} · ${o.estado}`, `<p>${o.resumo}</p><p>Entrada ${o.entrada} · custo final ${o.custo}.</p><p class="text-slate-500">OS fechada: só leitura. Os arquivos dela estão na aba Documentos e fotos.</p>`); }));
+  // linha do tempo
+  const EV = { "0142": [["2026-10-02", "📝", "OS aberta como Reparo por Ana (Adm)"], ["2026-10-05", "✅", "Orçamento v2 aceito pelo cliente (Carlos registrou)"], ["2026-10-05", "🏗", "Docagem / subida na carreira · Guindaste 3,0 h"], ["2026-10-08", "🧾", "Despesa: eixo propulsor R$ 7.800,00 (Mecânica)"], ["2026-10-12", "➕", "Aditivo A1 aceito: troca de 4 chapas no costado"], ["2026-10-16", "🧾", "Despesa: cabos e terminais R$ 200,00 (Elétrica › Fixação de painel solar)"], ["2026-10-23", "⏱", "Apontamento: Lucas 5,5 h em Fixação de painel solar; Pedro 10 h em Troca de eixo"]],
+    "0118": [["2026-03-10", "📝", "OS aberta como Reparo"], ["2026-03-25", "🔒", "OS fechada · custo final R$ 9.870,00"]], "0097": [["2025-07-22", "📝", "OS aberta como Reparo"], ["2025-08-02", "🔒", "OS fechada · custo final R$ 6.420,00"]],
+    "0145": [["2026-03-10", "📝", "OS aberta como Construção"], ["2026-10-23", "⏱", "Apontamento: equipe de Solda em Montagem do casco"]] };
+  document.getElementById("aba-tempo").innerHTML = oss.map((o) => {
+    const itens = (EV[o.n] || []).map(([d, i, t]) => ({ d, i, t })).concat(DOCUMENTOS.filter((x) => x.barco === b.id && x.os === o.n).map((x) => ({ d: x.data, i: ICONE_TIPO[x.tipo], t: `${x.tipo}: ${x.nome}${x.origem === "apontamento" ? " (do apontamento)" : ""}` })));
+    itens.sort((a, z) => a.d.localeCompare(z.d));
+    return `<section class="bg-white border border-slate-300"><div class="px-3 py-2 border-b border-slate-200 bg-slate-50 font-semibold">OS ${o.n} · ${o.tipo} · ${o.resumo}</div>
+      <ol class="p-3 space-y-2 border-l-2 border-navy/30 ml-4">${itens.map((x) => `<li class="relative pl-3"><span class="absolute -left-[1.15rem] top-0 bg-white">${x.i}</span><span class="text-[12px] text-slate-500 mr-2">${dt(x.d)}</span>${x.t}</li>`).join("")}</ol></section>`;
+  }).join("") || `<p class="text-slate-500">Ainda não há eventos neste barco.</p>`;
+  // documentos
+  const fOS = document.getElementById("f-os"), upOS = document.getElementById("up-os");
+  fOS.innerHTML = `<option value="">Todas</option><option value="-">Sem OS (do barco)</option>` + oss.map((o) => `<option value="${o.n}">OS ${o.n}</option>`).join("");
+  upOS.innerHTML = `<option value="">— (só do barco)</option>` + oss.map((o) => `<option value="${o.n}">OS ${o.n} · ${o.resumo}</option>`).join("");
+  upOS.addEventListener("change", () => { const os = OS_ABERTAS[upOS.value]; document.getElementById("up-sv").innerHTML = `<option value="">—</option>` + (os ? os.servicos.map(([s]) => `<option>${s}</option>`).join("") : ""); });
+  function grade() {
+    const t = document.getElementById("f-tipo").value, o = fOS.value, p = document.getElementById("f-per").value;
+    const L = DOCUMENTOS.filter((d) => d.barco === b.id && (!t || d.tipo === t) && (!o || (o === "-" ? !d.os : d.os === o)) && (!p || d.data.startsWith(p)));
+    document.getElementById("grade").innerHTML = L.map((d) => `<button type="button" class="ver text-left bg-white border border-slate-300 hover:border-navy" data-id="${d.id}">
+      <div class="aspect-[4/3] flex items-center justify-center text-3xl relative" style="background:${d.cor}">${ICONE_TIPO[d.tipo]}${d.origem === "apontamento" ? '<span class="absolute top-1 left-1 tag bg-violet-600 text-white">do apontamento</span>' : ""}<span class="absolute bottom-1 right-1 text-[11px] text-emerald-700 bg-white/80 px-1 rounded">☁ ✓</span></div>
+      <div class="p-2"><div class="text-[12px] font-medium leading-snug line-clamp-2">${d.nome}</div><div class="text-[11px] text-slate-500">${dt(d.data)}${d.os ? " · OS " + d.os : ""}${d.servico ? " · " + d.servico : ""}</div></div></button>`).join("") || `<p class="col-span-full text-slate-500 text-[13px] py-4">Nenhum arquivo com esse filtro.</p>`;
+    document.querySelectorAll(".ver").forEach((x) => x.addEventListener("click", () => { const d = DOCUMENTOS.find((y) => y.id == x.dataset.id);
+      abrirVer(d.nome, `<div class="aspect-video flex items-center justify-center text-6xl" style="background:${d.cor}">${ICONE_TIPO[d.tipo]}</div>
+        <p>${d.tipo} · ${dt(d.data)}${d.os ? " · OS " + d.os : ""}${d.servico ? " › " + d.servico : ""}</p><p class="text-slate-600">Enviado por ${d.autor} · origem: ${d.origem === "apontamento" ? "apontamento" : "upload"} · <span class="text-emerald-700">salvo na nuvem ✓</span></p>`); }));
+  }
+  ["f-tipo", "f-per"].forEach((id) => document.getElementById(id).addEventListener("input", grade)); fOS.addEventListener("input", grade);
+  const dlgUp = document.getElementById("dlg-up"); let arq = "foto.jpg";
+  ["upload", "upload-m"].forEach((id) => document.getElementById(id).addEventListener("change", (ev) => { const f = ev.target.files[0]; if (!f) return; arq = f.name; document.getElementById("up-nome").textContent = f.name; dlgUp.showModal(); ev.target.value = ""; }));
+  dlgUp.addEventListener("close", () => { if (dlgUp.returnValue !== "ok") return;
+    DOCUMENTOS.unshift({ id: Date.now(), barco: b.id, tipo: document.getElementById("up-tipo").value, os: upOS.value || null, servico: document.getElementById("up-sv").value || null, data: "2026-10-26", origem: "upload", autor: "Carlos (Dono)", nome: arq, cor: "#f1f5f9" });
+    abrirAba("docs"); grade(); toast("Guardado na ficha do barco · salvo na nuvem ✓"); });
+  document.getElementById("btn-zip").addEventListener("click", () => abrirVer("Preparando o .zip", `<p>Estamos juntando <strong>${DOCUMENTOS.filter((d) => d.barco === b.id).length} arquivos</strong> do ${b.nome}, organizados por OS e serviço.</p><p>Quando ficar pronto, o link chega no seu e-mail e vale por <strong>4 horas</strong>. Fica registrado quem pediu e quando.</p><p class="text-[12px] text-slate-500">Só o dono ou o administrador pode baixar tudo.</p>`));
+  const dlgVer = document.getElementById("dlg-ver");
+  function abrirVer(t, h) { document.getElementById("ver-tit").textContent = t; document.getElementById("ver-corpo").innerHTML = h; dlgVer.showModal(); }
+  function abrirAba(a) { document.querySelectorAll(".tab-btn").forEach((x) => x.setAttribute("aria-selected", x.dataset.aba === a)); ["resumo", "tempo", "docs"].forEach((k) => document.getElementById("aba-" + k).classList.toggle("hidden", k !== a)); }
+  document.querySelectorAll(".tab-btn").forEach((x) => x.addEventListener("click", () => abrirAba(x.dataset.aba)));
+  grade(); if (P.get("aba")) abrirAba(P.get("aba"));
+})();
+
+</script>
+</body>
+</html>

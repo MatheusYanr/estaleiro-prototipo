@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Barcos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: "#24476b", dark: "#1b3654", mid: "#2f5a85", pale: "#e8eef5" },
+            accent: "#f2b134"
+          },
+          fontFamily: {
+            sans: ["Segoe UI", "system-ui", "Tahoma", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+    <style>
+    .btn { border: 1px solid #94a3b8; background: linear-gradient(#fff,#e6ecf2); padding: 6px 12px; border-radius: 3px; font-size: 13px; line-height: 1.2; }
+    .btn:hover { background: linear-gradient(#fff,#d9e1ea); }
+    .btn-primario { background: #24476b; color: #fff; border-color: #1b3654; font-weight: 600; }
+    .btn-primario:hover { background: #1b3654; }
+    .btn-perigo { background: #fff; color: #b91c1c; border-color: #fca5a5; }
+    .btn-perigo:hover { background: #fef2f2; }
+    .btn:disabled, .btn-primario:disabled { opacity: .4; cursor: not-allowed; }
+    .inp { border: 1px solid #9fb1c5; padding: 5px 8px; background: #fff; border-radius: 2px; font-size: 13px; }
+    .lbl { font-size: 11px; color: #475569; display: block; margin-bottom: 2px; }
+    .tag { padding: 1px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; white-space: nowrap; }
+    table.dados { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.dados th { background: #e8eef5; text-align: left; font-weight: 600; padding: 6px 8px; border: 1px solid #c7d2df; }
+    table.dados td { padding: 6px 8px; border: 1px solid #dde3ea; background: #fff; }
+    table.dados tbody tr:hover td { background: #fff8e1; }
+    table.dados tfoot td { background: #e8eef5; font-weight: 600; }
+    .tab-btn[aria-selected="true"] {
+      border-bottom-color: #24476b;
+      color: #1b3654;
+      font-weight: 600;
+      background: #f8fafc;
+    }
+    details.cat-custo > summary::-webkit-details-marker { display: none; }
+    details.cat-custo[open] .seta { transform: rotate(90deg); display: inline-block; }
+    details.cat-custo[open] { border-color: #24476b; }
+    dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+    dialog { border: 1px solid #cbd5e1; box-shadow: 0 10px 25px rgba(15,23,42,.2); }
+    
+    main, #app { min-width: 0; }
+    main > div, main > header { min-width: 0; max-width: 100%; }
+    .overflow-x-auto { min-width: 0; width: 100%; max-width: 100%; }
+    section, article, label, .item-despesa { min-width: 0; }
+    table.dados tr.selecionada td { background: #fde68a !important; }
+    
+    html { -webkit-text-size-adjust: 100%; }
+    #btn-abre-menu, #btn-fecha-menu {
+      min-height: 44px; min-width: 44px;
+      align-items: center; justify-content: center;
+    }
+    .so-desktop { }
+    .so-mobile { }
+    .card-filtro { min-height: 44px; }
+    .os-card, .titulo-card, .despesa-card { min-height: 44px; }
+    @media (max-width: 767px) {
+      .btn, .btn-primario, .btn-perigo, a.btn, a.btn-primario {
+        min-height: 44px; min-width: 44px; padding: 10px 14px; font-size: 14px;
+        align-items: center; justify-content: center;
+      }
+      .so-desktop { display: none !important; }
+      table.dados.resp { min-width: 0 !important; width: 100% !important; }
+      .inp { min-height: 44px; padding: 8px 10px; font-size: 16px; width: 100%; }
+      textarea.inp { min-height: 88px; font-size: 16px; }
+      .tab-btn {
+        min-height: 44px; padding-left: 16px; padding-right: 16px;
+        display: inline-flex; align-items: center; white-space: nowrap;
+      }
+      dialog.dlg {
+        width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+        margin: 0; border: none; border-radius: 0;
+      }
+      dialog.dlg form { min-height: 100%; display: flex; flex-direction: column; }
+      dialog.dlg .dlg-body { flex: 1; overflow-y: auto; }
+      dialog.dlg .dlg-acoes {
+        position: sticky; bottom: 0; background: #fff;
+        display: flex; gap: 8px;
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+      }
+      dialog.dlg .dlg-acoes .btn, dialog.dlg .dlg-acoes button {
+        flex: 1; justify-content: center;
+      }
+      .barra-acao-mobile {
+        display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+        background: #fff; border-top: 1px solid #cbd5e1;
+        padding: 8px 12px; padding-bottom: max(8px, env(safe-area-inset-bottom));
+        gap: 8px;
+      }
+      .barra-acao-mobile .btn,
+      .barra-acao-mobile .btn-primario,
+      .barra-acao-mobile a { flex: 1; }
+      body.menu-aberto { overflow: hidden; }
+      aside a {
+        min-height: 44px; display: flex; align-items: center;
+      }
+      table.dados.resp thead { display: none; }
+      table.dados.resp, table.dados.resp tbody, table.dados.resp tfoot { display: block; width: 100%; }
+      table.dados.resp tr {
+        display: block; border: 1px solid #c7d2df; margin: 0 0 8px 0; background: #fff;
+      }
+      table.dados.resp td, table.dados.resp tfoot td {
+        display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        border: none; border-bottom: 1px solid #e2e8f0; padding: 10px 12px;
+        min-height: 44px; text-align: left !important; background: inherit;
+      }
+      table.dados.resp td:last-child, table.dados.resp tfoot td:last-child { border-bottom: none; }
+      table.dados.resp td::before, table.dados.resp tfoot td::before {
+        content: attr(data-label); font-size: 11px; color: #475569; font-weight: 600;
+        flex: 0 0 42%; max-width: 42%;
+      }
+      table.dados.resp td[data-label=""]::before,
+      table.dados.resp td:not([data-label])::before { content: none; flex: 0; max-width: none; }
+      table.dados.resp tfoot td { background: #e8eef5; font-weight: 600; }
+      table.dados.resp tfoot tr { margin-bottom: 0; }
+    }
+    @media (min-width: 768px) {
+      .barra-acao-mobile, .so-mobile, #btn-abre-menu { display: none !important; }
+      aside a { min-height: 0; display: block; }
+    }
+    @media print {
+      aside, .no-print, .barra-acao-mobile { display: none !important; }
+      main { overflow: visible !important; }
+    }
+  
+    .chip { border: 1px solid #94a3b8; background: #fff; border-radius: 9999px; padding: 6px 14px; font-size: 13px; min-height: 40px; white-space: nowrap; }
+    .chip[aria-pressed="true"] { background: #24476b; color: #fff; border-color: #1b3654; font-weight: 600; }
+    .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 84px; z-index: 50; background: #065f46; color: #fff; padding: 10px 16px; border-radius: 4px; font-size: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.25); max-width: calc(100% - 24px); }
+    @media (min-width: 768px) { .toast { bottom: 24px; } }
+    input[type=file].foto { font-size: 13px; max-width: 100%; }
+  </style>
+</head>
+<body class="h-screen flex bg-slate-200 text-slate-800 text-[14px] font-sans antialiased">
+<aside id="sidebar" class="hidden md:flex w-64 md:w-56 shrink-0 bg-navy text-slate-100 text-[13px] flex-col fixed inset-y-0 left-0 z-30 md:static md:z-auto overflow-y-auto">
+  <div class="px-3 py-2.5 bg-navy-dark flex items-start justify-between gap-2">
+    <div class="min-w-0">
+      <div class="font-semibold leading-tight"><!-- {{ estaleiro.nome }} -->Estaleiro Exemplo Ltda</div>
+      <div class="text-[11px] font-normal text-slate-300 mt-0.5">
+        <!-- {{ usuario.nome }} ({{ usuario.papel_rotulo }}) -->Ana (Adm)
+      </div>
+    </div>
+    <button type="button" id="btn-fecha-menu" class="md:hidden text-white text-lg leading-none px-1" aria-label="Fechar menu">×</button>
+  </div>
+  <a href="inicio_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Início</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Operação</div>
+  <a href="os_lista_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Ordens de serviço</a>
+  <a href="horas_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Apontamento</a>
+  <a href="barcos_v2.html" class="block px-3 py-1.5 bg-accent text-slate-900 font-semibold" aria-current="page">Barcos (fichas e fotos)</a>
+  <a href="clientes_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Clientes</a>
+  <!-- ENC/APONTADOR: o bloco Financeiro, o Painel do dono e Configurações NÃO são gerados ({% if usuario.perfil in ['dono','admin'] %} no template, nunca CSS/JS; API também barra). -->
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Financeiro</div>
+  <a href="despesas_lista_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a pagar</a>
+  <a href="receber_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a receber</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Dono</div>
+  <a href="produtividade_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Produtividade das equipes</a>
+  <a href="equipes_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Equipes e funcionários</a>
+  <a href="config_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Configurações</a>
+  <a href="login.html" class="block px-3 py-1.5 mt-auto border-t border-white/10 hover:bg-navy-mid">Sair</a>
+</aside>
+<div id="sidebar-overlay" class="hidden fixed inset-0 bg-slate-900/40 z-20 md:hidden"></div>
+<main id="app" class="flex-1 flex flex-col min-w-0 overflow-y-auto pb-[4.5rem] md:pb-0">
+  <header class="bg-white border-b border-slate-300 px-3 sm:px-4 py-2.5 flex flex-wrap items-center gap-2 no-print">
+    <button type="button" id="btn-abre-menu" class="so-mobile md:hidden shrink-0 border border-slate-400 rounded text-[15px] px-2" aria-label="Abrir menu">☰ Menu</button>
+    <h1 class="text-base sm:text-lg font-semibold mr-auto">Barcos · fichas, documentos e fotos</h1>
+    <button type="button" class="btn btn-primario so-desktop btn-novo">+ Novo barco</button>
+  </header>
+  <div class="p-3 sm:p-4 space-y-3">
+
+    <!-- TEMPLATE barcos.html · busca global em BARCOS, CLIENTES e DOCUMENTOS (só do próprio estaleiro: tenant_id + RLS). -->
+    <section class="bg-white border border-slate-300 p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+      <label class="block sm:col-span-2"><span class="lbl">Barco, cliente ou nome do arquivo</span><input id="q" type="search" class="inp w-full" placeholder="Ex.: Mar Azul, Pesca Exemplo, painel solar…"></label>
+      <label class="block"><span class="lbl">Tipo de arquivo</span><select id="tipo" class="inp w-full"><option value="">Todos</option><option>Foto</option><option>Nota fiscal</option><option>Documento do barco/TIE</option><option>Orçamento</option><option>Outro</option></select></label>
+      <label class="block"><span class="lbl">Período</span><select id="periodo" class="inp w-full"><option value="">Qualquer data</option><option value="2026-10">Outubro/2026</option><option value="2026">2026</option><option value="2025">2025</option></select></label>
+    </section>
+    <section>
+      <h2 class="font-semibold mb-2" id="tit-barcos">Barcos</h2>
+      <div id="barcos" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2"></div>
+    </section>
+    <section class="bg-white border border-slate-300">
+      <div class="px-3 py-2 border-b border-slate-200 bg-slate-50"><h2 class="font-semibold" id="tit-arq">Arquivos encontrados</h2></div>
+      <ul id="arquivos" class="divide-y divide-slate-200"></ul>
+    </section>
+  </div>
+<div class="barra-acao-mobile">
+<button type="button" class="btn btn-primario btn-novo">+ Novo barco</button>
+</div>
+</main>
+
+<dialog id="dlg" class="dlg max-w-lg w-[calc(100%-2rem)] p-0 rounded-sm border border-slate-300 shadow-lg">
+  <form method="dialog" class="bg-white">
+    <div class="px-4 py-3 border-b border-slate-200 font-semibold">Novo barco (dados do TIE)</div>
+    <div class="dlg-body px-4 py-3 space-y-3 text-[13px]">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <label class="block sm:col-span-2"><span class="lbl">Nome do barco</span><input id="b-nome" class="inp w-full" placeholder="Ex.: B/P Nova Esperança"></label>
+        <label class="block sm:col-span-2"><span class="lbl">Cliente (armador)</span><select id="b-cli" class="inp w-full"></select></label>
+        <label class="block"><span class="lbl">Nº de inscrição (TIE)</span><input class="inp w-full" inputmode="numeric"></label>
+        <label class="block"><span class="lbl">Porto de inscrição</span><input class="inp w-full" value="Itajaí/SC"></label>
+        <label class="block"><span class="lbl">Comprimento (m)</span><input id="b-comp" class="inp w-full text-right" inputmode="decimal" placeholder="18,5"></label>
+        <label class="block"><span class="lbl">Arqueação bruta (AB)</span><input id="b-ab" class="inp w-full text-right" inputmode="decimal" placeholder="62"></label>
+        <label class="block"><span class="lbl">Material do casco</span><select class="inp w-full"><option>Aço</option><option>Madeira</option><option>Fibra</option><option>Alumínio</option></select></label>
+        <label class="block"><span class="lbl">Ano de construção</span><input class="inp w-full" inputmode="numeric" placeholder="2009"></label>
+      </div>
+      <div class="grid grid-cols-2 gap-2 bg-slate-50 border border-slate-200 p-2">
+        <div><div class="lbl">Porte (calculado)</div><div id="b-porte" class="font-semibold">—</div></div>
+        <div><div class="lbl">Faixa (calculada)</div><div id="b-faixa" class="font-semibold">—</div></div>
+        <p class="col-span-2 text-[12px] text-amber-800">Critério de <strong>EXEMPLO</strong> (porte pela AB: até 20 pequeno, até 100 médio, acima grande; faixa pelo comprimento). A confirmar com o documento da Marinha.</p>
+      </div>
+      <div><div class="lbl">Categoria Marinha</div><div class="text-slate-500">em breve</div></div>
+    </div>
+    <div class="dlg-acoes px-4 py-3 border-t border-slate-200 flex justify-end gap-2"><button type="submit" value="cancel" class="btn">Voltar</button><button type="submit" value="ok" class="btn btn-primario">Cadastrar barco</button></div>
+  </form>
+</dialog>
+<script>
+  (function () {
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("sidebar-overlay");
+    function fecharMenu() { sidebar.classList.add("hidden"); sidebar.classList.remove("flex"); overlay.classList.add("hidden"); document.body.classList.remove("menu-aberto"); }
+    function abrirMenu() { sidebar.classList.remove("hidden"); sidebar.classList.add("flex"); overlay.classList.remove("hidden"); document.body.classList.add("menu-aberto"); }
+    document.getElementById("btn-abre-menu").addEventListener("click", abrirMenu);
+    document.getElementById("btn-fecha-menu").addEventListener("click", fecharMenu);
+    overlay.addEventListener("click", fecharMenu);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharMenu(); });
+  })();
+  window.brl = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  window.num = (n, d = 1) => Number(n).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  window.lerNum = (s) => parseFloat(String(s || "").replace(/\./g, "").replace(",", ".")) || 0;
+  window.toast = (msg) => { const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); };
+</script>
+<script src="prototipo_dados.js"></script>
+<script>
+
+(function () {
+  const cli = (id) => CLIENTES.find((c) => c.id === id) || { nome: "—" };
+  function render() {
+    const q = document.getElementById("q").value.trim().toLowerCase(), tipo = document.getElementById("tipo").value, per = document.getElementById("periodo").value;
+    const docs = DOCUMENTOS.filter((d) => {
+      const b = BARCOS.find((x) => x.id === d.barco);
+      const txt = (d.nome + " " + (d.servico || "") + " " + b.nome + " " + cli(b.cliente).nome).toLowerCase();
+      return (!q || txt.includes(q)) && (!tipo || d.tipo === tipo) && (!per || d.data.startsWith(per));
+    });
+    const filtraArq = tipo || per;
+    const bs = BARCOS.filter((b) => {
+      const txt = (b.nome + " " + cli(b.cliente).nome + " " + b.inscricao).toLowerCase();
+      return filtraArq ? docs.some((d) => d.barco === b.id) : (!q || txt.includes(q) || docs.some((d) => d.barco === b.id));
+    });
+    document.getElementById("tit-barcos").textContent = `Barcos (${bs.length})`;
+    document.getElementById("barcos").innerHTML = bs.map((b) => {
+      const nd = DOCUMENTOS.filter((d) => d.barco === b.id).length, nos = (OS_DO_BARCO[b.id] || []).length;
+      return `<a href="barco_v2.html?id=${b.id}" class="block bg-white border border-slate-300 p-3 hover:border-navy min-h-[44px]">
+        <div class="flex justify-between gap-2"><span class="font-semibold">${b.nome}</span><span class="tag bg-slate-100 text-slate-700">${PORTE(b.ab)}</span></div>
+        <div class="text-[12px] text-slate-600">${cli(b.cliente).nome} · ${num(b.comp)} m · AB ${b.ab} · ${b.casco}</div>
+        <div class="text-[12px] text-slate-500 mt-1">${nos} OS · ${nd} arquivo(s)${b.obs ? " · " + b.obs : ""}</div></a>`;
+    }).join("") || `<p class="text-slate-500 text-[13px]">Nenhum barco com esse filtro.</p>`;
+    document.getElementById("tit-arq").textContent = `Arquivos encontrados (${docs.length})`;
+    document.getElementById("arquivos").innerHTML = docs.map((d) => { const b = BARCOS.find((x) => x.id === d.barco);
+      return `<li><a href="barco_v2.html?id=${d.barco}&aba=docs" class="flex gap-3 items-center px-3 py-2 hover:bg-amber-50 min-h-[44px]"><span class="w-10 h-10 shrink-0 flex items-center justify-center text-lg rounded-sm" style="background:${d.cor}">${ICONE_TIPO[d.tipo]}</span>
+      <span class="min-w-0"><span class="block font-medium truncate">${d.nome}</span><span class="block text-[12px] text-slate-500">${b.nome} · ${d.tipo} · ${d.data.split("-").reverse().join("/")}${d.os ? " · OS " + d.os : ""}${d.origem === "apontamento" ? " · do apontamento" : ""}</span></span></a></li>`; }).join("") || `<li class="px-3 py-4 text-slate-500 text-[13px]">Nenhum arquivo com esse filtro.</li>`;
+  }
+  ["q", "tipo", "periodo"].forEach((id) => document.getElementById(id).addEventListener("input", render));
+  const dlg = document.getElementById("dlg");
+  document.getElementById("b-cli").innerHTML = CLIENTES.map((c) => `<option value="${c.id}">${c.nome}</option>`).join("");
+  function calc() { const ab = lerNum(document.getElementById("b-ab").value), m = lerNum(document.getElementById("b-comp").value);
+    document.getElementById("b-porte").textContent = ab ? PORTE(ab) : "—"; document.getElementById("b-faixa").textContent = m ? FAIXA(m) : "—"; }
+  ["b-ab", "b-comp"].forEach((id) => document.getElementById(id).addEventListener("input", calc));
+  document.querySelectorAll(".btn-novo").forEach((b) => b.addEventListener("click", () => dlg.showModal()));
+  dlg.addEventListener("close", () => { if (dlg.returnValue !== "ok") return;
+    BARCOS.unshift({ id: "novo", nome: document.getElementById("b-nome").value || "B/P Novo Exemplo", cliente: document.getElementById("b-cli").value, inscricao: "—", comp: lerNum(document.getElementById("b-comp").value) || 15, ab: lerNum(document.getElementById("b-ab").value) || 40, casco: "Aço", ano: 2026, porto: "Itajaí/SC" });
+    render(); toast("Barco cadastrado. A ficha dele já pode receber documentos e fotos."); });
+  render();
+})();
+
+</script>
+</body>
+</html>

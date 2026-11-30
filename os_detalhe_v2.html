@@ -43,6 +43,9 @@
       font-weight: 600;
       background: #f8fafc;
     }
+    details.cat-custo > summary::-webkit-details-marker { display: none; }
+    details.cat-custo[open] .seta { transform: rotate(90deg); display: inline-block; }
+    details.cat-custo[open] { border-color: #24476b; }
     dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
     dialog { border: 1px solid #cbd5e1; box-shadow: 0 10px 25px rgba(15,23,42,.2); }
     
@@ -137,13 +140,14 @@
    TEMPLATE: os_detalhe.html (visão Adm/Dono)
    Contexto: os, embarcacao, cliente, orcamento, aditivos,
              apontamentos, despesas, titulos, eventos,
-             usuario, estaleiro, pendencias
+             usuario, estaleiro, pendencias, custos_por_categoria
+   os.tipo: "reparo" | "construcao" (selo no cabeçalho e no campo "Tipo de obra")
    Enc: NÃO GERAR (via {% if %} no template, nunca CSS/JS; API também barra) #cards-financeiros, custos em abas e ações de
         cancelar/fechar. Ver comentários "ENC".
    ============================================================  -->
 
 <!-- TEMPLATE comum: menu lateral. active = 'os' -->
-<aside id="sidebar" class="hidden md:flex w-64 md:w-56 shrink-0 bg-navy text-slate-100 text-[13px] flex-col fixed inset-y-0 left-0 z-30 md:static md:z-auto">
+<aside id="sidebar" class="hidden md:flex w-64 md:w-56 shrink-0 bg-navy text-slate-100 text-[13px] flex-col fixed inset-y-0 left-0 z-30 md:static md:z-auto overflow-y-auto">
   <div class="px-3 py-2.5 bg-navy-dark flex items-start justify-between gap-2">
     <div class="min-w-0">
       <div class="font-semibold leading-tight"><!-- {{ estaleiro.nome }} -->Estaleiro Exemplo Ltda</div>
@@ -153,21 +157,21 @@
     </div>
     <button type="button" id="btn-fecha-menu" class="md:hidden text-white text-lg leading-none px-1" aria-label="Fechar menu">×</button>
   </div>
+  <a href="inicio_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Início</a>
   <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Operação</div>
-  <a href="os_lista_v2.html" class="block px-3 py-1.5 bg-accent text-slate-900 font-semibold">Ordens de serviço</a>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Apontamento de horas</a>
+  <a href="os_lista_v2.html" class="block px-3 py-1.5 bg-accent text-slate-900 font-semibold" aria-current="page">Ordens de serviço</a>
+  <a href="horas_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Apontamento</a>
+  <a href="barcos_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Barcos (fichas e fotos)</a>
+  <a href="clientes_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Clientes</a>
+  <!-- ENC/APONTADOR: o bloco Financeiro, o Painel do dono e Configurações NÃO são gerados ({% if usuario.perfil in ['dono','admin'] %} no template, nunca CSS/JS; API também barra). -->
   <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Financeiro</div>
   <a href="despesas_lista_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a pagar</a>
   <a href="receber_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a receber</a>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Margem por OS</a>
-  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Cadastros</div>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Clientes</a>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Embarcações</a>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Funcionários</a>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Catálogo de serviços</a>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Fornecedores</a>
-  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Configuração</div>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Estaleiro e usuários</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Dono</div>
+  <a href="produtividade_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Produtividade das equipes</a>
+  <a href="equipes_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Equipes e funcionários</a>
+  <a href="config_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Configurações</a>
+  <a href="login.html" class="block px-3 py-1.5 mt-auto border-t border-white/10 hover:bg-navy-mid">Sair</a>
 </aside>
 <div id="sidebar-overlay" class="hidden fixed inset-0 bg-slate-900/40 z-20 md:hidden"></div>
 
@@ -178,11 +182,11 @@
     <button type="button" id="btn-abre-menu" class="so-mobile md:hidden shrink-0 border border-slate-400 rounded text-[15px] px-2" aria-label="Abrir menu">☰ Menu</button>
     <a href="os_lista_v2.html" class="text-navy hover:underline text-[13px] shrink-0">← Lista de OS</a>
     <!--  badge por os.estado  -->
-    <span class="tag bg-blue-100 text-blue-800 text-[12px] shrink-0 order-2 md:order-3">Em execução</span>
+    <span class="shrink-0 order-2 md:order-3 flex gap-1"><span id="selo-tipo" class="tag bg-slate-100 text-slate-700 border border-slate-300 text-[12px]">Reparo</span><span class="tag bg-blue-100 text-blue-800 text-[12px]">Em execução</span></span>
     <div class="min-w-0 basis-full order-3 md:order-2 md:basis-auto md:flex-1">
       <h1 class="text-base sm:text-lg font-semibold leading-tight">
         <!--  OS {{ '%04d'|format(os.numero) }} · {{ embarcacao.prefixo }} {{ embarcacao.nome }}  -->
-        OS 0142 · B/P Mar Azul
+        <span id="titulo-os">OS 0142 · <a href="barco_v2.html" class="text-navy underline decoration-1 underline-offset-2" title="Abrir a ficha do barco">B/P Mar Azul</a></span>
       </h1>
       <p class="text-[12px] text-slate-500">
         <!--  {{ cliente.nome }} · entrada {{ os.data_entrada.strftime('%d/%m/%Y') }}  -->
@@ -244,7 +248,7 @@
       </div>
       <div>
         <div class="text-[11px] text-slate-500">Embarcação e porte</div>
-        <div><!--  {{ embarcacao.nome }} · {{ porte.nome }}  -->Mar Azul · 15–20 m</div>
+        <div><!--  {{ embarcacao.nome }} · {{ porte.nome }}  --><a href="barco_v2.html" class="text-navy underline">B/P Mar Azul</a> · 15–20 m <span class="text-[12px] text-slate-500">(ficha, fotos e documentos)</span></div>
       </div>
       <div>
         <div class="text-[11px] text-slate-500">Problema relatado</div>
@@ -253,6 +257,10 @@
       <div>
         <div class="text-[11px] text-slate-500">Orçamento aprovado</div>
         <div><!--  versão {{ orcamento.versao }} · aceite em {{ orcamento.aceite_em.strftime('%d/%m/%Y') }}  -->Versão 2 · aceito em 05/10/2026</div>
+      </div>
+      <div>
+        <div class="text-[11px] text-slate-500">Tipo de obra</div>
+        <div><span id="campo-tipo"><!--  {{ os.tipo_rotulo }}  -->Reparo (barco já existente)</span> <span class="text-[12px] text-slate-500" title="Regra a definir">🔒 não dá para trocar: a OS já tem lançamentos (regra a definir)</span></div>
       </div>
       <div>
         <div class="text-[11px] text-slate-500">Aberta por</div>
@@ -291,8 +299,8 @@
       </div>
       <div class="bg-white border border-slate-300 p-3">
         <div class="text-[11px] text-slate-500">Custo direto até agora</div>
-        <div class="text-lg font-semibold">R$ 21.310,40</div>
-        <div class="text-[12px] text-slate-600 mt-1">Horas R$ 9.840,40 · material R$ 11.470,00. Sem custo indireto (pátio, energia).</div>
+        <div class="text-lg font-semibold">R$ 14.289,00</div>
+        <div class="text-[12px] text-slate-600 mt-1">Mão de obra R$ 2.819,00 · material R$ 11.470,00. Sem custo indireto (pátio, energia).</div>
       </div>
       <div class="bg-white border border-slate-300 p-3">
         <div class="text-[11px] text-slate-500">Custo previsto no orçamento</div>
@@ -301,13 +309,153 @@
         <div class="mt-1.5">
           <div class="flex justify-between text-[11px] text-slate-600 mb-0.5">
             <span>Usado até agora</span>
-            <span class="font-semibold">63%</span>
+            <span class="font-semibold">42%</span>
           </div>
           <div class="h-2 bg-slate-200 rounded-full overflow-hidden">
-            <div class="h-full bg-navy rounded-full" style="width: 63%"></div>
+            <div class="h-full bg-navy rounded-full" style="width: 42%"></div>
           </div>
         </div>
         <div class="text-[12px] text-slate-500 mt-1">A margem de contribuição só aparece quando o serviço for concluído.</div>
+      </div>
+    </section>
+
+
+    <!--  Custos por EQUIPE (categoria) > SERVIÇO. Mão de obra = horas apontadas × custo/hora gravado no apontamento.
+          ENC: NÃO GERAR este bloco com R$ (usar {% if usuario.perfil != "enc" %} no template, nunca esconder por CSS/JS; API também barra).
+          Para o Enc, gerar só a versão com horas por equipe/serviço.
+          {% for cat in custos_por_categoria %} ... {% for s in cat.servicos %}  -->
+    <section id="custos-equipe" class="bg-white border border-slate-300">
+      <div class="px-3 py-2 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h2 class="font-semibold">Quanto já gastei, por equipe e serviço</h2>
+          <p class="text-[12px] text-slate-600">Toque numa equipe para ver os serviços. Mão de obra = horas apontadas × custo/hora da equipe.</p>
+        </div>
+        <a href="horas_v2.html?os=0142" class="btn btn-primario so-desktop">Apontar horas nesta OS</a>
+      </div>
+      <div class="p-3 space-y-2">
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="border border-slate-200 p-2"><div class="text-[11px] text-slate-500">Mão de obra</div><div class="font-semibold">R$ 2.819,00</div><div class="text-[11px] text-slate-500">46,5 h</div></div>
+          <div class="border border-slate-200 p-2"><div class="text-[11px] text-slate-500">Material</div><div class="font-semibold">R$ 11.470,00</div><div class="text-[11px] text-slate-500">5 notas</div></div>
+          <div class="border border-navy/30 bg-navy-pale p-2"><div class="text-[11px] text-slate-600">Total</div><div class="font-semibold">R$ 14.289,00</div><div class="text-[11px] text-slate-500">5 equipes</div></div>
+        </div>
+        <input id="busca-servico" type="search" class="inp w-full" placeholder="Procurar equipe ou serviço (ex.: elétrica, painel)…" autocomplete="off">
+        
+        <details class="cat-custo border border-slate-300 bg-white" data-busca="mecânica troca de eixo propulsor">
+          <summary class="list-none cursor-pointer px-3 py-2.5 min-h-[44px] flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="flex items-center gap-2 min-w-0"><span class="seta text-slate-500 text-[12px]">▸</span><span class="font-semibold">Mecânica</span><span class="text-[12px] text-slate-500 whitespace-nowrap">1 serviço · 12,0 h</span></span>
+              <span class="font-semibold whitespace-nowrap">R$ 8.376,00</span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] text-slate-500">
+              <div class="flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-orange-500" style="width:59%"></div></div>
+              <span class="whitespace-nowrap">59% · mão de obra R$ 576,00 · material R$ 7.800,00</span>
+            </div>
+          </summary>
+          <div class="border-t border-slate-200 px-3 py-2.5">
+            <div class="flex items-baseline justify-between gap-2">
+              <div class="font-medium min-w-0">Troca de eixo propulsor</div>
+              <div class="font-semibold whitespace-nowrap">R$ 8.376,00</div>
+            </div>
+            <dl class="mt-1 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5 text-[12px] text-slate-600">
+              <div class="flex justify-between gap-2"><dt>Mão de obra · 12,0 h × R$ 48,00/h</dt><dd class="whitespace-nowrap">R$ 576,00</dd></div>
+              <div class="flex justify-between gap-2"><dt>Material · Eixo propulsor (Metalúrgica Exemplo)</dt><dd class="whitespace-nowrap">R$ 7.800,00</dd></div>
+            </dl>
+          </div>
+        </details>
+        <details class="cat-custo border border-slate-300 bg-white" data-busca="pintura raspagem e pintura de casco">
+          <summary class="list-none cursor-pointer px-3 py-2.5 min-h-[44px] flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="flex items-center gap-2 min-w-0"><span class="seta text-slate-500 text-[12px]">▸</span><span class="font-semibold">Pintura</span><span class="text-[12px] text-slate-500 whitespace-nowrap">1 serviço · 16,0 h</span></span>
+              <span class="font-semibold whitespace-nowrap">R$ 3.348,00</span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] text-slate-500">
+              <div class="flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-sky-500" style="width:23%"></div></div>
+              <span class="whitespace-nowrap">23% · mão de obra R$ 608,00 · material R$ 2.740,00</span>
+            </div>
+          </summary>
+          <div class="border-t border-slate-200 px-3 py-2.5">
+            <div class="flex items-baseline justify-between gap-2">
+              <div class="font-medium min-w-0">Raspagem e pintura de casco</div>
+              <div class="font-semibold whitespace-nowrap">R$ 3.348,00</div>
+            </div>
+            <dl class="mt-1 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5 text-[12px] text-slate-600">
+              <div class="flex justify-between gap-2"><dt>Mão de obra · 16,0 h × R$ 38,00/h</dt><dd class="whitespace-nowrap">R$ 608,00</dd></div>
+              <div class="flex justify-between gap-2"><dt>Material · Tinta antiincrustante (rateio 50%) + diluente</dt><dd class="whitespace-nowrap">R$ 2.740,00</dd></div>
+            </dl>
+          </div>
+        </details>
+        <details class="cat-custo border border-slate-300 bg-white" data-busca="solda troca de 4 chapas no costado (aditivo a1)">
+          <summary class="list-none cursor-pointer px-3 py-2.5 min-h-[44px] flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="flex items-center gap-2 min-w-0"><span class="seta text-slate-500 text-[12px]">▸</span><span class="font-semibold">Solda</span><span class="text-[12px] text-slate-500 whitespace-nowrap">1 serviço · 10,0 h</span></span>
+              <span class="font-semibold whitespace-nowrap">R$ 1.250,00</span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] text-slate-500">
+              <div class="flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-red-500" style="width:9%"></div></div>
+              <span class="whitespace-nowrap">9% · mão de obra R$ 520,00 · material R$ 730,00</span>
+            </div>
+          </summary>
+          <div class="border-t border-slate-200 px-3 py-2.5">
+            <div class="flex items-baseline justify-between gap-2">
+              <div class="font-medium min-w-0">Troca de 4 chapas no costado (aditivo A1)</div>
+              <div class="font-semibold whitespace-nowrap">R$ 1.250,00</div>
+            </div>
+            <dl class="mt-1 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5 text-[12px] text-slate-600">
+              <div class="flex justify-between gap-2"><dt>Mão de obra · 10,0 h × R$ 52,00/h</dt><dd class="whitespace-nowrap">R$ 520,00</dd></div>
+              <div class="flex justify-between gap-2"><dt>Material · Chapas do costado (Ferro e Aço Exemplo)</dt><dd class="whitespace-nowrap">R$ 730,00</dd></div>
+            </dl>
+          </div>
+        </details>
+        <details class="cat-custo border border-slate-300 bg-white" data-busca="guindaste docagem / subida na carreira">
+          <summary class="list-none cursor-pointer px-3 py-2.5 min-h-[44px] flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="flex items-center gap-2 min-w-0"><span class="seta text-slate-500 text-[12px]">▸</span><span class="font-semibold">Guindaste</span><span class="text-[12px] text-slate-500 whitespace-nowrap">1 serviço · 3,0 h</span></span>
+              <span class="font-semibold whitespace-nowrap">R$ 840,00</span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] text-slate-500">
+              <div class="flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-amber-500" style="width:6%"></div></div>
+              <span class="whitespace-nowrap">6% · mão de obra R$ 840,00 · material R$ 0,00</span>
+            </div>
+          </summary>
+          <div class="border-t border-slate-200 px-3 py-2.5">
+            <div class="flex items-baseline justify-between gap-2">
+              <div class="font-medium min-w-0">Docagem / subida na carreira</div>
+              <div class="font-semibold whitespace-nowrap">R$ 840,00</div>
+            </div>
+            <dl class="mt-1 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5 text-[12px] text-slate-600">
+              <div class="flex justify-between gap-2"><dt>Mão de obra · 3,0 h × R$ 280,00/h</dt><dd class="whitespace-nowrap">R$ 840,00</dd></div>
+              <div class="flex justify-between gap-2"><dt>Material</dt><dd class="whitespace-nowrap">R$ 0,00</dd></div>
+            </dl>
+          </div>
+        </details>
+        <details class="cat-custo border border-slate-300 bg-white" data-busca="elétrica fixação de painel solar">
+          <summary class="list-none cursor-pointer px-3 py-2.5 min-h-[44px] flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="flex items-center gap-2 min-w-0"><span class="seta text-slate-500 text-[12px]">▸</span><span class="font-semibold">Elétrica</span><span class="text-[12px] text-slate-500 whitespace-nowrap">1 serviço · 5,5 h</span></span>
+              <span class="font-semibold whitespace-nowrap">R$ 475,00</span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] text-slate-500">
+              <div class="flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width:3%"></div></div>
+              <span class="whitespace-nowrap">3% · mão de obra R$ 275,00 · material R$ 200,00</span>
+            </div>
+          </summary>
+          <div class="border-t border-slate-200 px-3 py-2.5">
+            <div class="flex items-baseline justify-between gap-2">
+              <div class="font-medium min-w-0">Fixação de painel solar</div>
+              <div class="font-semibold whitespace-nowrap">R$ 475,00</div>
+            </div>
+            <dl class="mt-1 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5 text-[12px] text-slate-600">
+              <div class="flex justify-between gap-2"><dt>Mão de obra · 5,5 h × R$ 50,00/h</dt><dd class="whitespace-nowrap">R$ 275,00</dd></div>
+              <div class="flex justify-between gap-2"><dt>Material · Cabos e terminais (Casa de Materiais Exemplo)</dt><dd class="whitespace-nowrap">R$ 200,00</dd></div>
+            </dl>
+          </div>
+        </details>
+        <div class="flex items-center justify-between gap-2 border-2 border-navy bg-navy-pale px-3 py-2.5 font-semibold">
+          <span>Total da OS (soma das equipes)</span><span>R$ 14.289,00</span>
+        </div>
+        <p class="text-[12px] text-slate-500">Mecânica R$ 8.376,00 + Pintura R$ 3.348,00 + Solda R$ 1.250,00 + Guindaste R$ 840,00 + Elétrica R$ 475,00 = R$ 14.289,00. Horas e materiais em R$; quantidades (kg, m²) ficam no apontamento, nunca somadas com horas.</p>
+        <p id="sem-servico" class="hidden text-[13px] text-slate-500 py-3 text-center">Nenhuma equipe ou serviço com esse nome nesta OS.</p>
+        <p class="text-[12px] text-slate-500">Sem lançamentos ainda: Hidráulica, Carpintaria/Fibra, Outros.</p>
       </div>
     </section>
 
@@ -330,7 +478,7 @@
           Versão 2 travada em 04/10/2026. Validade ia até 19/10/2026.
           Carlos (Dono) registrou o aceite do cliente em 05/10/2026.
           Com a OS em execução, o orçamento original não pode ser editado — serviço extra entra como aditivo.
-          <a href="#" onclick="alert('Tela em construção');return false;" class="underline text-navy ml-1">Ver versão 1 (substituída)</a>
+          <button type="button" class="underline text-navy ml-1" data-toast="Versão 1 (substituída em 04/10/2026): total R$ 51.200,00. Só leitura.">Ver versão 1 (substituída)</button>
         </div>
 
         <!--  estado vazio:
@@ -410,7 +558,7 @@
       <div id="panel-aditivos" role="tabpanel" aria-labelledby="tab-aditivos" class="p-3 space-y-3 hidden">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <p class="text-[13px] text-slate-600">Serviço extra só entra na receita depois do aceite do cliente (data, quem aceitou e por qual meio).</p>
-          <button type="button" class="btn btn-primario">Incluir aditivo</button>
+          <button type="button" class="btn btn-primario" data-toast="Protótipo: abriria o formulário do aditivo (descrição, valor, aceite do cliente).">Incluir aditivo</button>
         </div>
 
         <!--  {% for aditivo in aditivos %}  -->
@@ -441,7 +589,7 @@
                 <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Valor">R$ 1.950,00</td>
                 <td class="border border-slate-300 px-2 py-1.5" data-label="Aceite do cliente">
                   <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-200 text-amber-900">Sem aceite</span>
-                  <button type="button" class="btn ml-2 text-[12px]">Registrar aceite</button>
+                  <button type="button" class="btn ml-2 text-[12px]" data-toast="Aceite registrado: hoje, por Carlos (Dono), via WhatsApp. A parcela do A2 foi gerada.">Registrar aceite</button>
                 </td>
                 <td class="border border-slate-300 px-2 py-1.5 text-slate-500" data-label="Parcela">Só é gerada depois do aceite</td>
               </tr>
@@ -459,16 +607,17 @@
           <p class="text-[13px] text-slate-600">
             46,5 h apontadas nesta OS (previstas no orçamento: 106,0 h).
             <!--  ENC: omitir a frase de custo abaixo.  -->
-            <span id="custo-horas">Custo das horas até agora: <strong>R$ 9.840,40</strong>.</span>
+            <span id="custo-horas">Custo das horas até agora: <strong>R$ 2.819,00</strong>.</span>
           </p>
-          <a href="#" onclick="alert('Tela em construção');return false;" class="btn btn-primario inline-block">Apontar horas nesta OS</a>
+          <a href="horas_v2.html?os=0142" class="btn btn-primario inline-block">Apontar horas nesta OS</a>
         </div>
         <div class="overflow-x-auto min-w-0 w-full">
-          <table class="dados resp w-full text-[13px] border-collapse md:min-w-[560px]">
+          <table class="dados resp w-full text-[13px] border-collapse md:min-w-[720px]">
             <thead>
               <tr class="bg-navy-pale text-left">
                 <th class="border border-slate-300 px-2 py-1.5 font-semibold">Data</th>
                 <th class="border border-slate-300 px-2 py-1.5 font-semibold">Funcionário</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold">Equipe › serviço</th>
                 <th class="border border-slate-300 px-2 py-1.5 font-semibold text-right">Horas</th>
                 <th class="border border-slate-300 px-2 py-1.5 font-semibold">Tipo</th>
                 <th class="border border-slate-300 px-2 py-1.5 font-semibold">Lançado por</th>
@@ -479,44 +628,48 @@
               <tr class="odd:bg-white even:bg-slate-50 hover:bg-amber-50">
                 <td class="border border-slate-300 px-2 py-1.5" data-label="Data">23/10/2026</td>
                 <td class="border border-slate-300 px-2 py-1.5" data-label="Funcionário">Pedro Exemplo</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Equipe › serviço">Mecânica › Troca de eixo propulsor</td>
                 <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Horas">8,0</td>
                 <td class="border border-slate-300 px-2 py-1.5" data-label="Tipo">Normal</td>
-                <td class="border border-slate-300 px-2 py-1.5" data-label="Lançado por">Rui (Enc)</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Lançado por">Yan (Apontador) · 23/10 17:40</td>
               </tr>
               <tr class="odd:bg-white even:bg-slate-50 hover:bg-amber-50">
                 <td class="border border-slate-300 px-2 py-1.5" data-label="Data">23/10/2026</td>
                 <td class="border border-slate-300 px-2 py-1.5" data-label="Funcionário">Pedro Exemplo</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Equipe › serviço">Mecânica › Troca de eixo propulsor</td>
                 <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Horas">2,0</td>
                 <td class="border border-slate-300 px-2 py-1.5" data-label="Tipo"><span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">Hora extra</span></td>
-                <td class="border border-slate-300 px-2 py-1.5" data-label="Lançado por">Rui (Enc)</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Lançado por">Yan (Apontador) · 23/10 17:40</td>
               </tr>
               <tr class="odd:bg-white even:bg-slate-50 hover:bg-amber-50">
                 <td class="border border-slate-300 px-2 py-1.5" data-label="Data">23/10/2026</td>
                 <td class="border border-slate-300 px-2 py-1.5" data-label="Funcionário">Lucas Exemplo</td>
-                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Horas">8,0</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Equipe › serviço">Elétrica › Fixação de painel solar</td>
+                <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Horas">5,5</td>
                 <td class="border border-slate-300 px-2 py-1.5" data-label="Tipo">Normal</td>
-                <td class="border border-slate-300 px-2 py-1.5" data-label="Lançado por">Rui (Enc)</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Lançado por">Yan (Apontador) · 23/10 17:40</td>
               </tr>
               <!--  {% endfor %}  -->
             </tbody>
           </table>
         </div>
-        <p class="text-[12px] text-slate-500">Lista resumida (últimos lançamentos). O apontamento completo fica em Apontamento de horas. Valor-hora e fator de HE são gravados em cada linha; só Adm e Dono veem esses valores.</p>
+        <p class="text-[12px] text-slate-500">Lista resumida (últimos lançamentos). O apontamento completo (por peão, por dia, com quem apontou) fica em <a href="horas_v2.html?os=0142" class="underline text-navy">Apontamento de horas</a>. Valor-hora e fator de HE são gravados em cada linha; só Adm e Dono veem esses valores.</p>
       </div>
 
       <!-- Painel: Despesas -->
       <div id="panel-despesas" role="tabpanel" aria-labelledby="tab-despesas" class="p-3 space-y-2 hidden">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <p class="text-[13px] text-slate-600">Material e serviços de terceiros alocados a esta OS. Total: <strong>R$ 11.470,00</strong>.</p>
-          <a href="despesa_v2.html" class="btn btn-primario inline-block">Lançar despesa</a>
+          <a href="despesa_v2.html?os=0142" class="btn btn-primario inline-block">Lançar despesa</a>
         </div>
         <div class="overflow-x-auto min-w-0 w-full">
-          <table class="dados resp w-full text-[13px] border-collapse md:min-w-[640px]">
+          <table class="dados resp w-full text-[13px] border-collapse md:min-w-[760px]">
             <thead>
               <tr class="bg-navy-pale text-left">
                 <th class="border border-slate-300 px-2 py-1.5 font-semibold">Emissão</th>
                 <th class="border border-slate-300 px-2 py-1.5 font-semibold">Fornecedor</th>
                 <th class="border border-slate-300 px-2 py-1.5 font-semibold">Item / alocação</th>
+                <th class="border border-slate-300 px-2 py-1.5 font-semibold">Equipe › serviço</th>
                 <th class="border border-slate-300 px-2 py-1.5 font-semibold text-right">Valor nesta OS</th>
               </tr>
             </thead>
@@ -526,37 +679,42 @@
                 <td class="border border-slate-300 px-2 py-1.5" data-label="Emissão">08/10/2026</td>
                 <td class="border border-slate-300 px-2 py-1.5" data-label="Fornecedor">Metalúrgica Exemplo Ltda</td>
                 <td class="border border-slate-300 px-2 py-1.5" data-label="Item / alocação">Eixo propulsor (100% desta OS)</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Equipe › serviço">Mecânica › Troca de eixo propulsor</td>
                 <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Valor nesta OS">R$ 7.800,00</td>
               </tr>
               <tr class="odd:bg-white even:bg-slate-50 hover:bg-amber-50">
                 <td class="border border-slate-300 px-2 py-1.5" data-label="Emissão">13/10/2026</td>
                 <td class="border border-slate-300 px-2 py-1.5" data-label="Fornecedor">Tintas Náuticas Exemplo Ltda</td>
                 <td class="border border-slate-300 px-2 py-1.5" data-label="Item / alocação">Tinta antiincrustante 18 L (rateio 50%)</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Equipe › serviço">Pintura › Raspagem e pintura de casco</td>
                 <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Valor nesta OS">R$ 2.100,00</td>
               </tr>
               <tr class="odd:bg-white even:bg-slate-50 hover:bg-amber-50">
                 <td class="border border-slate-300 px-2 py-1.5" data-label="Emissão">13/10/2026</td>
                 <td class="border border-slate-300 px-2 py-1.5" data-label="Fornecedor">Tintas Náuticas Exemplo Ltda</td>
                 <td class="border border-slate-300 px-2 py-1.5" data-label="Item / alocação">Diluente 5 L (100% desta OS)</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Equipe › serviço">Pintura › Raspagem e pintura de casco</td>
                 <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Valor nesta OS">R$ 640,00</td>
               </tr>
               <tr class="odd:bg-white even:bg-slate-50 hover:bg-amber-50">
                 <td class="border border-slate-300 px-2 py-1.5" data-label="Emissão">15/10/2026</td>
                 <td class="border border-slate-300 px-2 py-1.5" data-label="Fornecedor">Ferro e Aço Exemplo</td>
                 <td class="border border-slate-300 px-2 py-1.5" data-label="Item / alocação">Chapas do costado (100% desta OS)</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Equipe › serviço">Solda › Troca de 4 chapas no costado</td>
                 <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Valor nesta OS">R$ 730,00</td>
               </tr>
               <tr class="odd:bg-white even:bg-slate-50 hover:bg-amber-50">
                 <td class="border border-slate-300 px-2 py-1.5" data-label="Emissão">16/10/2026</td>
                 <td class="border border-slate-300 px-2 py-1.5" data-label="Fornecedor">Casa de Materiais Exemplo</td>
-                <td class="border border-slate-300 px-2 py-1.5" data-label="Item / alocação">Consumíveis diversos (100% desta OS)</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Item / alocação">Cabos e terminais (100% desta OS)</td>
+                <td class="border border-slate-300 px-2 py-1.5" data-label="Equipe › serviço">Elétrica › Fixação de painel solar</td>
                 <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Valor nesta OS">R$ 200,00</td>
               </tr>
               <!--  {% endfor %}  -->
             </tbody>
             <tfoot>
               <tr class="bg-navy-pale font-semibold">
-                <td class="border border-slate-300 px-2 py-1.5" colspan="3" data-label="">Total alocado a esta OS</td>
+                <td class="border border-slate-300 px-2 py-1.5" colspan="4" data-label="">Total alocado a esta OS</td>
                 <td class="border border-slate-300 px-2 py-1.5 text-right" data-label="Valor nesta OS">R$ 11.470,00</td>
               </tr>
             </tfoot>
@@ -621,7 +779,8 @@
     </section>
   </div>
 <div class="barra-acao-mobile">
-  <button type="button" id="btn-concluir-m" class="btn btn-primario">Marcar serviço concluído</button>
+  <a href="horas_v2.html?os=0142" class="btn">Apontar horas</a>
+  <button type="button" id="btn-concluir-m" class="btn btn-primario">Serviço concluído</button>
 </div>
 </main>
 
@@ -729,6 +888,39 @@
     const btnCanc = document.getElementById("confirm-cancelar");
     motivo.addEventListener("input", () => { btnCanc.disabled = motivo.value.trim().length < 3; });
 
+
+    const buscaSv = document.getElementById("busca-servico");
+    if (buscaSv) buscaSv.addEventListener("input", () => {
+      const q = buscaSv.value.trim().toLowerCase();
+      let n = 0;
+      document.querySelectorAll(".cat-custo").forEach((d) => {
+        const ok = !q || d.dataset.busca.includes(q);
+        d.classList.toggle("hidden", !ok);
+        d.open = !!q && ok;
+        if (ok) n++;
+      });
+      document.getElementById("sem-servico").classList.toggle("hidden", n > 0);
+    });
+    /* Protótipo: só a OS 0142 tem dados completos. Outras OS (?os=) trocam o cabeçalho e avisam. */
+    const OUTRAS = { "0145": ["B/P Mar Azul II", "c"], "0154": ["B/P Estrela Guia", "c"], "0152": ["B/P Dourado"], "0151": ["B/P Corvina"], "0150": ["B/P Atlântico"], "0149": ["B/P Horizonte"],
+      "0148": ["B/P Sereia"], "0147": ["B/P Três Marias"], "0146": ["B/P Camarada"], "0144": ["B/P Albatroz"], "0143": ["B/P Santa Clara"], "0141": ["B/P Netuno II"], "0140": ["B/P Estrela do Sul"], "0139": ["B/P Gaivota"], "0138": ["B/P Tainha"] };
+    const BARCO_ID = { "B/P Mar Azul II": "mar-azul-ii", "B/P Estrela Guia": "estrela-guia", "B/P Dourado": "dourado", "B/P Corvina": "corvina", "B/P Atlântico": "atlantico", "B/P Netuno II": "netuno-ii", "B/P Estrela do Sul": "estrela-sul" };
+    const osParam = new URLSearchParams(location.search).get("os");
+    if (OUTRAS[osParam]) {
+      const [barco, c] = OUTRAS[osParam], bid = BARCO_ID[barco];
+      const nomeBarco = bid ? "<a href=\"barco_v2.html?id=" + bid + "\" class=\"text-navy underline\">" + barco + "</a>" : barco;
+      document.getElementById("titulo-os").innerHTML = "OS " + osParam + " · " + (c ? "Construção do " : "") + nomeBarco;
+      if (c) {
+        const selo = document.getElementById("selo-tipo");
+        selo.textContent = "Construção";
+        selo.className = "tag bg-teal-100 text-teal-800 border border-teal-300 text-[12px]";
+        document.getElementById("campo-tipo").textContent = "Construção (barco novo)";
+      }
+      const aviso = document.createElement("div");
+      aviso.className = "bg-amber-50 border border-amber-300 text-amber-900 px-3 py-2 text-[13px] rounded-sm";
+      aviso.innerHTML = "Protótipo: só o cabeçalho mudou. Os números abaixo são os da <a class=\"underline\" href=\"os_detalhe_v2.html\">OS 0142</a>, de exemplo.";
+      document.querySelector("#app > div").prepend(aviso);
+    }
     const sidebar = document.getElementById("sidebar");
     const overlay = document.getElementById("sidebar-overlay");
     function fecharMenu() {
@@ -759,5 +951,12 @@
   Fechada             → sem primária; "Reabrir OS" só o Dono, com motivo
   Cancelada           → só leitura -->
 
+<script>
+  /* Protótipo: resultado plausível para ações sem tela própria. */
+  window.toast = window.toast || function (msg) { const d = document.createElement("div"); d.setAttribute("role", "status"); d.textContent = msg;
+    d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:60;background:#065f46;color:#fff;padding:10px 16px;border-radius:4px;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.25);max-width:calc(100% - 24px)";
+    document.body.appendChild(d); setTimeout(() => d.remove(), 3200); };
+  document.querySelectorAll("[data-toast]").forEach((el) => el.addEventListener("click", (e) => { e.preventDefault(); toast(el.dataset.toast); }));
+</script>
 </body>
 </html>

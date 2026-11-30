@@ -136,7 +136,7 @@
 </head>
 <body class="h-screen flex bg-slate-200 text-slate-800 text-[14px] font-sans antialiased">
 <!-- TEMPLATE comum: menu lateral. active = 'pagar' -->
-<aside id="sidebar" class="hidden md:flex w-64 md:w-56 shrink-0 bg-navy text-slate-100 text-[13px] flex-col fixed inset-y-0 left-0 z-30 md:static md:z-auto">
+<aside id="sidebar" class="hidden md:flex w-64 md:w-56 shrink-0 bg-navy text-slate-100 text-[13px] flex-col fixed inset-y-0 left-0 z-30 md:static md:z-auto overflow-y-auto">
   <div class="px-3 py-2.5 bg-navy-dark flex items-start justify-between gap-2">
     <div class="min-w-0">
       <div class="font-semibold leading-tight"><!-- {{ estaleiro.nome }} -->Estaleiro Exemplo Ltda</div>
@@ -146,21 +146,21 @@
     </div>
     <button type="button" id="btn-fecha-menu" class="md:hidden text-white text-lg leading-none px-1" aria-label="Fechar menu">×</button>
   </div>
+  <a href="inicio_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Início</a>
   <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Operação</div>
   <a href="os_lista_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Ordens de serviço</a>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Apontamento de horas</a>
+  <a href="horas_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Apontamento</a>
+  <a href="barcos_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Barcos (fichas e fotos)</a>
+  <a href="clientes_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Clientes</a>
+  <!-- ENC/APONTADOR: o bloco Financeiro, o Painel do dono e Configurações NÃO são gerados ({% if usuario.perfil in ['dono','admin'] %} no template, nunca CSS/JS; API também barra). -->
   <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Financeiro</div>
-  <a href="despesas_lista_v2.html" class="block px-3 py-1.5 bg-accent text-slate-900 font-semibold">Contas a pagar</a>
+  <a href="despesas_lista_v2.html" class="block px-3 py-1.5 bg-accent text-slate-900 font-semibold" aria-current="page">Contas a pagar</a>
   <a href="receber_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Contas a receber</a>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Margem por OS</a>
-  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Cadastros</div>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Clientes</a>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Embarcações</a>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Funcionários</a>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Catálogo de serviços</a>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Fornecedores</a>
-  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Configuração</div>
-  <a href="#" onclick="alert('Tela em construção');return false;" class="block px-3 py-1.5 hover:bg-navy-mid">Estaleiro e usuários</a>
+  <div class="px-3 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-300/70">Dono</div>
+  <a href="produtividade_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Produtividade das equipes</a>
+  <a href="equipes_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Equipes e funcionários</a>
+  <a href="config_v2.html" class="block px-3 py-1.5 hover:bg-navy-mid">Configurações</a>
+  <a href="login.html" class="block px-3 py-1.5 mt-auto border-t border-white/10 hover:bg-navy-mid">Sair</a>
 </aside>
 <div id="sidebar-overlay" class="hidden fixed inset-0 bg-slate-900/40 z-20 md:hidden"></div>
 
@@ -189,8 +189,8 @@
 
     <div class="flex flex-wrap items-center gap-2">
       <div class="flex border border-slate-400 rounded overflow-hidden" role="tablist" aria-label="Tipo de lançamento">
-        <button type="button" id="tipo-xml" class="px-3 py-1.5 text-[13px] bg-navy text-white font-semibold" aria-selected="true">Importar NF-e (XML)</button>
-        <button type="button" id="tipo-manual" class="px-3 py-1.5 text-[13px] bg-white" aria-selected="false">Manual: NFS-e / recibo / sem nota</button>
+        <button type="button" id="tipo-manual" class="px-3 py-1.5 text-[13px] bg-navy text-white font-semibold min-h-[40px]" aria-selected="true">Digitar (sem XML)</button>
+        <button type="button" id="tipo-xml" class="px-3 py-1.5 text-[13px] bg-white min-h-[40px]" aria-selected="false">Importar NF-e (XML)</button>
       </div>
     </div>
 
@@ -210,7 +210,14 @@
     </section>
 
     <section id="estado-xml-ok" class="space-y-3">
-      <div class="bg-white border border-slate-300 p-3 flex flex-wrap items-center gap-3">
+      <div id="faixa-manual" class="bg-white border border-slate-300 p-3 flex flex-wrap items-end gap-3">
+        <label class="block"><span class="lbl">Documento</span>
+          <select class="inp" id="doc-tipo" name="doc_tipo"><option>Nota de serviço (NFS-e)</option><option>NF-e sem o XML</option><option>Recibo</option><option>Sem nota</option></select></label>
+        <p class="text-[12px] text-slate-500 flex-1 min-w-[12rem]">Sem XML, o sistema confere duplicata pelo <strong>CNPJ/CPF do fornecedor + número</strong> do documento. Tem foto ou PDF? Anexe abaixo.</p>
+      </div>
+      <!-- TEMPLATE: duplicata manual = mesmo estaleiro + mesmo CNPJ/CPF (só dígitos) + mesmo número (sem zeros à esquerda). Índice único no banco; a API devolve 409. -->
+      <div id="faixa-xml" class="hidden bg-white border border-slate-300 p-3 flex flex-wrap items-center gap-3">
+        <input type="file" id="arq-xml" accept=".xml,text/xml,application/xml" class="hidden">
         <button type="button" class="btn" id="btn-xml">Escolher XML…</button>
         <span id="xml-nome">NFe_42267731.xml</span>
         <span class="tag bg-emerald-100 text-emerald-800">XML válido</span>
@@ -224,11 +231,16 @@
         <section class="bg-white border border-slate-300 p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <label class="block sm:col-span-2">
             <span class="lbl">Fornecedor (emitente)</span>
-            <input class="inp w-full" name="fornecedor" value="Tintas Náuticas Exemplo Ltda · 12.345.678/0001-90">
+            <input class="inp w-full" id="forn-nome" name="fornecedor" value="Tintas Náuticas Exemplo Ltda">
+          </label>
+          <label class="block">
+            <span class="lbl">CNPJ ou CPF do fornecedor</span>
+            <input class="inp w-full" id="forn-doc" name="fornecedor_doc" inputmode="numeric" value="12.345.678/0001-90">
           </label>
           <label class="block">
             <span class="lbl">Nº / série</span>
-            <input class="inp w-full" name="numero" value="7731 / 1">
+            <input class="inp w-full" id="doc-numero" name="numero" inputmode="numeric" value="">
+            <span class="text-[11px] text-slate-500 leading-snug block">Teste: 7731 deste CNPJ já foi lançado.</span>
           </label>
           <label class="block">
             <span class="lbl">Data de emissão</span>
@@ -248,17 +260,23 @@
             <span class="lbl">Vencimento</span>
             <input class="inp w-full" name="vencimento" type="date" value="2026-11-12">
           </label>
-          <label class="block">
-            <span class="lbl">Data de pagamento</span>
-            <input class="inp w-full" id="data-pagamento" name="data_pagamento" type="date" value="">
+          <div class="block">
+            <label class="flex items-center gap-2 min-h-[44px] cursor-pointer">
+              <input type="checkbox" id="ja-paguei" class="w-5 h-5">
+              <span class="font-medium">Já paguei esta nota</span>
+            </label>
+            <label id="bloco-data-pag" class="block hidden">
+              <span class="lbl">Data do pagamento (confira)</span>
+              <input class="inp w-full" id="data-pagamento" name="data_pagamento" type="date" value="">
+            </label>
             <span class="text-[11px] text-slate-500 leading-snug block">A situação não é um campo à parte: com data, fica <strong>Paga</strong>; sem data, fica <strong>A pagar</strong>.</span>
-          </label>
+          </div>
           <div>
             <span class="lbl">Situação</span>
             <div id="situacao-derivada" class="mt-1"><span class="tag bg-amber-100 text-amber-800">A pagar</span></div>
           </div>
           <label class="block">
-            <span class="lbl">Categoria padrão dos itens</span>
+            <span class="lbl">Tipo de gasto padrão dos itens</span>
             <select class="inp w-full" name="categoria">
               <option>Tintas e revestimentos</option>
               <option>Consumíveis</option>
@@ -269,15 +287,21 @@
           </label>
           <div class="sm:col-span-2 lg:col-span-1">
             <span class="lbl">Anexo</span>
-            <div class="text-[13px] mt-1">XML original será guardado com o lançamento.</div>
+            <div class="text-[13px] mt-1" id="anexo-xml" hidden>XML original será guardado com o lançamento.</div>
+            <label class="block mt-1" id="anexo-manual"><input type="file" accept="image/*,application/pdf" capture="environment" class="text-[13px] max-w-full"><span class="text-[11px] text-slate-500 block">Foto ou PDF, até 15 MB. A foto é reduzida.</span></label>
           </div>
         </section>
+        <div id="aviso-dup-manual" class="hidden bg-red-50 border border-red-400 text-red-950 px-3 py-3 text-[13px] rounded-sm" role="alert">
+          <p class="font-semibold mb-1">Este documento já foi lançado.</p>
+          <p>A nota <strong>7731</strong> da Tintas Náuticas Exemplo (12.345.678/0001-90) foi lançada em <strong>14/10/2026</strong> por <strong>Ana</strong>, R$ 6.840,00. Para não contar o custo duas vezes, não dá para salvar de novo.</p>
+          <p class="mt-2"><a href="despesas_lista_v2.html" class="btn btn-primario inline-block">Abrir o lançamento existente</a></p>
+        </div>
 
         <section class="bg-white border border-slate-300">
           <div class="px-3 py-2 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="font-semibold">Itens da nota e alocação</h2>
-              <p class="text-[12px] text-slate-600">Cada item vai para uma OS, para várias OS (a soma precisa dar 100%), para o geral do estaleiro ou para um barco ainda sem OS.</p>
+              <p class="text-[12px] text-slate-600">Cada item vai para uma OS, para várias OS (a soma precisa dar 100%), para o geral do estaleiro ou para um barco ainda sem OS. Dentro da OS, diga a <strong>equipe</strong> e o <strong>serviço</strong> — é isso que responde “quanto gastei com elétrica neste barco”.</p>
             </div>
             <div id="confere-total" class="text-[13px] font-semibold text-emerald-800">Soma dos itens: R$ 6.840,00 · confere com o total da nota</div>
           </div>
@@ -293,7 +317,7 @@
                 </div>
                 <div class="text-right">
                   <div class="font-semibold">R$ 4.200,00</div>
-                  <label class="text-[12px] text-slate-600">Categoria
+                  <label class="text-[12px] text-slate-600">Tipo de gasto
                     <select class="inp ml-1"><option>Tintas e revestimentos</option><option>Consumíveis</option></select>
                   </label>
                 </div>
@@ -305,15 +329,21 @@
                     <option value="varias" selected>Várias OS (rateio)</option>
                     <option value="uma">Uma OS</option>
                     <option value="geral">Geral do estaleiro (custo indireto)</option>
-                    <option value="barco">Embarcação, ainda sem OS</option>
                   </select>
                 </label>
                 <div class="bloco-aloc" data-para="varias">
+                  <!-- Rateio: o BACKEND divide em CENTAVOS INTEIROS (nunca total*pct/100 em float); o resto dos centavos vai para a 1ª OS.
+                       A prévia abaixo é só visual. Tolerância em %: 99,99 a 100,01 (o ajuste vai para a 1ª OS). -->
+                  <div class="flex border border-slate-400 rounded-sm overflow-hidden w-full sm:w-auto sm:inline-flex mb-2" role="group" aria-label="Como dividir">
+                    <button type="button" class="modo-rat flex-1 px-3 py-1.5 text-[13px] min-h-[44px] md:min-h-0 bg-navy text-white font-semibold" data-modo="igual" aria-pressed="true">Dividir igual</button>
+                    <button type="button" class="modo-rat flex-1 px-3 py-1.5 text-[13px] min-h-[44px] md:min-h-0 bg-white border-l border-slate-400" data-modo="pct" aria-pressed="false">Por %</button>
+                  </div>
                   <div class="overflow-x-auto"><table class="resp dados">
                     <thead>
                       <tr>
                         <th>OS</th>
                         <th>Embarcação</th>
+                        <th>Equipe › serviço</th>
                         <th class="text-right">Percentual</th>
                         <th class="text-right">Valor</th>
                         <th></th>
@@ -330,6 +360,7 @@
                           </select>
                         </td>
                         <td class="os-barco" data-label="Embarcação">B/P Mar Azul</td>
+                        <td data-label="Equipe › serviço"><div class="grid grid-cols-1 gap-1 w-full min-w-0 md:min-w-[12rem]"><select class="inp w-full eq-sel" aria-label="Equipe"><option value="">Equipe…</option><option>Elétrica</option><option>Hidráulica</option><option>Guindaste</option><option>Solda</option><option>Mecânica</option><option selected>Pintura</option><option>Carpintaria/Fibra</option><option>Outros</option></select><input class="inp w-full sv-inp" list="sv-0142" value="" placeholder="Serviço (ex.: Fixação de painel solar)" aria-label="Serviço" autocomplete="off"></div></td>
                         <td class="text-right" data-label="Percentual"><input class="inp w-20 text-right pct" inputmode="decimal" value="50"> %</td>
                         <td class="text-right valor-part whitespace-nowrap" data-label="Valor">R$ 2.100,00</td>
                         <td data-label=""><button type="button" class="btn text-[12px] py-1 px-2 btn-remover-os">Remover</button></td>
@@ -344,6 +375,7 @@
                           </select>
                         </td>
                         <td class="os-barco" data-label="Embarcação">B/P Netuno II</td>
+                        <td data-label="Equipe › serviço"><div class="grid grid-cols-1 gap-1 w-full min-w-0 md:min-w-[12rem]"><select class="inp w-full eq-sel" aria-label="Equipe"><option value="">Equipe…</option><option>Elétrica</option><option>Hidráulica</option><option>Guindaste</option><option>Solda</option><option>Mecânica</option><option selected>Pintura</option><option>Carpintaria/Fibra</option><option>Outros</option></select><input class="inp w-full sv-inp" list="sv-0141" value="Pintura de convés" placeholder="Serviço (ex.: Fixação de painel solar)" aria-label="Serviço" autocomplete="off"></div></td>
                         <td class="text-right" data-label="Percentual"><input class="inp w-20 text-right pct" inputmode="decimal" value="30"> %</td>
                         <td class="text-right valor-part whitespace-nowrap" data-label="Valor">R$ 1.260,00</td>
                         <td data-label=""><button type="button" class="btn text-[12px] py-1 px-2 btn-remover-os">Remover</button></td>
@@ -357,7 +389,8 @@
                             <option value="0150">0150</option>
                           </select>
                         </td>
-                        <td class="os-barco" data-label="Embarcação">B/P Lua Nova</td>
+                        <td class="os-barco" data-label="Embarcação">B/P Mar Azul II</td>
+                        <td data-label="Equipe › serviço"><div class="grid grid-cols-1 gap-1 w-full min-w-0 md:min-w-[12rem]"><select class="inp w-full eq-sel" aria-label="Equipe"><option value="">Equipe…</option><option>Elétrica</option><option>Hidráulica</option><option>Guindaste</option><option>Solda</option><option>Mecânica</option><option selected>Pintura</option><option>Carpintaria/Fibra</option><option>Outros</option></select><input class="inp w-full sv-inp" list="sv-0145" value="Pintura do casco" placeholder="Serviço (ex.: Fixação de painel solar)" aria-label="Serviço" autocomplete="off"></div></td>
                         <td class="text-right" data-label="Percentual"><input class="inp w-20 text-right pct" inputmode="decimal" value="20"> %</td>
                         <td class="text-right valor-part whitespace-nowrap" data-label="Valor">R$ 840,00</td>
                         <td data-label=""><button type="button" class="btn text-[12px] py-1 px-2 btn-remover-os">Remover</button></td>
@@ -367,31 +400,26 @@
                   <div class="flex flex-wrap items-center gap-2 mt-2">
                     <button type="button" class="btn btn-add-os" data-item="1">Adicionar OS</button>
                     <span class="soma-rateio tag bg-emerald-100 text-emerald-800">Soma 100%</span>
+                    <span class="ajuste-rateio text-[12px] text-slate-600"></span>
                   </div>
                 </div>
                 <div class="bloco-aloc hidden" data-para="uma">
                   <label class="block max-w-md">
                     <span class="lbl">OS</span>
-                    <select class="inp w-full">
-                      <option>0142 · B/P Mar Azul · Pesca Exemplo Ltda</option>
-                      <option>0141 · B/P Netuno II · João Exemplo</option>
-                      <option>0145 · B/P Lua Nova · Armador Exemplo</option>
-                      <option>0150 · B/P Atlântico · Armador Exemplo</option>
+                    <select class="inp w-full os-uma">
+                      <option value="" selected>Escolha a OS…</option>
+                      <option value="0142">0142 · B/P Mar Azul · Pesca Exemplo Ltda</option>
+                      <option value="0141">0141 · B/P Netuno II · João Exemplo</option>
+                      <option value="0145">0145 · B/P Mar Azul II · Armador Exemplo</option>
+                      <option value="0150">0150 · B/P Atlântico · Armador Exemplo</option>
                     </select>
                   </label>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-2xl mt-2">
+                    <label class="block"><span class="lbl">Equipe (categoria)</span><select class="inp w-full eq-sel" aria-label="Equipe"><option value="">Equipe…</option><option>Elétrica</option><option>Hidráulica</option><option>Guindaste</option><option>Solda</option><option>Mecânica</option><option>Pintura</option><option>Carpintaria/Fibra</option><option>Outros</option></select></label>
+                    <label class="block"><span class="lbl">Serviço nesta OS</span><input class="inp w-full sv-inp" list="sv-0142" value="" placeholder="Serviço (ex.: Fixação de painel solar)" aria-label="Serviço" autocomplete="off"></label>
+                  </div>
                 </div>
                 <div class="bloco-aloc hidden text-[13px] text-slate-600" data-para="geral">Este valor entra como custo indireto do estaleiro e <strong>não entra na margem de contribuição da OS</strong>.</div>
-                <div class="bloco-aloc hidden" data-para="barco">
-                  <label class="block max-w-md">
-                    <span class="lbl">Embarcação</span>
-                    <select class="inp w-full">
-                      <option>B/P Mar Azul</option>
-                      <option>B/P Netuno II</option>
-                      <option>B/P Lua Nova</option>
-                    </select>
-                  </label>
-                  <p class="text-[12px] text-slate-600 mt-1">Fica pendente até abrir uma OS deste barco. Se não houver OS, vira custo indireto.</p>
-                </div>
               </div>
             </article>
 
@@ -403,7 +431,7 @@
                 </div>
                 <div class="text-right">
                   <div class="font-semibold">R$ 640,00</div>
-                  <label class="text-[12px] text-slate-600">Categoria
+                  <label class="text-[12px] text-slate-600">Tipo de gasto
                     <select class="inp ml-1"><option>Tintas e revestimentos</option><option>Consumíveis</option></select>
                   </label>
                 </div>
@@ -415,41 +443,41 @@
                     <option value="varias">Várias OS (rateio)</option>
                     <option value="uma" selected>Uma OS</option>
                     <option value="geral">Geral do estaleiro (custo indireto)</option>
-                    <option value="barco">Embarcação, ainda sem OS</option>
                   </select>
                 </label>
                 <div class="bloco-aloc" data-para="uma">
                   <label class="block max-w-md">
                     <span class="lbl">OS</span>
-                    <select class="inp w-full">
-                      <option selected>0142 · B/P Mar Azul · Pesca Exemplo Ltda</option>
-                      <option>0141 · B/P Netuno II · João Exemplo</option>
-                      <option>0145 · B/P Lua Nova · Armador Exemplo</option>
-                      <option>0150 · B/P Atlântico · Armador Exemplo</option>
+                    <select class="inp w-full os-uma">
+                      <option value="" selected>Escolha a OS…</option>
+                      <option value="0142">0142 · B/P Mar Azul · Pesca Exemplo Ltda</option>
+                      <option value="0141">0141 · B/P Netuno II · João Exemplo</option>
+                      <option value="0145">0145 · B/P Mar Azul II · Armador Exemplo</option>
+                      <option value="0150">0150 · B/P Atlântico · Armador Exemplo</option>
                     </select>
                   </label>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-2xl mt-2">
+                    <label class="block"><span class="lbl">Equipe (categoria)</span><select class="inp w-full eq-sel" aria-label="Equipe"><option value="">Equipe…</option><option>Elétrica</option><option>Hidráulica</option><option>Guindaste</option><option>Solda</option><option>Mecânica</option><option>Pintura</option><option>Carpintaria/Fibra</option><option>Outros</option></select></label>
+                    <label class="block"><span class="lbl">Serviço nesta OS</span><input class="inp w-full sv-inp" list="sv-0142" value="Raspagem e pintura de casco" placeholder="Serviço (ex.: Fixação de painel solar)" aria-label="Serviço" autocomplete="off"></label>
+                  </div>
                 </div>
                 <div class="bloco-aloc hidden" data-para="varias">
-                  <div class="overflow-x-auto"><table class="resp dados"><thead><tr><th>OS</th><th>Embarcação</th><th class="text-right">Percentual</th><th class="text-right">Valor</th><th></th></tr></thead>
+                  <!-- Rateio: o BACKEND divide em CENTAVOS INTEIROS (nunca total*pct/100 em float); o resto dos centavos vai para a 1ª OS.
+                       A prévia abaixo é só visual. Tolerância em %: 99,99 a 100,01 (o ajuste vai para a 1ª OS). -->
+                  <div class="flex border border-slate-400 rounded-sm overflow-hidden w-full sm:w-auto sm:inline-flex mb-2" role="group" aria-label="Como dividir">
+                    <button type="button" class="modo-rat flex-1 px-3 py-1.5 text-[13px] min-h-[44px] md:min-h-0 bg-navy text-white font-semibold" data-modo="igual" aria-pressed="true">Dividir igual</button>
+                    <button type="button" class="modo-rat flex-1 px-3 py-1.5 text-[13px] min-h-[44px] md:min-h-0 bg-white border-l border-slate-400" data-modo="pct" aria-pressed="false">Por %</button>
+                  </div>
+                  <div class="overflow-x-auto"><table class="resp dados"><thead><tr><th>OS</th><th>Embarcação</th><th>Equipe › serviço</th><th class="text-right">Percentual</th><th class="text-right">Valor</th><th></th></tr></thead>
                     <tbody class="rateio-body" data-item="2"></tbody>
                   </table></div>
                   <div class="flex flex-wrap items-center gap-2 mt-2">
                     <button type="button" class="btn btn-add-os" data-item="2">Adicionar OS</button>
                     <span class="soma-rateio tag bg-red-100 text-red-700">Soma 0%</span>
+                    <span class="ajuste-rateio text-[12px] text-slate-600"></span>
                   </div>
                 </div>
                 <div class="bloco-aloc hidden text-[13px] text-slate-600" data-para="geral">Este valor entra como custo indireto do estaleiro e <strong>não entra na margem de contribuição da OS</strong>.</div>
-                <div class="bloco-aloc hidden" data-para="barco">
-                  <label class="block max-w-md">
-                    <span class="lbl">Embarcação</span>
-                    <select class="inp w-full">
-                      <option>B/P Mar Azul</option>
-                      <option>B/P Netuno II</option>
-                      <option>B/P Lua Nova</option>
-                    </select>
-                  </label>
-                  <p class="text-[12px] text-slate-600 mt-1">Fica pendente até abrir uma OS deste barco. Se não houver OS, vira custo indireto.</p>
-                </div>
               </div>
             </article>
 
@@ -461,7 +489,7 @@
                 </div>
                 <div class="text-right">
                   <div class="font-semibold">R$ 2.000,00</div>
-                  <label class="text-[12px] text-slate-600">Categoria
+                  <label class="text-[12px] text-slate-600">Tipo de gasto
                     <select class="inp ml-1"><option>Consumíveis</option><option>Tintas e revestimentos</option></select>
                   </label>
                 </div>
@@ -473,32 +501,38 @@
                     <option value="varias">Várias OS (rateio)</option>
                     <option value="uma">Uma OS</option>
                     <option value="geral" selected>Geral do estaleiro (custo indireto)</option>
-                    <option value="barco">Embarcação, ainda sem OS</option>
                   </select>
                 </label>
                 <div class="bloco-aloc hidden" data-para="uma">
                   <label class="block max-w-md"><span class="lbl">OS</span>
-                    <select class="inp w-full">
-                      <option>0142 · B/P Mar Azul · Pesca Exemplo Ltda</option>
-                      <option>0141 · B/P Netuno II · João Exemplo</option>
+                    <select class="inp w-full os-uma">
+                      <option value="" selected>Escolha a OS…</option>
+                      <option value="0142">0142 · B/P Mar Azul · Pesca Exemplo Ltda</option>
+                      <option value="0141">0141 · B/P Netuno II · João Exemplo</option>
                     </select>
                   </label>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-2xl mt-2">
+                    <label class="block"><span class="lbl">Equipe (categoria)</span><select class="inp w-full eq-sel" aria-label="Equipe"><option value="">Equipe…</option><option>Elétrica</option><option>Hidráulica</option><option>Guindaste</option><option>Solda</option><option>Mecânica</option><option>Pintura</option><option>Carpintaria/Fibra</option><option>Outros</option></select></label>
+                    <label class="block"><span class="lbl">Serviço nesta OS</span><input class="inp w-full sv-inp" list="sv-0142" value="" placeholder="Serviço (ex.: Fixação de painel solar)" aria-label="Serviço" autocomplete="off"></label>
+                  </div>
                 </div>
                 <div class="bloco-aloc hidden" data-para="varias">
-                  <div class="overflow-x-auto"><table class="resp dados"><thead><tr><th>OS</th><th>Embarcação</th><th class="text-right">Percentual</th><th class="text-right">Valor</th><th></th></tr></thead>
+                  <!-- Rateio: o BACKEND divide em CENTAVOS INTEIROS (nunca total*pct/100 em float); o resto dos centavos vai para a 1ª OS.
+                       A prévia abaixo é só visual. Tolerância em %: 99,99 a 100,01 (o ajuste vai para a 1ª OS). -->
+                  <div class="flex border border-slate-400 rounded-sm overflow-hidden w-full sm:w-auto sm:inline-flex mb-2" role="group" aria-label="Como dividir">
+                    <button type="button" class="modo-rat flex-1 px-3 py-1.5 text-[13px] min-h-[44px] md:min-h-0 bg-navy text-white font-semibold" data-modo="igual" aria-pressed="true">Dividir igual</button>
+                    <button type="button" class="modo-rat flex-1 px-3 py-1.5 text-[13px] min-h-[44px] md:min-h-0 bg-white border-l border-slate-400" data-modo="pct" aria-pressed="false">Por %</button>
+                  </div>
+                  <div class="overflow-x-auto"><table class="resp dados"><thead><tr><th>OS</th><th>Embarcação</th><th>Equipe › serviço</th><th class="text-right">Percentual</th><th class="text-right">Valor</th><th></th></tr></thead>
                     <tbody class="rateio-body" data-item="3"></tbody>
                   </table></div>
                   <div class="flex flex-wrap items-center gap-2 mt-2">
                     <button type="button" class="btn btn-add-os" data-item="3">Adicionar OS</button>
                     <span class="soma-rateio tag bg-red-100 text-red-700">Soma 0%</span>
+                    <span class="ajuste-rateio text-[12px] text-slate-600"></span>
                   </div>
                 </div>
                 <div class="bloco-aloc text-[13px] text-slate-600" data-para="geral">Este valor entra como custo indireto do estaleiro e <strong>não entra na margem de contribuição da OS</strong>.</div>
-                <div class="bloco-aloc hidden" data-para="barco">
-                  <label class="block max-w-md"><span class="lbl">Embarcação</span>
-                    <select class="inp w-full"><option>B/P Mar Azul</option><option>B/P Netuno II</option></select>
-                  </label>
-                </div>
               </div>
             </article>
             <!-- {% endfor %} -->
@@ -506,7 +540,7 @@
         </section>
 
         <div class="hidden md:flex bg-white border border-slate-300 px-3 py-3 flex-wrap items-center justify-between gap-2">
-          <p class="text-[13px] text-slate-600" id="msg-salvar">Confira a alocação de cada item. O rateio precisa somar 100% antes de salvar.</p>
+          <p class="text-[13px] text-slate-600" id="msg-salvar">Confira a alocação de cada item. No rateio, “Dividir igual” já fecha sozinho; em %, a soma precisa dar 100%.</p>
           <div class="flex gap-2">
             <a href="despesas_lista_v2.html" class="btn">Cancelar</a>
             <button type="submit" class="btn btn-primario" id="btn-salvar">Salvar despesa</button>
@@ -521,6 +555,11 @@
   <button type="submit" form="form-despesa" class="btn btn-primario" id="btn-salvar-m">Salvar despesa</button>
 </div>
 </main>
+<!-- Serviços já usados em cada OS ({% for s in os.servicos %}). Digitar um nome novo cria o serviço na OS. -->
+<datalist id="sv-0142"><option value="Troca de eixo propulsor">Mecânica</option><option value="Raspagem e pintura de casco">Pintura</option><option value="Troca de 4 chapas no costado">Solda</option><option value="Docagem / subida na carreira">Guindaste</option><option value="Fixação de painel solar">Elétrica</option></datalist>
+<datalist id="sv-0141"><option value="Pintura de convés">Pintura</option><option value="Revisão do motor principal">Mecânica</option></datalist>
+<datalist id="sv-0145"><option value="Montagem do casco">Solda</option><option value="Instalação elétrica geral">Elétrica</option><option value="Rede hidráulica e bombas">Hidráulica</option><option value="Laminação da casaria">Carpintaria/Fibra</option></datalist>
+<datalist id="sv-0150"><option value="Troca de bomba de porão">Hidráulica</option><option value="Pintura de casco">Pintura</option></datalist>
 
 <script>
   (function () {
@@ -547,12 +586,16 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharMenu(); });
 
     const params = new URLSearchParams(location.search);
+    const osOrigem = params.get("os");
+    if (osOrigem) {
+      document.querySelectorAll(".os-uma").forEach((s) => { s.value = osOrigem; const inp = s.closest(".bloco-aloc").querySelector(".sv-inp"); if (inp) inp.setAttribute("list", "sv-" + osOrigem); });
+    }
     if (params.get("estado") === "duplicata") {
       document.getElementById("estado-duplicata").classList.remove("hidden");
       document.getElementById("estado-xml-ok").classList.add("hidden");
     }
 
-    const BARCOS = { "0142": "B/P Mar Azul", "0141": "B/P Netuno II", "0145": "B/P Lua Nova", "0150": "B/P Atlântico" };
+    const BARCOS = { "0142": "B/P Mar Azul", "0141": "B/P Netuno II", "0145": "B/P Mar Azul II", "0150": "B/P Atlântico" };
     const brl = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
     function parseBRL(s) {
@@ -562,8 +605,16 @@
 
     const dataPag = document.getElementById("data-pagamento");
     const sit = document.getElementById("situacao-derivada");
+    const jaPaguei = document.getElementById("ja-paguei");
+    const blocoPag = document.getElementById("bloco-data-pag");
+    const hojeISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+    jaPaguei.addEventListener("change", () => {
+      blocoPag.classList.toggle("hidden", !jaPaguei.checked);
+      dataPag.value = jaPaguei.checked ? (dataPag.value || hojeISO()) : "";
+      atualizarSituacao();
+    });
     function atualizarSituacao() {
-      const paga = (dataPag.value || "").trim().length > 0;
+      const paga = jaPaguei.checked && (dataPag.value || "").trim().length > 0;
       sit.innerHTML = paga
         ? '<span class="tag bg-emerald-100 text-emerald-800">Paga</span>'
         : '<span class="tag bg-amber-100 text-amber-800">A pagar</span>';
@@ -580,11 +631,32 @@
       });
     });
 
+
+    const EQ_DO_SERVICO = {"Troca de eixo propulsor": "Mecânica", "Raspagem e pintura de casco": "Pintura", "Troca de 4 chapas no costado": "Solda", "Docagem / subida na carreira": "Guindaste", "Fixação de painel solar": "Elétrica", "Pintura de convés": "Pintura", "Revisão do motor principal": "Mecânica", "Montagem do casco": "Solda", "Instalação elétrica geral": "Elétrica", "Rede hidráulica e bombas": "Hidráulica", "Laminação da casaria": "Carpintaria/Fibra", "Troca de bomba de porão": "Hidráulica", "Pintura de casco": "Pintura"};
+    function ligarEquipeServico(root) {
+      root.querySelectorAll(".sv-inp").forEach((inp) => {
+        inp.oninput = () => {
+          const eq = EQ_DO_SERVICO[inp.value.trim()];
+          const box = inp.closest("td, .grid");
+          const sel = box && box.querySelector(".eq-sel");
+          if (eq && sel) sel.value = eq;
+        };
+      });
+    }
+    ligarEquipeServico(document);
+    document.querySelectorAll(".os-uma").forEach((s) => {
+      s.addEventListener("change", () => {
+        const num = s.value;
+        const inp = s.closest(".bloco-aloc").querySelector(".sv-inp");
+        if (inp) { inp.setAttribute("list", "sv-" + num); inp.value = ""; }
+      });
+    });
     function rowOS(num) {
-      const opts = Object.keys(BARCOS).map((k) => `<option value="${k}" ${k===num?"selected":""}>${k}</option>`).join("");
+      const opts = `<option value="">OS…</option>` + Object.keys(BARCOS).map((k) => `<option value="${k}" ${k===num?"selected":""}>${k}</option>`).join("");
       const tr = document.createElement("tr");
       tr.innerHTML = `<td data-label="OS"><select class="inp os-sel w-full">${opts}</select></td>
         <td class="os-barco" data-label="Embarcação">${BARCOS[num] || ""}</td>
+        <td data-label="Equipe › serviço"><div class="grid grid-cols-1 gap-1 w-full min-w-0 md:min-w-[12rem]"><select class="inp w-full eq-sel" aria-label="Equipe"><option value="">Equipe…</option><option>Elétrica</option><option>Hidráulica</option><option>Guindaste</option><option>Solda</option><option>Mecânica</option><option>Pintura</option><option>Carpintaria/Fibra</option><option>Outros</option></select><input class="inp w-full sv-inp" list="sv-${num}" value="" placeholder="Serviço (ex.: Fixação de painel solar)" aria-label="Serviço" autocomplete="off"></div></td>
         <td class="text-right" data-label="Percentual"><input class="inp w-20 text-right pct" inputmode="decimal" value="0"> %</td>
         <td class="text-right valor-part whitespace-nowrap" data-label="Valor">${brl(0)}</td>
         <td data-label=""><button type="button" class="btn btn-remover-os">Remover</button></td>`;
@@ -596,6 +668,9 @@
         s.onchange = () => {
           const barco = s.closest("tr").querySelector(".os-barco");
           if (barco) barco.textContent = BARCOS[s.value] || "";
+          validarTudo();
+          const inp = s.closest("tr").querySelector(".sv-inp");
+          if (inp) { inp.setAttribute("list", "sv-" + s.value); inp.value = ""; }
         };
       });
       root.querySelectorAll(".pct").forEach((i) => { i.oninput = () => validarTudo(); });
@@ -607,31 +682,62 @@
     document.querySelectorAll(".btn-add-os").forEach((btn) => {
       btn.addEventListener("click", () => {
         const body = document.querySelector(`.rateio-body[data-item="${btn.dataset.item}"]`);
-        body.appendChild(rowOS("0142"));
+        body.appendChild(rowOS(""));
         bindRateio(body);
+        ligarEquipeServico(body);
         validarTudo();
       });
     });
     document.querySelectorAll(".rateio-body").forEach(bindRateio);
 
+    function centavosIguais(totalCent, n) {
+      const base = Math.floor(totalCent / n), resto = totalCent - base * n;
+      return Array.from({ length: n }, (_, i) => base + (i === 0 ? resto : 0));
+    }
     function validarTudo() {
       let ok = true;
       document.querySelectorAll(".item-despesa").forEach((item) => {
         const tipo = item.querySelector(".tipo-aloc").value;
         const somaEl = item.querySelector(".soma-rateio");
+        const ajEl = item.querySelector(".ajuste-rateio");
+        if (tipo === "uma") {
+          const s = item.querySelector(".os-uma");
+          if (s && !s.value) ok = false;
+          return;
+        }
         if (tipo !== "varias" || !somaEl) return;
-        const total = parseFloat(item.dataset.valor);
-        let soma = 0;
-        item.querySelectorAll(".rateio-body tr").forEach((tr) => {
+        const modoBtn = item.querySelector(".modo-rat[aria-pressed=true]");
+        const modo = modoBtn ? modoBtn.dataset.modo : "igual";
+        const totalCent = Math.round(parseFloat(item.dataset.valor) * 100);
+        const trs = [...item.querySelectorAll(".rateio-body tr")];
+        trs.forEach((tr) => { const i = tr.querySelector(".pct"); i.readOnly = modo === "igual"; i.classList.toggle("bg-slate-100", modo === "igual"); });
+        if (trs.some((tr) => !tr.querySelector(".os-sel").value)) ok = false;
+        if (trs.length === 0) { somaEl.textContent = "Adicione as OS"; somaEl.className = "soma-rateio tag bg-red-100 text-red-700"; if (ajEl) ajEl.textContent = ""; ok = false; return; }
+        if (modo === "igual") {
+          const partes = centavosIguais(totalCent, trs.length);
+          trs.forEach((tr, i) => {
+            tr.querySelector(".pct").value = String(Math.round(10000 / trs.length) / 100).replace(".", ",");
+            tr.querySelector(".valor-part").textContent = brl(partes[i] / 100);
+          });
+          somaEl.textContent = "Dividido igual · " + brl(totalCent / 100);
+          somaEl.className = "soma-rateio tag bg-emerald-100 text-emerald-800";
+          const resto = partes[0] - (partes[1] ?? partes[0]);
+          if (ajEl) ajEl.textContent = resto ? "Sobra de " + brl(resto / 100) + " foi para a 1ª OS." : "";
+          return;
+        }
+        let soma = 0; const cents = [];
+        trs.forEach((tr) => {
           const pct = parseFloat(String(tr.querySelector(".pct").value).replace(",", ".")) || 0;
-          soma += pct;
-          tr.querySelector(".valor-part").textContent = brl(total * pct / 100);
+          soma += pct; cents.push(Math.floor(totalCent * Math.round(pct * 100) / 10000));
         });
         const fecha = Math.round(soma * 100) / 100;
-        const bom = fecha === 100;
+        const dentro = fecha >= 99.99 && fecha <= 100.01;
+        if (dentro) { cents[0] += totalCent - cents.reduce((a, b) => a + b, 0); }
+        trs.forEach((tr, i) => { tr.querySelector(".valor-part").textContent = brl(cents[i] / 100); });
         somaEl.textContent = "Soma " + String(fecha).replace(".", ",") + "%";
-        somaEl.className = "soma-rateio tag " + (bom ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-700");
-        if (!bom) ok = false;
+        somaEl.className = "soma-rateio tag " + (dentro ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-700");
+        if (ajEl) ajEl.textContent = dentro && fecha !== 100 ? "Ajuste de arredondamento: a diferença em centavos foi para a 1ª OS." : (dentro ? "" : "Precisa somar 100%.");
+        if (!dentro) ok = false;
       });
       const somaItens = [...document.querySelectorAll(".item-despesa")].reduce((a, el) => a + parseFloat(el.dataset.valor), 0);
       const totalNota = parseBRL(document.getElementById("valor-total").value);
@@ -645,33 +751,68 @@
         elC.textContent = "Soma dos itens: " + brl(somaItens) + " · não fecha com o total da nota (" + brl(totalNota) + ")";
         ok = false;
       }
+      if (window.__dupManual) ok = false;
       const btnSalvar = document.getElementById("btn-salvar");
       const btnSalvarM = document.getElementById("btn-salvar-m");
       if (btnSalvar) btnSalvar.disabled = !ok;
       if (btnSalvarM) btnSalvarM.disabled = !ok;
       document.getElementById("msg-salvar").textContent = ok
         ? "Tudo conferido. Pode salvar a despesa."
-        : "Ajuste o rateio (soma 100% em cada item rateado) e confira se a soma dos itens fecha com o total da nota.";
+        : "Falta conferir: escolha a OS de cada item, ajuste o rateio em % (soma 100%) e veja se a soma dos itens fecha com o total da nota.";
     }
     document.getElementById("valor-total").addEventListener("input", validarTudo);
+    document.querySelectorAll(".os-uma").forEach((s) => s.addEventListener("change", validarTudo));
+    document.querySelectorAll(".modo-rat").forEach((b) => b.addEventListener("click", () => {
+      b.parentElement.querySelectorAll(".modo-rat").forEach((x) => {
+        const on = x === b; x.setAttribute("aria-pressed", on ? "true" : "false");
+        x.classList.toggle("bg-navy", on); x.classList.toggle("text-white", on); x.classList.toggle("font-semibold", on); x.classList.toggle("bg-white", !on);
+      });
+      validarTudo();
+    }));
     validarTudo();
 
     document.getElementById("form-despesa").addEventListener("submit", (e) => {
       e.preventDefault();
+      ["btn-salvar", "btn-salvar-m"].forEach((id) => { const b = document.getElementById(id); if (b) { b.disabled = true; b.textContent = "Salvando…"; } });
+      setTimeout(() => { toast("Despesa salva. Ela já aparece em Contas a pagar e no custo da OS."); setTimeout(() => { location.href = "despesas_lista_v2.html"; }, 1400); }, 700);
     });
+    const soDig = (s) => (s || "").replace(/\D/g, "");
+    function checaDupManual() {
+      const manual = tipoMan.getAttribute("aria-selected") === "true";
+      const dup = manual && soDig(document.getElementById("forn-doc").value) === "12345678000190" && soDig(document.getElementById("doc-numero").value).replace(/^0+/, "") === "7731";
+      window.__dupManual = dup;
+      document.getElementById("aviso-dup-manual").classList.toggle("hidden", !dup);
+      validarTudo();
+      if (dup) document.getElementById("msg-salvar").textContent = "Documento já lançado (mesmo CNPJ e número). Abra o lançamento existente.";
+    }
+    ["forn-doc", "doc-numero"].forEach((id) => document.getElementById(id).addEventListener("input", checaDupManual));
+    document.getElementById("btn-xml").addEventListener("click", () => document.getElementById("arq-xml").click());
+    document.getElementById("arq-xml").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) { document.getElementById("xml-nome").textContent = f.name; toast("XML lido (protótipo: os dados de exemplo continuam na tela)."); } });
 
     const tipoXml = document.getElementById("tipo-xml");
     const tipoMan = document.getElementById("tipo-manual");
-    tipoMan.addEventListener("click", () => {
-      tipoMan.className = "px-3 py-1.5 text-[13px] bg-navy text-white font-semibold";
-      tipoXml.className = "px-3 py-1.5 text-[13px] bg-white";
-    });
-    tipoXml.addEventListener("click", () => {
-      tipoXml.className = "px-3 py-1.5 text-[13px] bg-navy text-white font-semibold";
-      tipoMan.className = "px-3 py-1.5 text-[13px] bg-white";
-    });
+    function modo(manual) {
+      tipoMan.className = "px-3 py-1.5 text-[13px] min-h-[40px] " + (manual ? "bg-navy text-white font-semibold" : "bg-white");
+      tipoXml.className = "px-3 py-1.5 text-[13px] min-h-[40px] " + (!manual ? "bg-navy text-white font-semibold" : "bg-white");
+      tipoMan.setAttribute("aria-selected", manual); tipoXml.setAttribute("aria-selected", !manual);
+      document.getElementById("faixa-manual").classList.toggle("hidden", !manual);
+      document.getElementById("faixa-xml").classList.toggle("hidden", manual);
+      document.getElementById("anexo-manual").hidden = !manual; document.getElementById("anexo-xml").hidden = manual;
+      document.getElementById("doc-numero").value = manual ? "" : "7731 / 1";
+      checaDupManual();
+    }
+    tipoMan.addEventListener("click", () => modo(true));
+    tipoXml.addEventListener("click", () => modo(false));
+    modo(new URLSearchParams(location.search).get("modo") !== "xml");
 
   })();
+</script>
+<script>
+  /* Protótipo: resultado plausível para ações sem tela própria. */
+  window.toast = window.toast || function (msg) { const d = document.createElement("div"); d.setAttribute("role", "status"); d.textContent = msg;
+    d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:60;background:#065f46;color:#fff;padding:10px 16px;border-radius:4px;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.25);max-width:calc(100% - 24px)";
+    document.body.appendChild(d); setTimeout(() => d.remove(), 3200); };
+  document.querySelectorAll("[data-toast]").forEach((el) => el.addEventListener("click", (e) => { e.preventDefault(); toast(el.dataset.toast); }));
 </script>
 </body>
 </html>
