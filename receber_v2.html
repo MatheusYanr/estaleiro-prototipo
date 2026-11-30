@@ -193,12 +193,12 @@
     <section id="cards-resumo" class="grid grid-cols-2 xl:grid-cols-4 gap-2">
       <button type="button" class="card-filtro text-left bg-white border border-slate-300 p-3 hover:border-navy" data-filtro="Em aberto">
         <div class="text-[11px] text-slate-500">Em aberto</div>
-        <div class="text-lg font-semibold">R$ 28.050,00</div>
-        <div class="text-[12px] text-slate-600">2 parcelas ainda não pagas, dentro do prazo</div>
+        <div class="text-lg font-semibold">R$ 1.690.050,00</div>
+        <div class="text-[12px] text-slate-600">14 parcelas ainda não pagas, dentro do prazo</div>
       </button>
       <button type="button" class="card-filtro text-left bg-white border border-slate-300 p-3 hover:border-navy" data-filtro="Parcial">
         <div class="text-[11px] text-slate-500">Parcial</div>
-        <div class="text-lg font-semibold">R$ 12.000,00</div>
+        <div class="text-lg font-semibold">R$ 150.000,00</div>
         <div class="text-[12px] text-slate-600">1 parcela com pagamento incompleto, no prazo</div>
       </button>
       <button type="button" class="card-filtro text-left bg-white border border-red-200 p-3 hover:border-red-600" data-filtro="Em atraso">
@@ -208,7 +208,7 @@
       </button>
       <div class="bg-white border border-slate-300 p-3">
         <div class="text-[11px] text-slate-500">Recebido neste mês (caixa)</div>
-        <div class="text-lg font-semibold">R$ 54.850,00</div>
+        <div class="text-lg font-semibold">R$ 450.250,00</div>
         <div class="text-[12px] text-slate-600">Entradas de outubro, já descontados os estornos</div>
       </div>
     </section>
@@ -237,32 +237,128 @@
         </thead>
         <tbody>
           <!-- {% for t in titulos %} -->
-          <tr class="cursor-pointer" data-id="142-1" data-situacao="Quitada" data-busca="0142 mar azul pesca exemplo" data-os="0142" data-barco="B/P Mar Azul" data-cliente="Pesca Exemplo Ltda" data-parcela="1 / 3" data-origem="Orçamento versão 2" data-venc="05/10/2026" data-valor="24250.00" data-recebido="24250.00" data-saldo="0.00">
-            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0142</a></td>
+          <tr class="cursor-pointer vencida" data-id="139-2" data-situacao="Em atraso" data-busca="0139 gaivota pesca exemplo ltda orçamento v1" data-os="0139" data-barco="B/P Gaivota" data-cliente="Pesca Exemplo Ltda" data-parcela="2 / 2" data-origem="Orçamento v1" data-venc="15/10/2026" data-valor="15000.00" data-recebido="10000.00" data-saldo="5000.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?id=0139&amp;aba=rec">0139</a></td>
+            <td>B/P Gaivota</td>
+            <td>Pesca Exemplo Ltda</td>
+            <td>2 / 2</td>
+            <td>Orçamento v1</td>
+            <td><span class="font-semibold text-red-700">15/10/2026</span></td>
+            <td class="text-right whitespace-nowrap">R$ 15.000,00</td>
+            <td class="text-right whitespace-nowrap">R$ 10.000,00</td>
+            <td class="text-right whitespace-nowrap">R$ 5.000,00</td>
+            <td><span class="tag bg-red-100 text-red-700">Em atraso</span></td>
+          </tr>
+          <tr class="cursor-pointer vencida" data-id="141-2" data-situacao="Em atraso" data-busca="0141 netuno ii joão exemplo orçamento v1" data-os="0141" data-barco="B/P Netuno II" data-cliente="João Exemplo" data-parcela="2 / 2" data-origem="Orçamento v1" data-venc="20/10/2026" data-valor="36000.00" data-recebido="22600.00" data-saldo="13400.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?id=0141&amp;aba=rec">0141</a></td>
+            <td>B/P Netuno II</td>
+            <td>João Exemplo</td>
+            <td>2 / 2</td>
+            <td>Orçamento v1</td>
+            <td><span class="font-semibold text-red-700">20/10/2026</span></td>
+            <td class="text-right whitespace-nowrap">R$ 36.000,00</td>
+            <td class="text-right whitespace-nowrap">R$ 22.600,00</td>
+            <td class="text-right whitespace-nowrap">R$ 13.400,00</td>
+            <td><span class="tag bg-red-100 text-red-700">Em atraso</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-id="142-1" data-situacao="Quitada" data-busca="0142 mar azul pesca exemplo ltda orçamento v2" data-os="0142" data-barco="B/P Mar Azul" data-cliente="Pesca Exemplo Ltda" data-parcela="1 / 3" data-origem="Orçamento v2" data-venc="05/10/2026" data-valor="24250.00" data-recebido="24250.00" data-saldo="0.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?id=0142&amp;aba=rec">0142</a></td>
             <td>B/P Mar Azul</td>
             <td>Pesca Exemplo Ltda</td>
             <td>1 / 3</td>
-            <td>Orçamento versão 2</td>
+            <td>Orçamento v2</td>
             <td>05/10/2026</td>
             <td class="text-right whitespace-nowrap">R$ 24.250,00</td>
             <td class="text-right whitespace-nowrap">R$ 24.250,00</td>
             <td class="text-right whitespace-nowrap">R$ 0,00</td>
             <td><span class="tag bg-emerald-100 text-emerald-800">Quitada</span></td>
           </tr>
-          <tr class="cursor-pointer" data-id="142-2" data-situacao="Em aberto" data-busca="0142 mar azul pesca exemplo" data-os="0142" data-barco="B/P Mar Azul" data-cliente="Pesca Exemplo Ltda" data-parcela="2 / 3" data-origem="Orçamento versão 2" data-venc="05/11/2026" data-valor="24250.00" data-recebido="0.00" data-saldo="24250.00">
-            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0142</a></td>
+          <tr class="cursor-pointer" data-id="140-2" data-situacao="Quitada" data-busca="0140 estrela do sul maria exemplo orçamento v1" data-os="0140" data-barco="B/P Estrela do Sul" data-cliente="Maria Exemplo" data-parcela="2 / 2" data-origem="Orçamento v1" data-venc="05/10/2026" data-valor="9900.00" data-recebido="9900.00" data-saldo="0.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?id=0140&amp;aba=rec">0140</a></td>
+            <td>B/P Estrela do Sul</td>
+            <td>Maria Exemplo</td>
+            <td>2 / 2</td>
+            <td>Orçamento v1</td>
+            <td>05/10/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 9.900,00</td>
+            <td class="text-right whitespace-nowrap">R$ 9.900,00</td>
+            <td class="text-right whitespace-nowrap">R$ 0,00</td>
+            <td><span class="tag bg-emerald-100 text-emerald-800">Quitada</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-id="152-1" data-situacao="Quitada" data-busca="0152 dourado pesca exemplo ltda orçamento v1" data-os="0152" data-barco="B/P Dourado" data-cliente="Pesca Exemplo Ltda" data-parcela="1 / 2" data-origem="Orçamento v1" data-venc="20/10/2026" data-valor="11000.00" data-recebido="11000.00" data-saldo="0.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?id=0152&amp;aba=rec">0152</a></td>
+            <td>B/P Dourado</td>
+            <td>Pesca Exemplo Ltda</td>
+            <td>1 / 2</td>
+            <td>Orçamento v1</td>
+            <td>20/10/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 11.000,00</td>
+            <td class="text-right whitespace-nowrap">R$ 11.000,00</td>
+            <td class="text-right whitespace-nowrap">R$ 0,00</td>
+            <td><span class="tag bg-emerald-100 text-emerald-800">Quitada</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-id="150-1" data-situacao="Quitada" data-busca="0150 atlântico armador exemplo orçamento v1" data-os="0150" data-barco="B/P Atlântico" data-cliente="Armador Exemplo" data-parcela="1 / 2" data-origem="Orçamento v1" data-venc="21/10/2026" data-valor="16500.00" data-recebido="16500.00" data-saldo="0.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?id=0150&amp;aba=rec">0150</a></td>
+            <td>B/P Atlântico</td>
+            <td>Armador Exemplo</td>
+            <td>1 / 2</td>
+            <td>Orçamento v1</td>
+            <td>21/10/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 16.500,00</td>
+            <td class="text-right whitespace-nowrap">R$ 16.500,00</td>
+            <td class="text-right whitespace-nowrap">R$ 0,00</td>
+            <td><span class="tag bg-emerald-100 text-emerald-800">Quitada</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-id="154-1" data-situacao="Quitada" data-busca="0154 estrela guia armador exemplo contrato" data-os="0154" data-barco="B/P Estrela Guia" data-cliente="Armador Exemplo" data-parcela="1 / 5" data-origem="Contrato" data-venc="26/10/2026" data-valor="276000.00" data-recebido="276000.00" data-saldo="0.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?id=0154&amp;aba=rec">0154</a></td>
+            <td>B/P Estrela Guia</td>
+            <td>Armador Exemplo</td>
+            <td>1 / 5</td>
+            <td>Contrato</td>
+            <td>26/10/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 276.000,00</td>
+            <td class="text-right whitespace-nowrap">R$ 276.000,00</td>
+            <td class="text-right whitespace-nowrap">R$ 0,00</td>
+            <td><span class="tag bg-emerald-100 text-emerald-800">Quitada</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-id="145-3" data-situacao="Parcial" data-busca="0145 mar azul ii armador exemplo contrato" data-os="0145" data-barco="B/P Mar Azul II" data-cliente="Armador Exemplo" data-parcela="3 / 6" data-origem="Contrato" data-venc="30/10/2026" data-valor="230000.00" data-recebido="80000.00" data-saldo="150000.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?id=0145&amp;aba=rec">0145</a></td>
+            <td>B/P Mar Azul II</td>
+            <td>Armador Exemplo</td>
+            <td>3 / 6</td>
+            <td>Contrato</td>
+            <td>30/10/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 230.000,00</td>
+            <td class="text-right whitespace-nowrap">R$ 80.000,00</td>
+            <td class="text-right whitespace-nowrap">R$ 150.000,00</td>
+            <td><span class="tag bg-sky-100 text-sky-800">Parcial</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-id="149-1" data-situacao="Em aberto" data-busca="0149 horizonte maria exemplo orçamento v1" data-os="0149" data-barco="B/P Horizonte" data-cliente="Maria Exemplo" data-parcela="1 / 2" data-origem="Orçamento v1" data-venc="05/11/2026" data-valor="20500.00" data-recebido="0.00" data-saldo="20500.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?id=0149&amp;aba=rec">0149</a></td>
+            <td>B/P Horizonte</td>
+            <td>Maria Exemplo</td>
+            <td>1 / 2</td>
+            <td>Orçamento v1</td>
+            <td>05/11/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 20.500,00</td>
+            <td class="text-right whitespace-nowrap">R$ 0,00</td>
+            <td class="text-right whitespace-nowrap">R$ 20.500,00</td>
+            <td><span class="tag bg-slate-100 text-slate-700">Em aberto</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-id="142-2" data-situacao="Em aberto" data-busca="0142 mar azul pesca exemplo ltda orçamento v2" data-os="0142" data-barco="B/P Mar Azul" data-cliente="Pesca Exemplo Ltda" data-parcela="2 / 3" data-origem="Orçamento v2" data-venc="05/11/2026" data-valor="24250.00" data-recebido="0.00" data-saldo="24250.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?id=0142&amp;aba=rec">0142</a></td>
             <td>B/P Mar Azul</td>
             <td>Pesca Exemplo Ltda</td>
             <td>2 / 3</td>
-            <td>Orçamento versão 2</td>
+            <td>Orçamento v2</td>
             <td>05/11/2026</td>
             <td class="text-right whitespace-nowrap">R$ 24.250,00</td>
             <td class="text-right whitespace-nowrap">R$ 0,00</td>
             <td class="text-right whitespace-nowrap">R$ 24.250,00</td>
             <td><span class="tag bg-slate-100 text-slate-700">Em aberto</span></td>
           </tr>
-          <tr class="cursor-pointer" data-id="142-3" data-situacao="Em aberto" data-busca="0142 mar azul pesca exemplo aditivo" data-os="0142" data-barco="B/P Mar Azul" data-cliente="Pesca Exemplo Ltda" data-parcela="3 / 3" data-origem="Aditivo A1" data-venc="05/11/2026" data-valor="3800.00" data-recebido="0.00" data-saldo="3800.00">
-            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html">0142</a></td>
+          <tr class="cursor-pointer" data-id="142-3" data-situacao="Em aberto" data-busca="0142 mar azul pesca exemplo ltda aditivo a1" data-os="0142" data-barco="B/P Mar Azul" data-cliente="Pesca Exemplo Ltda" data-parcela="3 / 3" data-origem="Aditivo A1" data-venc="05/11/2026" data-valor="3800.00" data-recebido="0.00" data-saldo="3800.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?id=0142&amp;aba=rec">0142</a></td>
             <td>B/P Mar Azul</td>
             <td>Pesca Exemplo Ltda</td>
             <td>3 / 3</td>
@@ -273,41 +369,137 @@
             <td class="text-right whitespace-nowrap">R$ 3.800,00</td>
             <td><span class="tag bg-slate-100 text-slate-700">Em aberto</span></td>
           </tr>
-          <tr class="cursor-pointer" data-id="145-1" data-situacao="Parcial" data-busca="0145 mar azul ii armador exemplo" data-os="0145" data-barco="B/P Mar Azul II" data-cliente="Armador Exemplo" data-parcela="1 / 2" data-origem="Orçamento versão 1" data-venc="30/10/2026" data-valor="20000.00" data-recebido="8000.00" data-saldo="12000.00">
-            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?os=0145">0145</a></td>
-            <td>B/P Mar Azul II</td>
-            <td>Armador Exemplo</td>
-            <td>1 / 2</td>
-            <td>Orçamento versão 1</td>
-            <td>30/10/2026</td>
-            <td class="text-right whitespace-nowrap">R$ 20.000,00</td>
-            <td class="text-right whitespace-nowrap">R$ 8.000,00</td>
-            <td class="text-right whitespace-nowrap">R$ 12.000,00</td>
-            <td><span class="tag bg-sky-100 text-sky-800">Parcial</span></td>
-          </tr>
-          <tr class="cursor-pointer vencida" data-id="141-2" data-situacao="Em atraso" data-busca="0141 netuno joão joao exemplo" data-os="0141" data-barco="B/P Netuno II" data-cliente="João Exemplo" data-parcela="2 / 2" data-origem="Orçamento versão 1" data-venc="20/10/2026" data-valor="36000.00" data-recebido="22600.00" data-saldo="13400.00">
-            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?os=0141">0141</a></td>
-            <td>B/P Netuno II</td>
-            <td>João Exemplo</td>
-            <td>2 / 2</td>
-            <td>Orçamento versão 1</td>
-            <td><span class="font-semibold text-red-700">20/10/2026</span></td>
-            <td class="text-right whitespace-nowrap">R$ 36.000,00</td>
-            <td class="text-right whitespace-nowrap">R$ 22.600,00</td>
-            <td class="text-right whitespace-nowrap">R$ 13.400,00</td>
-            <td><span class="tag bg-red-100 text-red-700">Em atraso</span></td>
-          </tr>
-          <tr class="cursor-pointer vencida" data-id="139-2" data-situacao="Em atraso" data-busca="0139 gaivota pesca exemplo" data-os="0139" data-barco="B/P Gaivota" data-cliente="Pesca Exemplo Ltda" data-parcela="2 / 2" data-origem="Orçamento versão 1" data-venc="15/10/2026" data-valor="15000.00" data-recebido="10000.00" data-saldo="5000.00">
-            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?os=0139">0139</a></td>
-            <td>B/P Gaivota</td>
+          <tr class="cursor-pointer" data-id="152-2" data-situacao="Em aberto" data-busca="0152 dourado pesca exemplo ltda orçamento v1" data-os="0152" data-barco="B/P Dourado" data-cliente="Pesca Exemplo Ltda" data-parcela="2 / 2" data-origem="Orçamento v1" data-venc="20/11/2026" data-valor="11000.00" data-recebido="0.00" data-saldo="11000.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?id=0152&amp;aba=rec">0152</a></td>
+            <td>B/P Dourado</td>
             <td>Pesca Exemplo Ltda</td>
             <td>2 / 2</td>
-            <td>Orçamento versão 1</td>
-            <td><span class="font-semibold text-red-700">15/10/2026</span></td>
-            <td class="text-right whitespace-nowrap">R$ 15.000,00</td>
-            <td class="text-right whitespace-nowrap">R$ 10.000,00</td>
-            <td class="text-right whitespace-nowrap">R$ 5.000,00</td>
-            <td><span class="tag bg-red-100 text-red-700">Em atraso</span></td>
+            <td>Orçamento v1</td>
+            <td>20/11/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 11.000,00</td>
+            <td class="text-right whitespace-nowrap">R$ 0,00</td>
+            <td class="text-right whitespace-nowrap">R$ 11.000,00</td>
+            <td><span class="tag bg-slate-100 text-slate-700">Em aberto</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-id="150-2" data-situacao="Em aberto" data-busca="0150 atlântico armador exemplo orçamento v1" data-os="0150" data-barco="B/P Atlântico" data-cliente="Armador Exemplo" data-parcela="2 / 2" data-origem="Orçamento v1" data-venc="23/11/2026" data-valor="16500.00" data-recebido="0.00" data-saldo="16500.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?id=0150&amp;aba=rec">0150</a></td>
+            <td>B/P Atlântico</td>
+            <td>Armador Exemplo</td>
+            <td>2 / 2</td>
+            <td>Orçamento v1</td>
+            <td>23/11/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 16.500,00</td>
+            <td class="text-right whitespace-nowrap">R$ 0,00</td>
+            <td class="text-right whitespace-nowrap">R$ 16.500,00</td>
+            <td><span class="tag bg-slate-100 text-slate-700">Em aberto</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-id="151-1" data-situacao="Em aberto" data-busca="0151 corvina josé exemplo orçamento v1" data-os="0151" data-barco="B/P Corvina" data-cliente="José Exemplo" data-parcela="1 / 1" data-origem="Orçamento v1" data-venc="24/11/2026" data-valor="15500.00" data-recebido="0.00" data-saldo="15500.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?id=0151&amp;aba=rec">0151</a></td>
+            <td>B/P Corvina</td>
+            <td>José Exemplo</td>
+            <td>1 / 1</td>
+            <td>Orçamento v1</td>
+            <td>24/11/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 15.500,00</td>
+            <td class="text-right whitespace-nowrap">R$ 0,00</td>
+            <td class="text-right whitespace-nowrap">R$ 15.500,00</td>
+            <td><span class="tag bg-slate-100 text-slate-700">Em aberto</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-id="145-4" data-situacao="Em aberto" data-busca="0145 mar azul ii armador exemplo aditivo a1" data-os="0145" data-barco="B/P Mar Azul II" data-cliente="Armador Exemplo" data-parcela="4 / 6" data-origem="Aditivo A1" data-venc="30/11/2026" data-valor="14000.00" data-recebido="0.00" data-saldo="14000.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?id=0145&amp;aba=rec">0145</a></td>
+            <td>B/P Mar Azul II</td>
+            <td>Armador Exemplo</td>
+            <td>4 / 6</td>
+            <td>Aditivo A1</td>
+            <td>30/11/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 14.000,00</td>
+            <td class="text-right whitespace-nowrap">R$ 0,00</td>
+            <td class="text-right whitespace-nowrap">R$ 14.000,00</td>
+            <td><span class="tag bg-slate-100 text-slate-700">Em aberto</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-id="149-2" data-situacao="Em aberto" data-busca="0149 horizonte maria exemplo orçamento v1" data-os="0149" data-barco="B/P Horizonte" data-cliente="Maria Exemplo" data-parcela="2 / 2" data-origem="Orçamento v1" data-venc="05/12/2026" data-valor="20500.00" data-recebido="0.00" data-saldo="20500.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?id=0149&amp;aba=rec">0149</a></td>
+            <td>B/P Horizonte</td>
+            <td>Maria Exemplo</td>
+            <td>2 / 2</td>
+            <td>Orçamento v1</td>
+            <td>05/12/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 20.500,00</td>
+            <td class="text-right whitespace-nowrap">R$ 0,00</td>
+            <td class="text-right whitespace-nowrap">R$ 20.500,00</td>
+            <td><span class="tag bg-slate-100 text-slate-700">Em aberto</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-id="154-2" data-situacao="Em aberto" data-busca="0154 estrela guia armador exemplo contrato" data-os="0154" data-barco="B/P Estrela Guia" data-cliente="Armador Exemplo" data-parcela="2 / 5" data-origem="Contrato" data-venc="30/01/2027" data-valor="276000.00" data-recebido="0.00" data-saldo="276000.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?id=0154&amp;aba=rec">0154</a></td>
+            <td>B/P Estrela Guia</td>
+            <td>Armador Exemplo</td>
+            <td>2 / 5</td>
+            <td>Contrato</td>
+            <td>30/01/2027</td>
+            <td class="text-right whitespace-nowrap">R$ 276.000,00</td>
+            <td class="text-right whitespace-nowrap">R$ 0,00</td>
+            <td class="text-right whitespace-nowrap">R$ 276.000,00</td>
+            <td><span class="tag bg-slate-100 text-slate-700">Em aberto</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-id="145-5" data-situacao="Em aberto" data-busca="0145 mar azul ii armador exemplo contrato" data-os="0145" data-barco="B/P Mar Azul II" data-cliente="Armador Exemplo" data-parcela="5 / 6" data-origem="Contrato" data-venc="30/01/2027" data-valor="230000.00" data-recebido="0.00" data-saldo="230000.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?id=0145&amp;aba=rec">0145</a></td>
+            <td>B/P Mar Azul II</td>
+            <td>Armador Exemplo</td>
+            <td>5 / 6</td>
+            <td>Contrato</td>
+            <td>30/01/2027</td>
+            <td class="text-right whitespace-nowrap">R$ 230.000,00</td>
+            <td class="text-right whitespace-nowrap">R$ 0,00</td>
+            <td class="text-right whitespace-nowrap">R$ 230.000,00</td>
+            <td><span class="tag bg-slate-100 text-slate-700">Em aberto</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-id="154-3" data-situacao="Em aberto" data-busca="0154 estrela guia armador exemplo contrato" data-os="0154" data-barco="B/P Estrela Guia" data-cliente="Armador Exemplo" data-parcela="3 / 5" data-origem="Contrato" data-venc="30/04/2027" data-valor="276000.00" data-recebido="0.00" data-saldo="276000.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?id=0154&amp;aba=rec">0154</a></td>
+            <td>B/P Estrela Guia</td>
+            <td>Armador Exemplo</td>
+            <td>3 / 5</td>
+            <td>Contrato</td>
+            <td>30/04/2027</td>
+            <td class="text-right whitespace-nowrap">R$ 276.000,00</td>
+            <td class="text-right whitespace-nowrap">R$ 0,00</td>
+            <td class="text-right whitespace-nowrap">R$ 276.000,00</td>
+            <td><span class="tag bg-slate-100 text-slate-700">Em aberto</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-id="145-6" data-situacao="Em aberto" data-busca="0145 mar azul ii armador exemplo contrato" data-os="0145" data-barco="B/P Mar Azul II" data-cliente="Armador Exemplo" data-parcela="6 / 6" data-origem="Contrato" data-venc="30/04/2027" data-valor="230000.00" data-recebido="0.00" data-saldo="230000.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?id=0145&amp;aba=rec">0145</a></td>
+            <td>B/P Mar Azul II</td>
+            <td>Armador Exemplo</td>
+            <td>6 / 6</td>
+            <td>Contrato</td>
+            <td>30/04/2027</td>
+            <td class="text-right whitespace-nowrap">R$ 230.000,00</td>
+            <td class="text-right whitespace-nowrap">R$ 0,00</td>
+            <td class="text-right whitespace-nowrap">R$ 230.000,00</td>
+            <td><span class="tag bg-slate-100 text-slate-700">Em aberto</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-id="154-4" data-situacao="Em aberto" data-busca="0154 estrela guia armador exemplo contrato" data-os="0154" data-barco="B/P Estrela Guia" data-cliente="Armador Exemplo" data-parcela="4 / 5" data-origem="Contrato" data-venc="30/07/2027" data-valor="276000.00" data-recebido="0.00" data-saldo="276000.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?id=0154&amp;aba=rec">0154</a></td>
+            <td>B/P Estrela Guia</td>
+            <td>Armador Exemplo</td>
+            <td>4 / 5</td>
+            <td>Contrato</td>
+            <td>30/07/2027</td>
+            <td class="text-right whitespace-nowrap">R$ 276.000,00</td>
+            <td class="text-right whitespace-nowrap">R$ 0,00</td>
+            <td class="text-right whitespace-nowrap">R$ 276.000,00</td>
+            <td><span class="tag bg-slate-100 text-slate-700">Em aberto</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-id="154-5" data-situacao="Em aberto" data-busca="0154 estrela guia armador exemplo contrato" data-os="0154" data-barco="B/P Estrela Guia" data-cliente="Armador Exemplo" data-parcela="5 / 5" data-origem="Contrato" data-venc="30/10/2027" data-valor="276000.00" data-recebido="0.00" data-saldo="276000.00">
+            <td><a class="text-navy underline font-medium" href="os_detalhe_v2.html?id=0154&amp;aba=rec">0154</a></td>
+            <td>B/P Estrela Guia</td>
+            <td>Armador Exemplo</td>
+            <td>5 / 5</td>
+            <td>Contrato</td>
+            <td>30/10/2027</td>
+            <td class="text-right whitespace-nowrap">R$ 276.000,00</td>
+            <td class="text-right whitespace-nowrap">R$ 0,00</td>
+            <td class="text-right whitespace-nowrap">R$ 276.000,00</td>
+            <td><span class="tag bg-slate-100 text-slate-700">Em aberto</span></td>
           </tr>
           <!-- {% else %}
           <tr><td colspan="10" class="text-center text-slate-500 py-8">Nenhuma parcela neste filtro.</td></tr>
@@ -316,11 +508,41 @@
       </table>
     </div>
 <div id="lista-titulos" class="md:hidden space-y-2">
-      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="142-1" data-situacao="Quitada" data-busca="0142 mar azul pesca exemplo" data-os="0142" data-barco="B/P Mar Azul" data-cliente="Pesca Exemplo Ltda" data-parcela="1 / 3" data-origem="Orçamento versão 2" data-venc="05/10/2026" data-valor="R$ 24.250,00" data-recebido="R$ 24.250,00" data-saldo="R$ 0,00">
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3 vencida" data-id="139-2" data-situacao="Em atraso" data-busca="0139 gaivota pesca exemplo ltda orçamento v1" data-os="0139" data-barco="B/P Gaivota" data-cliente="Pesca Exemplo Ltda" data-parcela="2 / 2" data-origem="Orçamento v1" data-venc="15/10/2026" data-valor="R$ 15.000,00" data-recebido="R$ 10.000,00" data-saldo="R$ 5.000,00">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0139 · B/P Gaivota</div>
+            <div class="text-[12px] text-slate-600">Pesca Exemplo Ltda · parcela 2 / 2 · Orçamento v1</div>
+          </div>
+          <span class="tag bg-red-100 text-red-700">Em atraso</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd><span class="font-semibold text-red-700">15/10/2026</span></dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 15.000,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 10.000,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="text-red-700 font-semibold">R$ 5.000,00</dd></div>
+        </dl>
+      </button>
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3 vencida" data-id="141-2" data-situacao="Em atraso" data-busca="0141 netuno ii joão exemplo orçamento v1" data-os="0141" data-barco="B/P Netuno II" data-cliente="João Exemplo" data-parcela="2 / 2" data-origem="Orçamento v1" data-venc="20/10/2026" data-valor="R$ 36.000,00" data-recebido="R$ 22.600,00" data-saldo="R$ 13.400,00">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0141 · B/P Netuno II</div>
+            <div class="text-[12px] text-slate-600">João Exemplo · parcela 2 / 2 · Orçamento v1</div>
+          </div>
+          <span class="tag bg-red-100 text-red-700">Em atraso</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd><span class="font-semibold text-red-700">20/10/2026</span></dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 36.000,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 22.600,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="text-red-700 font-semibold">R$ 13.400,00</dd></div>
+        </dl>
+      </button>
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="142-1" data-situacao="Quitada" data-busca="0142 mar azul pesca exemplo ltda orçamento v2" data-os="0142" data-barco="B/P Mar Azul" data-cliente="Pesca Exemplo Ltda" data-parcela="1 / 3" data-origem="Orçamento v2" data-venc="05/10/2026" data-valor="R$ 24.250,00" data-recebido="R$ 24.250,00" data-saldo="R$ 0,00">
         <div class="flex items-start justify-between gap-2">
           <div>
             <div class="font-semibold">OS 0142 · B/P Mar Azul</div>
-            <div class="text-[12px] text-slate-600">Pesca Exemplo Ltda · parcela 1 / 3 · Orçamento versão 2</div>
+            <div class="text-[12px] text-slate-600">Pesca Exemplo Ltda · parcela 1 / 3 · Orçamento v2</div>
           </div>
           <span class="tag bg-emerald-100 text-emerald-800">Quitada</span>
         </div>
@@ -331,11 +553,101 @@
           <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 0,00</dd></div>
         </dl>
       </button>
-      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="142-2" data-situacao="Em aberto" data-busca="0142 mar azul pesca exemplo" data-os="0142" data-barco="B/P Mar Azul" data-cliente="Pesca Exemplo Ltda" data-parcela="2 / 3" data-origem="Orçamento versão 2" data-venc="05/11/2026" data-valor="R$ 24.250,00" data-recebido="R$ 0,00" data-saldo="R$ 24.250,00">
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="140-2" data-situacao="Quitada" data-busca="0140 estrela do sul maria exemplo orçamento v1" data-os="0140" data-barco="B/P Estrela do Sul" data-cliente="Maria Exemplo" data-parcela="2 / 2" data-origem="Orçamento v1" data-venc="05/10/2026" data-valor="R$ 9.900,00" data-recebido="R$ 9.900,00" data-saldo="R$ 0,00">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0140 · B/P Estrela do Sul</div>
+            <div class="text-[12px] text-slate-600">Maria Exemplo · parcela 2 / 2 · Orçamento v1</div>
+          </div>
+          <span class="tag bg-emerald-100 text-emerald-800">Quitada</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>05/10/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 9.900,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 9.900,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 0,00</dd></div>
+        </dl>
+      </button>
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="152-1" data-situacao="Quitada" data-busca="0152 dourado pesca exemplo ltda orçamento v1" data-os="0152" data-barco="B/P Dourado" data-cliente="Pesca Exemplo Ltda" data-parcela="1 / 2" data-origem="Orçamento v1" data-venc="20/10/2026" data-valor="R$ 11.000,00" data-recebido="R$ 11.000,00" data-saldo="R$ 0,00">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0152 · B/P Dourado</div>
+            <div class="text-[12px] text-slate-600">Pesca Exemplo Ltda · parcela 1 / 2 · Orçamento v1</div>
+          </div>
+          <span class="tag bg-emerald-100 text-emerald-800">Quitada</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>20/10/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 11.000,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 11.000,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 0,00</dd></div>
+        </dl>
+      </button>
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="150-1" data-situacao="Quitada" data-busca="0150 atlântico armador exemplo orçamento v1" data-os="0150" data-barco="B/P Atlântico" data-cliente="Armador Exemplo" data-parcela="1 / 2" data-origem="Orçamento v1" data-venc="21/10/2026" data-valor="R$ 16.500,00" data-recebido="R$ 16.500,00" data-saldo="R$ 0,00">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0150 · B/P Atlântico</div>
+            <div class="text-[12px] text-slate-600">Armador Exemplo · parcela 1 / 2 · Orçamento v1</div>
+          </div>
+          <span class="tag bg-emerald-100 text-emerald-800">Quitada</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>21/10/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 16.500,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 16.500,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 0,00</dd></div>
+        </dl>
+      </button>
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="154-1" data-situacao="Quitada" data-busca="0154 estrela guia armador exemplo contrato" data-os="0154" data-barco="B/P Estrela Guia" data-cliente="Armador Exemplo" data-parcela="1 / 5" data-origem="Contrato" data-venc="26/10/2026" data-valor="R$ 276.000,00" data-recebido="R$ 276.000,00" data-saldo="R$ 0,00">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0154 · B/P Estrela Guia</div>
+            <div class="text-[12px] text-slate-600">Armador Exemplo · parcela 1 / 5 · Contrato</div>
+          </div>
+          <span class="tag bg-emerald-100 text-emerald-800">Quitada</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>26/10/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 276.000,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 276.000,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 0,00</dd></div>
+        </dl>
+      </button>
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="145-3" data-situacao="Parcial" data-busca="0145 mar azul ii armador exemplo contrato" data-os="0145" data-barco="B/P Mar Azul II" data-cliente="Armador Exemplo" data-parcela="3 / 6" data-origem="Contrato" data-venc="30/10/2026" data-valor="R$ 230.000,00" data-recebido="R$ 80.000,00" data-saldo="R$ 150.000,00">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0145 · B/P Mar Azul II</div>
+            <div class="text-[12px] text-slate-600">Armador Exemplo · parcela 3 / 6 · Contrato</div>
+          </div>
+          <span class="tag bg-sky-100 text-sky-800">Parcial</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>30/10/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 230.000,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 80.000,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 150.000,00</dd></div>
+        </dl>
+      </button>
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="149-1" data-situacao="Em aberto" data-busca="0149 horizonte maria exemplo orçamento v1" data-os="0149" data-barco="B/P Horizonte" data-cliente="Maria Exemplo" data-parcela="1 / 2" data-origem="Orçamento v1" data-venc="05/11/2026" data-valor="R$ 20.500,00" data-recebido="R$ 0,00" data-saldo="R$ 20.500,00">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0149 · B/P Horizonte</div>
+            <div class="text-[12px] text-slate-600">Maria Exemplo · parcela 1 / 2 · Orçamento v1</div>
+          </div>
+          <span class="tag bg-slate-100 text-slate-700">Em aberto</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>05/11/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 20.500,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 0,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 20.500,00</dd></div>
+        </dl>
+      </button>
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="142-2" data-situacao="Em aberto" data-busca="0142 mar azul pesca exemplo ltda orçamento v2" data-os="0142" data-barco="B/P Mar Azul" data-cliente="Pesca Exemplo Ltda" data-parcela="2 / 3" data-origem="Orçamento v2" data-venc="05/11/2026" data-valor="R$ 24.250,00" data-recebido="R$ 0,00" data-saldo="R$ 24.250,00">
         <div class="flex items-start justify-between gap-2">
           <div>
             <div class="font-semibold">OS 0142 · B/P Mar Azul</div>
-            <div class="text-[12px] text-slate-600">Pesca Exemplo Ltda · parcela 2 / 3 · Orçamento versão 2</div>
+            <div class="text-[12px] text-slate-600">Pesca Exemplo Ltda · parcela 2 / 3 · Orçamento v2</div>
           </div>
           <span class="tag bg-slate-100 text-slate-700">Em aberto</span>
         </div>
@@ -346,7 +658,7 @@
           <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 24.250,00</dd></div>
         </dl>
       </button>
-      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="142-3" data-situacao="Em aberto" data-busca="0142 mar azul pesca exemplo aditivo" data-os="0142" data-barco="B/P Mar Azul" data-cliente="Pesca Exemplo Ltda" data-parcela="3 / 3" data-origem="Aditivo A1" data-venc="05/11/2026" data-valor="R$ 3.800,00" data-recebido="R$ 0,00" data-saldo="R$ 3.800,00">
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="142-3" data-situacao="Em aberto" data-busca="0142 mar azul pesca exemplo ltda aditivo a1" data-os="0142" data-barco="B/P Mar Azul" data-cliente="Pesca Exemplo Ltda" data-parcela="3 / 3" data-origem="Aditivo A1" data-venc="05/11/2026" data-valor="R$ 3.800,00" data-recebido="R$ 0,00" data-saldo="R$ 3.800,00">
         <div class="flex items-start justify-between gap-2">
           <div>
             <div class="font-semibold">OS 0142 · B/P Mar Azul</div>
@@ -361,53 +673,173 @@
           <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 3.800,00</dd></div>
         </dl>
       </button>
-      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="145-1" data-situacao="Parcial" data-busca="0145 mar azul ii armador exemplo" data-os="0145" data-barco="B/P Mar Azul II" data-cliente="Armador Exemplo" data-parcela="1 / 2" data-origem="Orçamento versão 1" data-venc="30/10/2026" data-valor="R$ 20.000,00" data-recebido="R$ 8.000,00" data-saldo="R$ 12.000,00">
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="152-2" data-situacao="Em aberto" data-busca="0152 dourado pesca exemplo ltda orçamento v1" data-os="0152" data-barco="B/P Dourado" data-cliente="Pesca Exemplo Ltda" data-parcela="2 / 2" data-origem="Orçamento v1" data-venc="20/11/2026" data-valor="R$ 11.000,00" data-recebido="R$ 0,00" data-saldo="R$ 11.000,00">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0152 · B/P Dourado</div>
+            <div class="text-[12px] text-slate-600">Pesca Exemplo Ltda · parcela 2 / 2 · Orçamento v1</div>
+          </div>
+          <span class="tag bg-slate-100 text-slate-700">Em aberto</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>20/11/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 11.000,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 0,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 11.000,00</dd></div>
+        </dl>
+      </button>
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="150-2" data-situacao="Em aberto" data-busca="0150 atlântico armador exemplo orçamento v1" data-os="0150" data-barco="B/P Atlântico" data-cliente="Armador Exemplo" data-parcela="2 / 2" data-origem="Orçamento v1" data-venc="23/11/2026" data-valor="R$ 16.500,00" data-recebido="R$ 0,00" data-saldo="R$ 16.500,00">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0150 · B/P Atlântico</div>
+            <div class="text-[12px] text-slate-600">Armador Exemplo · parcela 2 / 2 · Orçamento v1</div>
+          </div>
+          <span class="tag bg-slate-100 text-slate-700">Em aberto</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>23/11/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 16.500,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 0,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 16.500,00</dd></div>
+        </dl>
+      </button>
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="151-1" data-situacao="Em aberto" data-busca="0151 corvina josé exemplo orçamento v1" data-os="0151" data-barco="B/P Corvina" data-cliente="José Exemplo" data-parcela="1 / 1" data-origem="Orçamento v1" data-venc="24/11/2026" data-valor="R$ 15.500,00" data-recebido="R$ 0,00" data-saldo="R$ 15.500,00">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0151 · B/P Corvina</div>
+            <div class="text-[12px] text-slate-600">José Exemplo · parcela 1 / 1 · Orçamento v1</div>
+          </div>
+          <span class="tag bg-slate-100 text-slate-700">Em aberto</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>24/11/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 15.500,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 0,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 15.500,00</dd></div>
+        </dl>
+      </button>
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="145-4" data-situacao="Em aberto" data-busca="0145 mar azul ii armador exemplo aditivo a1" data-os="0145" data-barco="B/P Mar Azul II" data-cliente="Armador Exemplo" data-parcela="4 / 6" data-origem="Aditivo A1" data-venc="30/11/2026" data-valor="R$ 14.000,00" data-recebido="R$ 0,00" data-saldo="R$ 14.000,00">
         <div class="flex items-start justify-between gap-2">
           <div>
             <div class="font-semibold">OS 0145 · B/P Mar Azul II</div>
-            <div class="text-[12px] text-slate-600">Armador Exemplo · parcela 1 / 2 · Orçamento versão 1</div>
+            <div class="text-[12px] text-slate-600">Armador Exemplo · parcela 4 / 6 · Aditivo A1</div>
           </div>
-          <span class="tag bg-sky-100 text-sky-800">Parcial</span>
+          <span class="tag bg-slate-100 text-slate-700">Em aberto</span>
         </div>
         <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
-          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>30/10/2026</dd></div>
-          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 20.000,00</dd></div>
-          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 8.000,00</dd></div>
-          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 12.000,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>30/11/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 14.000,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 0,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 14.000,00</dd></div>
         </dl>
       </button>
-      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3 vencida" data-id="141-2" data-situacao="Em atraso" data-busca="0141 netuno joão joao exemplo" data-os="0141" data-barco="B/P Netuno II" data-cliente="João Exemplo" data-parcela="2 / 2" data-origem="Orçamento versão 1" data-venc="20/10/2026" data-valor="R$ 36.000,00" data-recebido="R$ 22.600,00" data-saldo="R$ 13.400,00">
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="149-2" data-situacao="Em aberto" data-busca="0149 horizonte maria exemplo orçamento v1" data-os="0149" data-barco="B/P Horizonte" data-cliente="Maria Exemplo" data-parcela="2 / 2" data-origem="Orçamento v1" data-venc="05/12/2026" data-valor="R$ 20.500,00" data-recebido="R$ 0,00" data-saldo="R$ 20.500,00">
         <div class="flex items-start justify-between gap-2">
           <div>
-            <div class="font-semibold">OS 0141 · B/P Netuno II</div>
-            <div class="text-[12px] text-slate-600">João Exemplo · parcela 2 / 2 · Orçamento versão 1</div>
+            <div class="font-semibold">OS 0149 · B/P Horizonte</div>
+            <div class="text-[12px] text-slate-600">Maria Exemplo · parcela 2 / 2 · Orçamento v1</div>
           </div>
-          <span class="tag bg-red-100 text-red-700">Em atraso</span>
+          <span class="tag bg-slate-100 text-slate-700">Em aberto</span>
         </div>
         <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
-          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd><span class="font-semibold text-red-700">20/10/2026</span></dd></div>
-          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 36.000,00</dd></div>
-          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 22.600,00</dd></div>
-          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="text-red-700 font-semibold">R$ 13.400,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>05/12/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 20.500,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 0,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 20.500,00</dd></div>
         </dl>
       </button>
-      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3 vencida" data-id="139-2" data-situacao="Em atraso" data-busca="0139 gaivota pesca exemplo" data-os="0139" data-barco="B/P Gaivota" data-cliente="Pesca Exemplo Ltda" data-parcela="2 / 2" data-origem="Orçamento versão 1" data-venc="15/10/2026" data-valor="R$ 15.000,00" data-recebido="R$ 10.000,00" data-saldo="R$ 5.000,00">
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="154-2" data-situacao="Em aberto" data-busca="0154 estrela guia armador exemplo contrato" data-os="0154" data-barco="B/P Estrela Guia" data-cliente="Armador Exemplo" data-parcela="2 / 5" data-origem="Contrato" data-venc="30/01/2027" data-valor="R$ 276.000,00" data-recebido="R$ 0,00" data-saldo="R$ 276.000,00">
         <div class="flex items-start justify-between gap-2">
           <div>
-            <div class="font-semibold">OS 0139 · B/P Gaivota</div>
-            <div class="text-[12px] text-slate-600">Pesca Exemplo Ltda · parcela 2 / 2 · Orçamento versão 1</div>
+            <div class="font-semibold">OS 0154 · B/P Estrela Guia</div>
+            <div class="text-[12px] text-slate-600">Armador Exemplo · parcela 2 / 5 · Contrato</div>
           </div>
-          <span class="tag bg-red-100 text-red-700">Em atraso</span>
+          <span class="tag bg-slate-100 text-slate-700">Em aberto</span>
         </div>
         <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
-          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd><span class="font-semibold text-red-700">15/10/2026</span></dd></div>
-          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 15.000,00</dd></div>
-          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 10.000,00</dd></div>
-          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="text-red-700 font-semibold">R$ 5.000,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>30/01/2027</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 276.000,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 0,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 276.000,00</dd></div>
+        </dl>
+      </button>
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="145-5" data-situacao="Em aberto" data-busca="0145 mar azul ii armador exemplo contrato" data-os="0145" data-barco="B/P Mar Azul II" data-cliente="Armador Exemplo" data-parcela="5 / 6" data-origem="Contrato" data-venc="30/01/2027" data-valor="R$ 230.000,00" data-recebido="R$ 0,00" data-saldo="R$ 230.000,00">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0145 · B/P Mar Azul II</div>
+            <div class="text-[12px] text-slate-600">Armador Exemplo · parcela 5 / 6 · Contrato</div>
+          </div>
+          <span class="tag bg-slate-100 text-slate-700">Em aberto</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>30/01/2027</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 230.000,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 0,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 230.000,00</dd></div>
+        </dl>
+      </button>
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="154-3" data-situacao="Em aberto" data-busca="0154 estrela guia armador exemplo contrato" data-os="0154" data-barco="B/P Estrela Guia" data-cliente="Armador Exemplo" data-parcela="3 / 5" data-origem="Contrato" data-venc="30/04/2027" data-valor="R$ 276.000,00" data-recebido="R$ 0,00" data-saldo="R$ 276.000,00">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0154 · B/P Estrela Guia</div>
+            <div class="text-[12px] text-slate-600">Armador Exemplo · parcela 3 / 5 · Contrato</div>
+          </div>
+          <span class="tag bg-slate-100 text-slate-700">Em aberto</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>30/04/2027</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 276.000,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 0,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 276.000,00</dd></div>
+        </dl>
+      </button>
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="145-6" data-situacao="Em aberto" data-busca="0145 mar azul ii armador exemplo contrato" data-os="0145" data-barco="B/P Mar Azul II" data-cliente="Armador Exemplo" data-parcela="6 / 6" data-origem="Contrato" data-venc="30/04/2027" data-valor="R$ 230.000,00" data-recebido="R$ 0,00" data-saldo="R$ 230.000,00">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0145 · B/P Mar Azul II</div>
+            <div class="text-[12px] text-slate-600">Armador Exemplo · parcela 6 / 6 · Contrato</div>
+          </div>
+          <span class="tag bg-slate-100 text-slate-700">Em aberto</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>30/04/2027</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 230.000,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 0,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 230.000,00</dd></div>
+        </dl>
+      </button>
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="154-4" data-situacao="Em aberto" data-busca="0154 estrela guia armador exemplo contrato" data-os="0154" data-barco="B/P Estrela Guia" data-cliente="Armador Exemplo" data-parcela="4 / 5" data-origem="Contrato" data-venc="30/07/2027" data-valor="R$ 276.000,00" data-recebido="R$ 0,00" data-saldo="R$ 276.000,00">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0154 · B/P Estrela Guia</div>
+            <div class="text-[12px] text-slate-600">Armador Exemplo · parcela 4 / 5 · Contrato</div>
+          </div>
+          <span class="tag bg-slate-100 text-slate-700">Em aberto</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>30/07/2027</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 276.000,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 0,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 276.000,00</dd></div>
+        </dl>
+      </button>
+      <button type="button" class="titulo-card w-full text-left bg-white border border-slate-300 p-3" data-id="154-5" data-situacao="Em aberto" data-busca="0154 estrela guia armador exemplo contrato" data-os="0154" data-barco="B/P Estrela Guia" data-cliente="Armador Exemplo" data-parcela="5 / 5" data-origem="Contrato" data-venc="30/10/2027" data-valor="R$ 276.000,00" data-recebido="R$ 0,00" data-saldo="R$ 276.000,00">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">OS 0154 · B/P Estrela Guia</div>
+            <div class="text-[12px] text-slate-600">Armador Exemplo · parcela 5 / 5 · Contrato</div>
+          </div>
+          <span class="tag bg-slate-100 text-slate-700">Em aberto</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>30/10/2027</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd>R$ 276.000,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Recebido</dt><dd>R$ 0,00</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Saldo</dt><dd class="">R$ 276.000,00</dd></div>
         </dl>
       </button>
     </div>
-    <p id="contador" class="text-[12px] text-slate-500">6 parcelas nesta lista. A situação sai dos pagamentos, dos estornos e da data de vencimento — não é um campo que a pessoa escolhe.</p>
+    <p id="contador" class="text-[12px] text-slate-500">22 parcelas nesta lista. A situação sai dos pagamentos, dos estornos e da data de vencimento — não é um campo que a pessoa escolhe.</p>
 
     <section id="painel-pagamentos" class="bg-white border border-slate-300 hidden">
       <div class="px-3 py-2 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
@@ -547,23 +979,114 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharMenu(); });
 
     const PAGAMENTOS = {
-      "142-1": [
-        { data: "05/10/2026", forma: "PIX", valor: 24250, obs: "", podeEstornar: true }
-      ],
-      "142-2": [],
-      "142-3": [],
-      "145-1": [
-        { data: "22/10/2026", forma: "PIX", valor: 8000, obs: "Sinal", podeEstornar: true }
+      "139-2": [
+        {
+          "data": "01/10/2026",
+          "forma": "Transferência",
+          "valor": 10000.0,
+          "obs": "",
+          "podeEstornar": true
+        }
       ],
       "141-2": [
-        { data: "10/10/2026", forma: "PIX", valor: 12600, obs: "", podeEstornar: true },
-        { data: "14/10/2026", forma: "Cheque", valor: 10000, obs: "", podeEstornar: false },
-        { data: "18/10/2026", forma: "Cheque", valor: -10000, obs: "Reversão do pagamento de 14/10 · motivo: cheque devolvido", podeEstornar: false, estorno: true },
-        { data: "21/10/2026", forma: "PIX", valor: 10000, obs: "", podeEstornar: true }
+        {
+          "data": "10/10/2026",
+          "forma": "PIX",
+          "valor": 12600.0,
+          "obs": "",
+          "podeEstornar": true
+        },
+        {
+          "data": "14/10/2026",
+          "forma": "Cheque",
+          "valor": 10000.0,
+          "obs": "",
+          "podeEstornar": false
+        },
+        {
+          "data": "18/10/2026",
+          "forma": "Cheque",
+          "valor": -10000.0,
+          "obs": "Reversão do pagamento de 14/10 · motivo: cheque devolvido",
+          "podeEstornar": false,
+          "estorno": true
+        },
+        {
+          "data": "21/10/2026",
+          "forma": "PIX",
+          "valor": 10000.0,
+          "obs": "",
+          "podeEstornar": true
+        }
       ],
-      "139-2": [
-        { data: "01/10/2026", forma: "Transferência", valor: 10000, obs: "", podeEstornar: true }
-      ]
+      "142-1": [
+        {
+          "data": "05/10/2026",
+          "forma": "PIX",
+          "valor": 24250.0,
+          "obs": "",
+          "podeEstornar": true
+        }
+      ],
+      "140-2": [
+        {
+          "data": "05/10/2026",
+          "forma": "PIX",
+          "valor": 9900.0,
+          "obs": "",
+          "podeEstornar": true
+        }
+      ],
+      "152-1": [
+        {
+          "data": "20/10/2026",
+          "forma": "PIX",
+          "valor": 11000.0,
+          "obs": "",
+          "podeEstornar": true
+        }
+      ],
+      "150-1": [
+        {
+          "data": "21/10/2026",
+          "forma": "PIX",
+          "valor": 16500.0,
+          "obs": "Sinal",
+          "podeEstornar": true
+        }
+      ],
+      "154-1": [
+        {
+          "data": "26/10/2026",
+          "forma": "Transferência",
+          "valor": 276000.0,
+          "obs": "Sinal na assinatura",
+          "podeEstornar": true
+        }
+      ],
+      "145-3": [
+        {
+          "data": "22/10/2026",
+          "forma": "Transferência",
+          "valor": 80000.0,
+          "obs": "Parte da etapa motor",
+          "podeEstornar": true
+        }
+      ],
+      "149-1": [],
+      "142-2": [],
+      "142-3": [],
+      "152-2": [],
+      "150-2": [],
+      "151-1": [],
+      "145-4": [],
+      "149-2": [],
+      "154-2": [],
+      "145-5": [],
+      "154-3": [],
+      "145-6": [],
+      "154-4": [],
+      "154-5": []
     };
 
     const brl = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });

@@ -193,23 +193,23 @@
     <section class="grid grid-cols-1 sm:grid-cols-3 gap-2">
       <button type="button" class="card-filtro text-left bg-white border border-slate-300 p-3 hover:border-navy" data-filtro="A pagar">
         <div class="text-[11px] text-slate-500">A pagar</div>
-        <div class="text-lg font-semibold">R$ 7.800,00</div>
-        <div class="text-[12px] text-slate-600">1 despesa dentro do prazo</div>
+        <div class="text-lg font-semibold">R$ 44.760,00</div>
+        <div class="text-[12px] text-slate-600">7 notas dentro do prazo</div>
       </button>
       <button type="button" class="card-filtro text-left bg-white border border-red-200 p-3 hover:border-red-600" data-filtro="Vencida">
         <div class="text-[11px] text-slate-500">Vencida</div>
         <div class="text-lg font-semibold text-red-700">R$ 3.420,00</div>
-        <div class="text-[12px] text-red-800">1 despesa com vencimento atrasado</div>
+        <div class="text-[12px] text-red-800">1 nota com vencimento atrasado</div>
       </button>
       <div class="bg-white border border-slate-300 p-3">
         <div class="text-[11px] text-slate-500">Pago neste mês (caixa)</div>
-        <div class="text-lg font-semibold">R$ 930,00</div>
+        <div class="text-lg font-semibold">R$ 282.370,00</div>
         <div class="text-[12px] text-slate-600">Já baixadas em outubro</div>
       </div>
     </section>
 
     <div class="hidden md:block bg-white border border-slate-300 overflow-x-auto">
-      <table class="dados min-w-[880px]" id="tabela-despesas">
+      <table class="dados min-w-[980px]" id="tabela-despesas">
         <thead>
           <tr>
             <th>Emissão</th>
@@ -223,16 +223,7 @@
         </thead>
         <tbody>
           <!-- {% for d in despesas %} -->
-          <tr class="cursor-pointer" data-situacao="A pagar" data-busca="metalúrgica metalurgica 1202 0142 mar azul eixo">
-            <td>08/10/2026</td>
-            <td>Metalúrgica Exemplo Ltda</td>
-            <td>1202 / 1</td>
-            <td>08/11/2026</td>
-            <td class="text-right whitespace-nowrap">R$ 7.800,00</td>
-            <td>OS 0142 · B/P Mar Azul</td>
-            <td><span class="tag bg-amber-100 text-amber-800">A pagar</span></td>
-          </tr>
-          <tr class="cursor-pointer vencida" data-situacao="Vencida" data-busca="energia geral estaleiro 440">
+          <tr class="cursor-pointer vencida" data-situacao="Vencida" data-busca="energia exemplo s.a. 440 geral do estaleiro ">
             <td>02/10/2026</td>
             <td>Energia Exemplo S.A.</td>
             <td>440 / 1</td>
@@ -241,25 +232,169 @@
             <td>Geral do estaleiro</td>
             <td><span class="tag bg-red-100 text-red-700">Vencida</span></td>
           </tr>
-          <tr class="cursor-pointer" data-situacao="Paga" data-busca="ferro aço aco chapas 0142 mar azul 88">
+          <tr class="cursor-pointer" data-situacao="A pagar" data-busca="metalúrgica exemplo ltda 1202 peças e metais 0142 b/p mar azul troca de eixo propulsor">
+            <td>08/10/2026</td>
+            <td>Metalúrgica Exemplo Ltda</td>
+            <td>1202 / 1</td>
+            <td>08/11/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 7.800,00</td>
+            <td><a class="text-navy underline" href="os_detalhe_v2.html?id=0142&amp;aba=desp">OS 0142</a> · B/P Mar Azul › Troca de eixo propulsor</td>
+            <td><span class="tag bg-amber-100 text-amber-800">A pagar</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-situacao="A pagar" data-busca="cabos e fios exemplo 980 peças e metais 0145 b/p mar azul ii instalação elétrica geral">
+            <td>10/10/2026</td>
+            <td>Cabos e Fios Exemplo</td>
+            <td>980 / 1</td>
+            <td>09/11/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 14.600,00</td>
+            <td><a class="text-navy underline" href="os_detalhe_v2.html?id=0145&amp;aba=desp">OS 0145</a> · B/P Mar Azul II › Instalação elétrica geral</td>
+            <td><span class="tag bg-amber-100 text-amber-800">A pagar</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-situacao="A pagar" data-busca="tintas náuticas exemplo ltda 7731 tintas e revestimentos 0142 b/p mar azul raspagem e pintura de casco 0150 b/p atlântico pintura de casco">
+            <td>13/10/2026</td>
+            <td>Tintas Náuticas Exemplo Ltda</td>
+            <td>7731 / 1</td>
+            <td>12/11/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 6.840,00</td>
+            <td><a class="text-navy underline" href="os_detalhe_v2.html?id=0142&amp;aba=desp">OS 0142</a> · B/P Mar Azul › Raspagem e pintura de casco <span class="text-[11px] text-slate-500">R$ 2.740,00</span><br><a class="text-navy underline" href="os_detalhe_v2.html?id=0150&amp;aba=desp">OS 0150</a> · B/P Atlântico › Pintura de casco <span class="text-[11px] text-slate-500">R$ 4.100,00</span></td>
+            <td><span class="tag bg-amber-100 text-amber-800">A pagar</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-situacao="A pagar" data-busca="solar exemplo ltda 318 peças e metais 0145 b/p mar azul ii fixação de painel solar">
+            <td>16/10/2026</td>
+            <td>Solar Exemplo Ltda</td>
+            <td>318 / 1</td>
+            <td>16/11/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 9.800,00</td>
+            <td><a class="text-navy underline" href="os_detalhe_v2.html?id=0145&amp;aba=desp">OS 0145</a> · B/P Mar Azul II › Fixação de painel solar</td>
+            <td><span class="tag bg-amber-100 text-amber-800">A pagar</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-situacao="A pagar" data-busca="ferro e aço exemplo 95 peças e metais 0152 b/p dourado reforço da quilha">
+            <td>20/10/2026</td>
+            <td>Ferro e Aço Exemplo</td>
+            <td>95 / 1</td>
+            <td>19/11/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 1.180,00</td>
+            <td><a class="text-navy underline" href="os_detalhe_v2.html?id=0152&amp;aba=desp">OS 0152</a> · B/P Dourado › Reforço da quilha</td>
+            <td><span class="tag bg-amber-100 text-amber-800">A pagar</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-situacao="A pagar" data-busca="hidráulica exemplo ltda 2290 peças e metais 0150 b/p atlântico troca de bomba de porão">
+            <td>23/10/2026</td>
+            <td>Hidráulica Exemplo Ltda</td>
+            <td>2290 / 1</td>
+            <td>22/11/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 3.900,00</td>
+            <td><a class="text-navy underline" href="os_detalhe_v2.html?id=0150&amp;aba=desp">OS 0150</a> · B/P Atlântico › Troca de bomba de porão</td>
+            <td><span class="tag bg-amber-100 text-amber-800">A pagar</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-situacao="A pagar" data-busca="resinas exemplo ltda 655 consumíveis 0151 b/p corvina reparo de fibra no convés">
+            <td>24/10/2026</td>
+            <td>Resinas Exemplo Ltda</td>
+            <td>655 / 1</td>
+            <td>23/11/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 640,00</td>
+            <td><a class="text-navy underline" href="os_detalhe_v2.html?id=0151&amp;aba=desp">OS 0151</a> · B/P Corvina › Reparo de fibra no convés</td>
+            <td><span class="tag bg-amber-100 text-amber-800">A pagar</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-situacao="Paga" data-busca="hidráulica exemplo ltda 2210 peças e metais 0145 b/p mar azul ii rede hidráulica e bombas">
+            <td>25/09/2026</td>
+            <td>Hidráulica Exemplo Ltda</td>
+            <td>2210 / 1</td>
+            <td>25/10/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 18.240,00</td>
+            <td><a class="text-navy underline" href="os_detalhe_v2.html?id=0145&amp;aba=desp">OS 0145</a> · B/P Mar Azul II › Rede hidráulica e bombas</td>
+            <td><span class="tag bg-emerald-100 text-emerald-800">Paga em 23/10/2026</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-situacao="Paga" data-busca="tintas náuticas exemplo ltda 7690 tintas e revestimentos 0145 b/p mar azul ii pintura do casco">
+            <td>30/09/2026</td>
+            <td>Tintas Náuticas Exemplo Ltda</td>
+            <td>7690 / 1</td>
+            <td>30/10/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 7.900,00</td>
+            <td><a class="text-navy underline" href="os_detalhe_v2.html?id=0145&amp;aba=desp">OS 0145</a> · B/P Mar Azul II › Pintura do casco</td>
+            <td><span class="tag bg-emerald-100 text-emerald-800">Paga em 20/10/2026</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-situacao="Paga" data-busca="tintas náuticas exemplo ltda 7702 tintas e revestimentos 0141 b/p netuno ii pintura de fundo">
+            <td>05/10/2026</td>
+            <td>Tintas Náuticas Exemplo Ltda</td>
+            <td>7702 / 1</td>
+            <td>04/11/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 3.900,00</td>
+            <td><a class="text-navy underline" href="os_detalhe_v2.html?id=0141&amp;aba=desp">OS 0141</a> · B/P Netuno II › Pintura de fundo</td>
+            <td><span class="tag bg-emerald-100 text-emerald-800">Paga em 20/10/2026</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-situacao="Paga" data-busca="ferro e aço exemplo 88 peças e metais 0142 b/p mar azul troca de 4 chapas no costado">
             <td>15/10/2026</td>
             <td>Ferro e Aço Exemplo</td>
             <td>88 / 1</td>
             <td>20/10/2026</td>
             <td class="text-right whitespace-nowrap">R$ 730,00</td>
-            <td>OS 0142 · B/P Mar Azul</td>
+            <td><a class="text-navy underline" href="os_detalhe_v2.html?id=0142&amp;aba=desp">OS 0142</a> · B/P Mar Azul › Troca de 4 chapas no costado</td>
             <td><span class="tag bg-emerald-100 text-emerald-800">Paga em 16/10/2026</span></td>
           </tr>
-          <tr class="cursor-pointer" data-situacao="Paga" data-busca="casa materiais consumíveis 0142 15">
+          <tr class="cursor-pointer" data-situacao="Paga" data-busca="casa de materiais exemplo 15 consumíveis 0142 b/p mar azul troca das luzes de navegação">
             <td>05/10/2026</td>
             <td>Casa de Materiais Exemplo</td>
             <td>15 / 1</td>
             <td>15/10/2026</td>
             <td class="text-right whitespace-nowrap">R$ 200,00</td>
-            <td>OS 0142 · B/P Mar Azul</td>
+            <td><a class="text-navy underline" href="os_detalhe_v2.html?id=0142&amp;aba=desp">OS 0142</a> · B/P Mar Azul › Troca das luzes de navegação</td>
             <td><span class="tag bg-emerald-100 text-emerald-800">Paga em 16/10/2026</span></td>
           </tr>
-          <tr class="cursor-pointer" data-situacao="Paga" data-busca="combustível combustivel geral 902">
+          <tr class="cursor-pointer" data-situacao="Paga" data-busca="ferro e aço exemplo 61 peças e metais 0141 b/p netuno ii troca de chapas do fundo">
+            <td>02/10/2026</td>
+            <td>Ferro e Aço Exemplo</td>
+            <td>61 / 1</td>
+            <td>17/10/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 6.200,00</td>
+            <td><a class="text-navy underline" href="os_detalhe_v2.html?id=0141&amp;aba=desp">OS 0141</a> · B/P Netuno II › Troca de chapas do fundo</td>
+            <td><span class="tag bg-emerald-100 text-emerald-800">Paga em 16/10/2026</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-situacao="Paga" data-busca="resinas exemplo ltda 610 consumíveis 0140 b/p estrela do sul reparo no casco de fibra">
+            <td>18/09/2026</td>
+            <td>Resinas Exemplo Ltda</td>
+            <td>610 / 1</td>
+            <td>18/10/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 2.400,00</td>
+            <td><a class="text-navy underline" href="os_detalhe_v2.html?id=0140&amp;aba=desp">OS 0140</a> · B/P Estrela do Sul › Reparo no casco de fibra</td>
+            <td><span class="tag bg-emerald-100 text-emerald-800">Paga em 16/10/2026</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-situacao="Paga" data-busca="peças diesel exemplo 4410 peças e metais 0141 b/p netuno ii revisão do motor principal">
+            <td>30/09/2026</td>
+            <td>Peças Diesel Exemplo</td>
+            <td>4410 / 1</td>
+            <td>30/10/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 31.000,00</td>
+            <td><a class="text-navy underline" href="os_detalhe_v2.html?id=0141&amp;aba=desp">OS 0141</a> · B/P Netuno II › Revisão do motor principal</td>
+            <td><span class="tag bg-emerald-100 text-emerald-800">Paga em 15/10/2026</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-situacao="Paga" data-busca="tintas náuticas exemplo ltda 7655 tintas e revestimentos 0140 b/p estrela do sul pintura completa">
+            <td>16/09/2026</td>
+            <td>Tintas Náuticas Exemplo Ltda</td>
+            <td>7655 / 1</td>
+            <td>16/10/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 5.300,00</td>
+            <td><a class="text-navy underline" href="os_detalhe_v2.html?id=0140&amp;aba=desp">OS 0140</a> · B/P Estrela do Sul › Pintura completa</td>
+            <td><span class="tag bg-emerald-100 text-emerald-800">Paga em 15/10/2026</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-situacao="Paga" data-busca="retífica exemplo ltda 77 serviços de terceiros 0139 b/p gaivota retífica do motor">
+            <td>15/09/2026</td>
+            <td>Retífica Exemplo Ltda</td>
+            <td>77 / 1</td>
+            <td>15/10/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 24.500,00</td>
+            <td><a class="text-navy underline" href="os_detalhe_v2.html?id=0139&amp;aba=desp">OS 0139</a> · B/P Gaivota › Retífica do motor</td>
+            <td><span class="tag bg-emerald-100 text-emerald-800">Paga em 14/10/2026</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-situacao="Paga" data-busca="motores marítimos exemplo 5521 peças e metais 0145 b/p mar azul ii motor e linha de eixo">
+            <td>02/09/2026</td>
+            <td>Motores Marítimos Exemplo</td>
+            <td>5521 / 1</td>
+            <td>02/10/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 182.000,00</td>
+            <td><a class="text-navy underline" href="os_detalhe_v2.html?id=0145&amp;aba=desp">OS 0145</a> · B/P Mar Azul II › Motor e linha de eixo</td>
+            <td><span class="tag bg-emerald-100 text-emerald-800">Paga em 01/10/2026</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-situacao="Paga" data-busca="combustíveis exemplo ltda 902 geral do estaleiro ">
             <td>20/09/2026</td>
             <td>Combustíveis Exemplo Ltda</td>
             <td>902 / 1</td>
@@ -268,6 +403,42 @@
             <td>Geral do estaleiro</td>
             <td><span class="tag bg-emerald-100 text-emerald-800">Paga em 25/09/2026</span></td>
           </tr>
+          <tr class="cursor-pointer" data-situacao="Paga" data-busca="resinas exemplo ltda 640 consumíveis 0145 b/p mar azul ii laminação da casaria">
+            <td>20/08/2026</td>
+            <td>Resinas Exemplo Ltda</td>
+            <td>640 / 1</td>
+            <td>20/09/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 21.380,00</td>
+            <td><a class="text-navy underline" href="os_detalhe_v2.html?id=0145&amp;aba=desp">OS 0145</a> · B/P Mar Azul II › Laminação da casaria</td>
+            <td><span class="tag bg-emerald-100 text-emerald-800">Paga em 18/09/2026</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-situacao="Paga" data-busca="aços navais exemplo s.a. 3010 peças e metais 0145 b/p mar azul ii montagem do casco">
+            <td>15/03/2026</td>
+            <td>Aços Navais Exemplo S.A.</td>
+            <td>3010 / 1</td>
+            <td>15/04/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 168.600,00</td>
+            <td><a class="text-navy underline" href="os_detalhe_v2.html?id=0145&amp;aba=desp">OS 0145</a> · B/P Mar Azul II › Montagem do casco</td>
+            <td><span class="tag bg-emerald-100 text-emerald-800">Paga em 15/04/2026</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-situacao="Paga" data-busca="tintas náuticas exemplo ltda 7120 tintas e revestimentos 0118 b/p mar azul pintura de casco">
+            <td>12/03/2026</td>
+            <td>Tintas Náuticas Exemplo Ltda</td>
+            <td>7120 / 1</td>
+            <td>11/04/2026</td>
+            <td class="text-right whitespace-nowrap">R$ 4.800,00</td>
+            <td><a class="text-navy underline" href="os_detalhe_v2.html?id=0118&amp;aba=desp">OS 0118</a> · B/P Mar Azul › Pintura de casco</td>
+            <td><span class="tag bg-emerald-100 text-emerald-800">Paga em 10/04/2026</span></td>
+          </tr>
+          <tr class="cursor-pointer" data-situacao="Paga" data-busca="hélices exemplo ltda 210 peças e metais 0097 b/p mar azul troca de hélice">
+            <td>25/07/2025</td>
+            <td>Hélices Exemplo Ltda</td>
+            <td>210 / 1</td>
+            <td>24/08/2025</td>
+            <td class="text-right whitespace-nowrap">R$ 4.900,00</td>
+            <td><a class="text-navy underline" href="os_detalhe_v2.html?id=0097&amp;aba=desp">OS 0097</a> · B/P Mar Azul › Troca de hélice</td>
+            <td><span class="tag bg-emerald-100 text-emerald-800">Paga em 20/08/2025</span></td>
+          </tr>
           <!-- {% else %}
           <tr><td colspan="7" class="text-center text-slate-500 py-8">Nenhuma despesa neste filtro. Use “Lançar despesa” para importar um XML ou lançar na mão.</td></tr>
           {% endfor %} -->
@@ -275,21 +446,7 @@
       </table>
     </div>
 <div id="lista-despesas" class="md:hidden space-y-2">
-      <a href="despesa_v2.html" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="A pagar" data-busca="metalúrgica metalurgica 1202 0142 mar azul eixo">
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <div class="font-semibold">Metalúrgica Exemplo Ltda</div>
-            <div class="text-[12px] text-slate-600">Nº 1202 / 1 · emissão 08/10/2026</div>
-          </div>
-          <span class="tag bg-amber-100 text-amber-800">A pagar</span>
-        </div>
-        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
-          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>08/11/2026</dd></div>
-          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 7.800,00</dd></div>
-          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0142 · B/P Mar Azul</dd></div>
-        </dl>
-      </a>
-      <a href="despesa_v2.html" class="despesa-card block bg-white border border-slate-300 p-3 vencida" data-situacao="Vencida" data-busca="energia geral estaleiro 440">
+      <a href="despesa_v2.html" class="despesa-card block bg-white border border-slate-300 p-3 vencida" data-situacao="Vencida" data-busca="energia exemplo s.a. 440 geral do estaleiro ">
         <div class="flex items-start justify-between gap-2">
           <div>
             <div class="font-semibold">Energia Exemplo S.A.</div>
@@ -303,7 +460,147 @@
           <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>Geral do estaleiro</dd></div>
         </dl>
       </a>
-      <a href="despesa_v2.html" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="Paga" data-busca="ferro aço aco chapas 0142 mar azul 88">
+      <a href="os_detalhe_v2.html?id=0142&amp;aba=desp" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="A pagar" data-busca="metalúrgica exemplo ltda 1202 peças e metais 0142 b/p mar azul troca de eixo propulsor">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">Metalúrgica Exemplo Ltda</div>
+            <div class="text-[12px] text-slate-600">Nº 1202 / 1 · emissão 08/10/2026</div>
+          </div>
+          <span class="tag bg-amber-100 text-amber-800">A pagar</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>08/11/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 7.800,00</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0142 · B/P Mar Azul › Troca de eixo propulsor</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html?id=0145&amp;aba=desp" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="A pagar" data-busca="cabos e fios exemplo 980 peças e metais 0145 b/p mar azul ii instalação elétrica geral">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">Cabos e Fios Exemplo</div>
+            <div class="text-[12px] text-slate-600">Nº 980 / 1 · emissão 10/10/2026</div>
+          </div>
+          <span class="tag bg-amber-100 text-amber-800">A pagar</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>09/11/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 14.600,00</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0145 · B/P Mar Azul II › Instalação elétrica geral</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html?id=0142&amp;aba=desp" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="A pagar" data-busca="tintas náuticas exemplo ltda 7731 tintas e revestimentos 0142 b/p mar azul raspagem e pintura de casco 0150 b/p atlântico pintura de casco">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">Tintas Náuticas Exemplo Ltda</div>
+            <div class="text-[12px] text-slate-600">Nº 7731 / 1 · emissão 13/10/2026</div>
+          </div>
+          <span class="tag bg-amber-100 text-amber-800">A pagar</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>12/11/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 6.840,00</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>Rateio: OS 0142 R$ 2.740,00 + OS 0150 R$ 4.100,00</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html?id=0145&amp;aba=desp" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="A pagar" data-busca="solar exemplo ltda 318 peças e metais 0145 b/p mar azul ii fixação de painel solar">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">Solar Exemplo Ltda</div>
+            <div class="text-[12px] text-slate-600">Nº 318 / 1 · emissão 16/10/2026</div>
+          </div>
+          <span class="tag bg-amber-100 text-amber-800">A pagar</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>16/11/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 9.800,00</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0145 · B/P Mar Azul II › Fixação de painel solar</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html?id=0152&amp;aba=desp" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="A pagar" data-busca="ferro e aço exemplo 95 peças e metais 0152 b/p dourado reforço da quilha">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">Ferro e Aço Exemplo</div>
+            <div class="text-[12px] text-slate-600">Nº 95 / 1 · emissão 20/10/2026</div>
+          </div>
+          <span class="tag bg-amber-100 text-amber-800">A pagar</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>19/11/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 1.180,00</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0152 · B/P Dourado › Reforço da quilha</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html?id=0150&amp;aba=desp" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="A pagar" data-busca="hidráulica exemplo ltda 2290 peças e metais 0150 b/p atlântico troca de bomba de porão">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">Hidráulica Exemplo Ltda</div>
+            <div class="text-[12px] text-slate-600">Nº 2290 / 1 · emissão 23/10/2026</div>
+          </div>
+          <span class="tag bg-amber-100 text-amber-800">A pagar</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>22/11/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 3.900,00</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0150 · B/P Atlântico › Troca de bomba de porão</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html?id=0151&amp;aba=desp" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="A pagar" data-busca="resinas exemplo ltda 655 consumíveis 0151 b/p corvina reparo de fibra no convés">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">Resinas Exemplo Ltda</div>
+            <div class="text-[12px] text-slate-600">Nº 655 / 1 · emissão 24/10/2026</div>
+          </div>
+          <span class="tag bg-amber-100 text-amber-800">A pagar</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>23/11/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 640,00</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0151 · B/P Corvina › Reparo de fibra no convés</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html?id=0145&amp;aba=desp" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="Paga" data-busca="hidráulica exemplo ltda 2210 peças e metais 0145 b/p mar azul ii rede hidráulica e bombas">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">Hidráulica Exemplo Ltda</div>
+            <div class="text-[12px] text-slate-600">Nº 2210 / 1 · emissão 25/09/2026</div>
+          </div>
+          <span class="tag bg-emerald-100 text-emerald-800">Paga em 23/10/2026</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>25/10/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 18.240,00</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0145 · B/P Mar Azul II › Rede hidráulica e bombas</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html?id=0145&amp;aba=desp" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="Paga" data-busca="tintas náuticas exemplo ltda 7690 tintas e revestimentos 0145 b/p mar azul ii pintura do casco">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">Tintas Náuticas Exemplo Ltda</div>
+            <div class="text-[12px] text-slate-600">Nº 7690 / 1 · emissão 30/09/2026</div>
+          </div>
+          <span class="tag bg-emerald-100 text-emerald-800">Paga em 20/10/2026</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>30/10/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 7.900,00</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0145 · B/P Mar Azul II › Pintura do casco</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html?id=0141&amp;aba=desp" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="Paga" data-busca="tintas náuticas exemplo ltda 7702 tintas e revestimentos 0141 b/p netuno ii pintura de fundo">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">Tintas Náuticas Exemplo Ltda</div>
+            <div class="text-[12px] text-slate-600">Nº 7702 / 1 · emissão 05/10/2026</div>
+          </div>
+          <span class="tag bg-emerald-100 text-emerald-800">Paga em 20/10/2026</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>04/11/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 3.900,00</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0141 · B/P Netuno II › Pintura de fundo</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html?id=0142&amp;aba=desp" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="Paga" data-busca="ferro e aço exemplo 88 peças e metais 0142 b/p mar azul troca de 4 chapas no costado">
         <div class="flex items-start justify-between gap-2">
           <div>
             <div class="font-semibold">Ferro e Aço Exemplo</div>
@@ -314,10 +611,10 @@
         <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
           <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>20/10/2026</dd></div>
           <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 730,00</dd></div>
-          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0142 · B/P Mar Azul</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0142 · B/P Mar Azul › Troca de 4 chapas no costado</dd></div>
         </dl>
       </a>
-      <a href="despesa_v2.html" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="Paga" data-busca="casa materiais consumíveis 0142 15">
+      <a href="os_detalhe_v2.html?id=0142&amp;aba=desp" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="Paga" data-busca="casa de materiais exemplo 15 consumíveis 0142 b/p mar azul troca das luzes de navegação">
         <div class="flex items-start justify-between gap-2">
           <div>
             <div class="font-semibold">Casa de Materiais Exemplo</div>
@@ -328,10 +625,94 @@
         <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
           <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>15/10/2026</dd></div>
           <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 200,00</dd></div>
-          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0142 · B/P Mar Azul</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0142 · B/P Mar Azul › Troca das luzes de navegação</dd></div>
         </dl>
       </a>
-      <a href="despesa_v2.html" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="Paga" data-busca="combustível combustivel geral 902">
+      <a href="os_detalhe_v2.html?id=0141&amp;aba=desp" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="Paga" data-busca="ferro e aço exemplo 61 peças e metais 0141 b/p netuno ii troca de chapas do fundo">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">Ferro e Aço Exemplo</div>
+            <div class="text-[12px] text-slate-600">Nº 61 / 1 · emissão 02/10/2026</div>
+          </div>
+          <span class="tag bg-emerald-100 text-emerald-800">Paga em 16/10/2026</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>17/10/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 6.200,00</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0141 · B/P Netuno II › Troca de chapas do fundo</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html?id=0140&amp;aba=desp" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="Paga" data-busca="resinas exemplo ltda 610 consumíveis 0140 b/p estrela do sul reparo no casco de fibra">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">Resinas Exemplo Ltda</div>
+            <div class="text-[12px] text-slate-600">Nº 610 / 1 · emissão 18/09/2026</div>
+          </div>
+          <span class="tag bg-emerald-100 text-emerald-800">Paga em 16/10/2026</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>18/10/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 2.400,00</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0140 · B/P Estrela do Sul › Reparo no casco de fibra</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html?id=0141&amp;aba=desp" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="Paga" data-busca="peças diesel exemplo 4410 peças e metais 0141 b/p netuno ii revisão do motor principal">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">Peças Diesel Exemplo</div>
+            <div class="text-[12px] text-slate-600">Nº 4410 / 1 · emissão 30/09/2026</div>
+          </div>
+          <span class="tag bg-emerald-100 text-emerald-800">Paga em 15/10/2026</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>30/10/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 31.000,00</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0141 · B/P Netuno II › Revisão do motor principal</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html?id=0140&amp;aba=desp" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="Paga" data-busca="tintas náuticas exemplo ltda 7655 tintas e revestimentos 0140 b/p estrela do sul pintura completa">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">Tintas Náuticas Exemplo Ltda</div>
+            <div class="text-[12px] text-slate-600">Nº 7655 / 1 · emissão 16/09/2026</div>
+          </div>
+          <span class="tag bg-emerald-100 text-emerald-800">Paga em 15/10/2026</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>16/10/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 5.300,00</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0140 · B/P Estrela do Sul › Pintura completa</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html?id=0139&amp;aba=desp" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="Paga" data-busca="retífica exemplo ltda 77 serviços de terceiros 0139 b/p gaivota retífica do motor">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">Retífica Exemplo Ltda</div>
+            <div class="text-[12px] text-slate-600">Nº 77 / 1 · emissão 15/09/2026</div>
+          </div>
+          <span class="tag bg-emerald-100 text-emerald-800">Paga em 14/10/2026</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>15/10/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 24.500,00</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0139 · B/P Gaivota › Retífica do motor</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html?id=0145&amp;aba=desp" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="Paga" data-busca="motores marítimos exemplo 5521 peças e metais 0145 b/p mar azul ii motor e linha de eixo">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">Motores Marítimos Exemplo</div>
+            <div class="text-[12px] text-slate-600">Nº 5521 / 1 · emissão 02/09/2026</div>
+          </div>
+          <span class="tag bg-emerald-100 text-emerald-800">Paga em 01/10/2026</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>02/10/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 182.000,00</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0145 · B/P Mar Azul II › Motor e linha de eixo</dd></div>
+        </dl>
+      </a>
+      <a href="despesa_v2.html" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="Paga" data-busca="combustíveis exemplo ltda 902 geral do estaleiro ">
         <div class="flex items-start justify-between gap-2">
           <div>
             <div class="font-semibold">Combustíveis Exemplo Ltda</div>
@@ -345,8 +726,64 @@
           <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>Geral do estaleiro</dd></div>
         </dl>
       </a>
+      <a href="os_detalhe_v2.html?id=0145&amp;aba=desp" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="Paga" data-busca="resinas exemplo ltda 640 consumíveis 0145 b/p mar azul ii laminação da casaria">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">Resinas Exemplo Ltda</div>
+            <div class="text-[12px] text-slate-600">Nº 640 / 1 · emissão 20/08/2026</div>
+          </div>
+          <span class="tag bg-emerald-100 text-emerald-800">Paga em 18/09/2026</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>20/09/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 21.380,00</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0145 · B/P Mar Azul II › Laminação da casaria</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html?id=0145&amp;aba=desp" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="Paga" data-busca="aços navais exemplo s.a. 3010 peças e metais 0145 b/p mar azul ii montagem do casco">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">Aços Navais Exemplo S.A.</div>
+            <div class="text-[12px] text-slate-600">Nº 3010 / 1 · emissão 15/03/2026</div>
+          </div>
+          <span class="tag bg-emerald-100 text-emerald-800">Paga em 15/04/2026</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>15/04/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 168.600,00</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0145 · B/P Mar Azul II › Montagem do casco</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html?id=0118&amp;aba=desp" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="Paga" data-busca="tintas náuticas exemplo ltda 7120 tintas e revestimentos 0118 b/p mar azul pintura de casco">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">Tintas Náuticas Exemplo Ltda</div>
+            <div class="text-[12px] text-slate-600">Nº 7120 / 1 · emissão 12/03/2026</div>
+          </div>
+          <span class="tag bg-emerald-100 text-emerald-800">Paga em 10/04/2026</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>11/04/2026</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 4.800,00</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0118 · B/P Mar Azul › Pintura de casco</dd></div>
+        </dl>
+      </a>
+      <a href="os_detalhe_v2.html?id=0097&amp;aba=desp" class="despesa-card block bg-white border border-slate-300 p-3" data-situacao="Paga" data-busca="hélices exemplo ltda 210 peças e metais 0097 b/p mar azul troca de hélice">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-semibold">Hélices Exemplo Ltda</div>
+            <div class="text-[12px] text-slate-600">Nº 210 / 1 · emissão 25/07/2025</div>
+          </div>
+          <span class="tag bg-emerald-100 text-emerald-800">Paga em 20/08/2025</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[13px] mt-2">
+          <div><dt class="text-[11px] text-slate-500">Vencimento</dt><dd>24/08/2025</dd></div>
+          <div><dt class="text-[11px] text-slate-500">Valor</dt><dd class="font-medium">R$ 4.900,00</dd></div>
+          <div class="col-span-2"><dt class="text-[11px] text-slate-500">Alocação</dt><dd>OS 0097 · B/P Mar Azul › Troca de hélice</dd></div>
+        </dl>
+      </a>
     </div>
-    <p id="contador" class="text-[12px] text-slate-500">5 despesas nesta lista. A situação sai da data de pagamento e do vencimento.</p>
+    <p id="contador" class="text-[12px] text-slate-500">24 despesas nesta lista. A situação sai da data de pagamento e do vencimento.</p>
 
   </div>
 <div class="barra-acao-mobile">

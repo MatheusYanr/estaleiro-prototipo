@@ -277,20 +277,17 @@
     + campo("Material do casco", b.casco) + campo("Ano", b.ano) + campo("Porte (calculado)", PORTE(b.ab), "font-semibold") + campo("Faixa (calculada)", FAIXA(b.comp), "font-semibold")
     + `<div class="col-span-2 lg:col-span-4 text-[12px] text-amber-800">Porte e faixa usam critério de <strong>EXEMPLO</strong>, a confirmar com o documento da Marinha.</div>`
     + campo("Categoria Marinha", '<span class="text-slate-500">em breve</span>');
-  const linkOS = (o) => ["0142", "0145", "0154"].includes(o.n) ? `os_detalhe_v2.html${o.n === "0142" ? "" : "?os=" + o.n}` : null;
+  const linkOS = (o) => OS[o.n] ? `os_detalhe_v2.html?id=${o.n}` : null;
   document.getElementById("lista-os").innerHTML = oss.length ? oss.map((o) => { const l = linkOS(o);
-    const inner = `<div class="flex flex-wrap justify-between gap-2"><span><strong>OS ${o.n}</strong> <span class="tag ${o.tipo === "Construção" ? "bg-teal-100 text-teal-800" : "bg-slate-100 text-slate-700"}">${o.tipo}</span> <span class="tag ${o.estado === "Fechada" ? "bg-slate-700 text-white" : "bg-blue-100 text-blue-800"}">${o.estado}</span></span><span class="text-[13px]">custo ${o.custo}</span></div><div class="text-[12px] text-slate-500">${o.resumo} · entrada ${o.entrada}</div>`;
+    const inner = `<div class="flex flex-wrap justify-between gap-2"><span><strong>OS ${o.n}</strong> <span class="tag ${o.tipo === "Construção" ? "bg-teal-100 text-teal-800" : "bg-slate-100 text-slate-700"}">${o.tipo}</span> <span class="tag ${o.estado === "Fechada" ? "bg-slate-700 text-white" : o.estado === "Cancelada" ? "bg-red-100 text-red-700" : "bg-blue-100 text-blue-800"}">${o.estado}</span></span><span class="text-[13px]">custo ${o.custo}</span></div><div class="text-[12px] text-slate-500">${o.resumo} · entrada ${o.entrada}</div>`;
     return `<li>${l ? `<a href="${l}" class="block px-3 py-2.5 hover:bg-amber-50">${inner}</a>` : `<button type="button" class="w-full text-left px-3 py-2.5 hover:bg-amber-50 os-fechada" data-n="${o.n}">${inner}</button>`}</li>`; }).join("")
     : `<li class="px-3 py-4 text-slate-500 text-[13px]">Nenhuma OS ainda. <a class="underline text-navy" href="os_lista_v2.html">Abrir uma OS</a></li>`;
   document.querySelectorAll(".os-fechada").forEach((x) => x.addEventListener("click", () => { const o = oss.find((y) => y.n === x.dataset.n); abrirVer(`OS ${o.n} · ${o.estado}`, `<p>${o.resumo}</p><p>Entrada ${o.entrada} · custo final ${o.custo}.</p><p class="text-slate-500">OS fechada: só leitura. Os arquivos dela estão na aba Documentos e fotos.</p>`); }));
   // linha do tempo
-  const EV = { "0142": [["2026-10-02", "📝", "OS aberta como Reparo por Ana (Adm)"], ["2026-10-05", "✅", "Orçamento v2 aceito pelo cliente (Carlos registrou)"], ["2026-10-05", "🏗", "Docagem / subida na carreira · Guindaste 3,0 h"], ["2026-10-08", "🧾", "Despesa: eixo propulsor R$ 7.800,00 (Mecânica)"], ["2026-10-12", "➕", "Aditivo A1 aceito: troca de 4 chapas no costado"], ["2026-10-16", "🧾", "Despesa: cabos e terminais R$ 200,00 (Elétrica › Fixação de painel solar)"], ["2026-10-23", "⏱", "Apontamento: Lucas 5,5 h em Fixação de painel solar; Pedro 10 h em Troca de eixo"]],
-    "0118": [["2026-03-10", "📝", "OS aberta como Reparo"], ["2026-03-25", "🔒", "OS fechada · custo final R$ 9.870,00"]], "0097": [["2025-07-22", "📝", "OS aberta como Reparo"], ["2025-08-02", "🔒", "OS fechada · custo final R$ 6.420,00"]],
-    "0145": [["2026-03-10", "📝", "OS aberta como Construção"], ["2026-10-23", "⏱", "Apontamento: equipe de Solda em Montagem do casco"]] };
   document.getElementById("aba-tempo").innerHTML = oss.map((o) => {
-    const itens = (EV[o.n] || []).map(([d, i, t]) => ({ d, i, t })).concat(DOCUMENTOS.filter((x) => x.barco === b.id && x.os === o.n).map((x) => ({ d: x.data, i: ICONE_TIPO[x.tipo], t: `${x.tipo}: ${x.nome}${x.origem === "apontamento" ? " (do apontamento)" : ""}` })));
+    const itens = (OS[o.n] ? OS[o.n].eventos : []).map(([d, i, t]) => ({ d, i, t }));
     itens.sort((a, z) => a.d.localeCompare(z.d));
-    return `<section class="bg-white border border-slate-300"><div class="px-3 py-2 border-b border-slate-200 bg-slate-50 font-semibold">OS ${o.n} · ${o.tipo} · ${o.resumo}</div>
+    return `<section class="bg-white border border-slate-300"><div class="px-3 py-2 border-b border-slate-200 bg-slate-50 font-semibold"><a class="text-navy underline" href="os_detalhe_v2.html?id=${o.n}">OS ${o.n}</a> · ${o.tipo} · ${o.resumo}</div>
       <ol class="p-3 space-y-2 border-l-2 border-navy/30 ml-4">${itens.map((x) => `<li class="relative pl-3"><span class="absolute -left-[1.15rem] top-0 bg-white">${x.i}</span><span class="text-[12px] text-slate-500 mr-2">${dt(x.d)}</span>${x.t}</li>`).join("")}</ol></section>`;
   }).join("") || `<p class="text-slate-500">Ainda não há eventos neste barco.</p>`;
   // documentos
